@@ -17,7 +17,7 @@ published: true
 featured: false
 ---
 
-![Default article image](/img/articles/imagenotfound.png)
+![Markdownly — desktop Markdown editor](/img/articles/markdownly.png)
 
 For decades, the center of gravity in software development was the IDE: heavy workspaces, nested panels, and layers of extensions built around typing code character by character. Today, that workflow is shifting fundamentally.
 

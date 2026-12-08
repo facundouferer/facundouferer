@@ -17,7 +17,7 @@ published: true
 featured: false
 ---
 
-![Imagen por defecto del articulo](/img/articles/imagenotfound.png)
+![Markdownly — editor de Markdown de escritorio](/img/articles/markdownly.png)
 
 Durante décadas, el centro de gravedad del desarrollo de software fue el IDE: miles de líneas de configuración, paneles acoplados, árboles de archivos interminables y extensiones pesadas diseñadas para escribir código carácter por carácter. Hoy el flujo de trabajo está cambiando de raíz.
 

@@ -16,6 +16,8 @@ export interface SoftwareProduct {
 	readonly highlights: LocalizedList;
 	readonly repoUrl: string;
 	readonly releasesUrl: string;
+	readonly logo?: string;
+	readonly icon?: string;
 	readonly articleSlug?: string;
 	readonly published: boolean;
 }
@@ -63,6 +65,8 @@ export const SOFTWARE_CATALOG: readonly SoftwareProduct[] = [
 		},
 		repoUrl: 'https://github.com/facundouferer/markdownly',
 		releasesUrl: 'https://github.com/facundouferer/markdownly/releases',
+		logo: '/img/software/markdownly-logo.png',
+		icon: '/img/software/markdownly-icon.png',
 		articleSlug: 'markdownly-trabajar-con-ia-sin-ide',
 		published: true,
 	},

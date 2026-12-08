@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFile } from 'node:fs/promises';
+import { access, readFile } from 'node:fs/promises';
 
 test('NAVIGATION includes Software in both Spanish and English', async () => {
 	const content = await readFile('src/config/site.ts', 'utf8');
@@ -41,4 +41,18 @@ test('Markdownly article exists in both ES and EN with shared slug', async () =>
 	assert.match(en, /slug:\s*'markdownly-trabajar-con-ia-sin-ide'/);
 	assert.match(en, /lang:\s*'en'/);
 	assert.match(en, /https:\/\/github\.com\/facundouferer\/markdownly\/releases/);
+});
+
+test('Markdownly is also listed in projects with its image assets', async () => {
+	const project = await readFile('src/content/projects/markdownly.md', 'utf8');
+	assert.match(project, /slug:\s*'markdownly'/);
+	assert.match(project, /image:\s*'\/img\/projects\/markdownly\.png'/);
+	assert.match(project, /liveUrl:\s*'https:\/\/github\.com\/facundouferer\/markdownly\/releases'/);
+
+	await Promise.all([
+		access('public/img/software/markdownly-logo.png'),
+		access('public/img/software/markdownly-icon.png'),
+		access('public/img/projects/markdownly.png'),
+		access('public/img/articles/markdownly.png'),
+	]);
 });
