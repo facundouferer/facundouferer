@@ -136,6 +136,26 @@ const articlePath = product.articleSlug
 				{product.highlights[locale].map((item) => <li>{item}</li>)}
 			</ul>
 		</div>
+
+		{
+			product.screenshots && product.screenshots.length > 0 && (
+				<div class="software-screenshots">
+					<h2 class="section-title software-screenshots-title">{t('software.screenshotsTitle')}</h2>
+					<div class="software-gallery">
+						{product.screenshots.map((shot) => (
+							<figure class="card software-shot">
+								<div class="software-shot-media washed">
+									<img src={withBase(shot.src)} alt={shot.alt[locale]} loading="lazy" />
+								</div>
+								<figcaption class="text-muted software-shot-caption">
+									{shot.caption[locale]}
+								</figcaption>
+							</figure>
+						))}
+					</div>
+				</div>
+			)
+		}
 	</div>
 </section>
 
@@ -239,5 +259,46 @@ const articlePath = product.articleSlug
 		display: flex;
 		flex-direction: column;
 		gap: var(--space-2);
+	}
+
+	.software-screenshots {
+		display: flex;
+		flex-direction: column;
+		gap: var(--space-4);
+	}
+
+	.software-screenshots-title {
+		font-size: clamp(1.35rem, 2.2vw, 1.75rem);
+		margin: 0;
+	}
+
+	.software-gallery {
+		display: grid;
+		grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+		gap: var(--space-4);
+	}
+
+	.software-shot {
+		margin: 0;
+		display: flex;
+		flex-direction: column;
+		gap: var(--space-2);
+	}
+
+	.software-shot-media {
+		border-radius: var(--radius-md);
+		overflow: hidden;
+		background: var(--color-bg);
+	}
+
+	.software-shot-media img {
+		display: block;
+		width: 100%;
+		height: auto;
+	}
+
+	.software-shot-caption {
+		margin: 0;
+		font-size: 0.9rem;
 	}
 </style>

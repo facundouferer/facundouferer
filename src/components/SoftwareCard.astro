@@ -11,13 +11,15 @@ type Props = {
 const { product, locale } = Astro.props;
 const t = useTranslations(locale);
 const detailPath = locale === 'es' ? `/software/${product.slug}` : `/en/software/${product.slug}`;
+const previewSrc = product.screenshots?.[0]?.src ?? product.logo;
+const previewAlt = product.screenshots?.[0]?.alt[locale] ?? `${product.name} logo`;
 ---
 
 <article class="card card-hover software-card">
 	{
-		product.logo && (
+		previewSrc && (
 			<a href={withBase(detailPath)} class="software-card-media washed" aria-label={product.name}>
-				<img src={withBase(product.logo)} alt={`${product.name} logo`} loading="lazy" />
+				<img src={withBase(previewSrc)} alt={previewAlt} loading="lazy" />
 			</a>
 		)
 	}
@@ -71,9 +73,8 @@ const detailPath = locale === 'es' ? `/software/${product.slug}` : `/en/software
 	.software-card-media img {
 		display: block;
 		width: 100%;
-		height: 180px;
-		object-fit: contain;
-		padding: var(--space-3);
+		height: 200px;
+		object-fit: cover;
 	}
 
 	.software-card-top {

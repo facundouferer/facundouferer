@@ -3,6 +3,12 @@ import type { Locale } from '../i18n/utils';
 export type LocalizedText = Record<Locale, string>;
 export type LocalizedList = Record<Locale, readonly string[]>;
 
+export interface SoftwareScreenshot {
+	readonly src: string;
+	readonly alt: LocalizedText;
+	readonly caption: LocalizedText;
+}
+
 export interface SoftwareProduct {
 	readonly slug: string;
 	readonly name: string;
@@ -18,6 +24,7 @@ export interface SoftwareProduct {
 	readonly releasesUrl: string;
 	readonly logo?: string;
 	readonly icon?: string;
+	readonly screenshots?: readonly SoftwareScreenshot[];
 	readonly articleSlug?: string;
 	readonly published: boolean;
 }
@@ -67,6 +74,52 @@ export const SOFTWARE_CATALOG: readonly SoftwareProduct[] = [
 		releasesUrl: 'https://github.com/facundouferer/markdownly/releases',
 		logo: '/img/software/markdownly-logo.png',
 		icon: '/img/software/markdownly-icon.png',
+		screenshots: [
+			{
+				src: '/img/software/markdownly/01-diseno.png',
+				alt: {
+					es: 'Markdownly en modo Diseño con tablas, listas de tareas y panel de archivos',
+					en: 'Markdownly in Design Mode showing tables, task lists, and the folder sidebar',
+				},
+				caption: {
+					es: 'Modo Diseño: edición directa sobre el documento formateado con tablas, tareas y árbol de archivos.',
+					en: 'Design Mode: direct editing on the formatted document with tables, tasks, and file tree.',
+				},
+			},
+			{
+				src: '/img/software/markdownly/02-diagramas.png',
+				alt: {
+					es: 'Diagrama Mermaid, fórmula matemática KaTeX y código resaltado en tema Oscuro',
+					en: 'Mermaid diagram, KaTeX math formula, and syntax-highlighted code in Dark theme',
+				},
+				caption: {
+					es: 'Diagramas Mermaid, fórmulas matemáticas con KaTeX y código resaltado en tema Oscuro.',
+					en: 'Mermaid diagrams, KaTeX math formulas, and syntax-highlighted code in Dark theme.',
+				},
+			},
+			{
+				src: '/img/software/markdownly/03-codigo.png',
+				alt: {
+					es: 'El mismo documento en modo Código con CodeMirror y tema Nord',
+					en: 'The same document in Code Mode with CodeMirror and Nord theme',
+				},
+				caption: {
+					es: 'Modo Código en Markdown crudo con CodeMirror y tema Nord (Ctrl/Cmd+E).',
+					en: 'Raw Markdown Code Mode powered by CodeMirror in Nord theme (Ctrl/Cmd+E).',
+				},
+			},
+			{
+				src: '/img/software/markdownly/04-esquema.png',
+				alt: {
+					es: 'Panel de esquema de títulos para navegar documentos largos en Markdownly',
+					en: 'Document outline sidebar for navigating long Markdown files in Markdownly',
+				},
+				caption: {
+					es: 'Esquema de títulos y búsqueda en toda la carpeta para recorrer especificaciones extensas.',
+					en: 'Document outline and full-folder search to navigate large specs effortlessly.',
+				},
+			},
+		],
 		articleSlug: 'markdownly-trabajar-con-ia-sin-ide',
 		published: true,
 	},

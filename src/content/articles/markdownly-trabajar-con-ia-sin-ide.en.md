@@ -17,7 +17,7 @@ published: true
 featured: false
 ---
 
-![Markdownly — desktop Markdown editor](/img/articles/markdownly.png)
+![Markdownly in Design Mode: formatted document with tables, tasks, and folder tree](/img/articles/markdownly.png)
 
 For decades, the center of gravity in software development was the IDE: heavy workspaces, nested panels, and layers of extensions built around typing code character by character. Today, that workflow is shifting fundamentally.
 
@@ -43,6 +43,16 @@ Its design choices align directly with AI-assisted workflows:
 - **Zero phantom rewrites**: an opened, unmodified file is never rewritten, keeping Git diffs clean and preserving exact text such as currency amounts (`$ 45.000`).
 - **Full-folder navigation**: a sidebar with Files, document Outline, and folder-wide Search, ideal for documentation and spec repositories.
 - **Clean export**: export to A4 PDF with configurable margins, standalone HTML, print, or copy as HTML.
+
+![Mermaid diagram, KaTeX math formula, and syntax-highlighted code in Dark theme](/img/software/markdownly/02-diagramas.png)
+
+Whenever you need to inspect exact syntax or tweak raw blocks, `Ctrl/Cmd+E` switches to **Code Mode** on the same document—no permanent split-screen clutter:
+
+![The same document in Code Mode powered by CodeMirror in Nord theme](/img/software/markdownly/03-codigo.png)
+
+And for large specs or full documentation folders, the **Outline** panel and folder-wide search let you jump across sections instantly:
+
+![Document outline sidebar for navigating long Markdown files in Markdownly](/img/software/markdownly/04-esquema.png)
 
 ## Working without an IDE and with any AI
 

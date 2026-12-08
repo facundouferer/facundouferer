@@ -52,6 +52,10 @@ test('Markdownly is also listed in projects with its image assets', async () => 
 	await Promise.all([
 		access('public/img/software/markdownly-logo.png'),
 		access('public/img/software/markdownly-icon.png'),
+		access('public/img/software/markdownly/01-diseno.png'),
+		access('public/img/software/markdownly/02-diagramas.png'),
+		access('public/img/software/markdownly/03-codigo.png'),
+		access('public/img/software/markdownly/04-esquema.png'),
 		access('public/img/projects/markdownly.png'),
 		access('public/img/articles/markdownly.png'),
 	]);

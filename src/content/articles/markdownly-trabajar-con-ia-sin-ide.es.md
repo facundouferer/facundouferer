@@ -17,7 +17,7 @@ published: true
 featured: false
 ---
 
-![Markdownly — editor de Markdown de escritorio](/img/articles/markdownly.png)
+![Markdownly en modo Diseño: documento formateado con tablas, tareas y árbol de archivos](/img/articles/markdownly.png)
 
 Durante décadas, el centro de gravedad del desarrollo de software fue el IDE: miles de líneas de configuración, paneles acoplados, árboles de archivos interminables y extensiones pesadas diseñadas para escribir código carácter por carácter. Hoy el flujo de trabajo está cambiando de raíz.
 
@@ -43,6 +43,16 @@ Sus decisiones de diseño encajan de forma directa con el trabajo diario asistid
 - **Cero reescrituras fantasma**: un archivo abierto que no modificaste nunca se reescribe, preservando el historial de Git y formatos exactos (como montos con `$ 45.000`).
 - **Navegación de carpeta completa**: barra lateral con árbol de archivos, esquema de títulos y búsqueda en toda la carpeta, ideal para repositorios de documentación y especificaciones.
 - **Exportación real**: exportación a PDF (A4 con márgenes configurables), HTML autónomo, impresión y copia como HTML.
+
+![Diagrama Mermaid, fórmula matemática KaTeX y código resaltado en tema Oscuro](/img/software/markdownly/02-diagramas.png)
+
+Cuando necesitás revisar la sintaxis exacta o ajustar un bloque en crudo, `Ctrl/Cmd+E` alterna al **Modo Código** sobre el mismo documento, sin partir la pantalla en dos paneles:
+
+![El mismo documento en Modo Código con CodeMirror y tema Nord](/img/software/markdownly/03-codigo.png)
+
+Y para especificaciones largas o repositorios de documentación completos, el panel de **Esquema** y la búsqueda en toda la carpeta te permiten moverte al instante entre secciones:
+
+![Esquema de títulos para navegar documentos largos en Markdownly](/img/software/markdownly/04-esquema.png)
 
 ## Trabajar sin IDE y con cualquier IA
 
