@@ -47,6 +47,7 @@ export const SOCIAL_IDENTITIES = [
 export const NAVIGATION = {
 	es: [
 		{ href: '/proyectos', label: 'Proyectos' },
+		{ href: '/software', label: 'Software' },
 		{ href: '/articulos', label: 'Articulos' },
 		{ href: '/cursos', label: 'Cursos' },
 		{ href: '/presentaciones', label: 'Presentaciones' },
@@ -54,6 +55,7 @@ export const NAVIGATION = {
 	],
 	en: [
 		{ href: '/en/projects', label: 'Projects' },
+		{ href: '/en/software', label: 'Software' },
 		{ href: '/en/articles', label: 'Articles' },
 		{ href: '/en/courses', label: 'Courses' },
 		{ href: '/en/presentaciones', label: 'Presentations' },

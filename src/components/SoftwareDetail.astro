@@ -1,0 +1,186 @@
+---
+import type { SoftwareProduct } from '../data/software';
+import { useTranslations, type Locale } from '../i18n/utils';
+import { withBase } from '../utils/withBase';
+
+type Props = {
+	product: SoftwareProduct;
+	locale: Locale;
+};
+
+const { product, locale } = Astro.props;
+const t = useTranslations(locale);
+const catalogPath = locale === 'es' ? '/software' : '/en/software';
+const articlePath = product.articleSlug
+	? locale === 'es'
+		? `/articulos/${product.articleSlug}`
+		: `/en/articles/${product.articleSlug}`
+	: undefined;
+---
+
+<section class="section">
+	<div class="container software-detail">
+		<a href={withBase(catalogPath)} class="btn btn-ghost software-back">
+			<svg
+				width="16"
+				height="16"
+				viewBox="0 0 24 24"
+				fill="none"
+				stroke="currentColor"
+				stroke-width="2.75"
+				stroke-linecap="round"
+				stroke-linejoin="round"
+				aria-hidden="true"
+			>
+				<path d="m15 18-6-6 6-6"></path>
+			</svg>
+			{t('software.backToCatalog')}
+		</a>
+
+		<header class="software-hero">
+			<div class="software-hero-meta">
+				<span class="kicker">{product.category[locale]}</span>
+				<span class="badge">
+					<span class="badge-dot" aria-hidden="true"></span>
+					{t('software.versionLabel')} {product.version}
+				</span>
+			</div>
+
+			<h1 class="section-title">{product.name}</h1>
+			<p class="section-subtitle">{product.tagline[locale]}</p>
+			<p class="software-lead">{product.longDescription[locale]}</p>
+
+			<div class="software-cta-row">
+				<a
+					href={product.releasesUrl}
+					class="btn btn-primary"
+					target="_blank"
+					rel="noopener noreferrer"
+				>
+					<svg
+						width="18"
+						height="18"
+						viewBox="0 0 24 24"
+						fill="none"
+						stroke="currentColor"
+						stroke-width="2.75"
+						stroke-linecap="round"
+						stroke-linejoin="round"
+						aria-hidden="true"
+					>
+						<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+						<polyline points="7 10 12 15 17 10"></polyline>
+						<line x1="12" x2="12" y1="15" y2="3"></line>
+					</svg>
+					{t('software.downloadReleases')}
+				</a>
+
+				<a
+					href={product.repoUrl}
+					class="btn btn-secondary"
+					target="_blank"
+					rel="noopener noreferrer"
+				>
+					{t('software.viewRepository')}
+				</a>
+
+				{
+					articlePath && (
+						<a href={withBase(articlePath)} class="btn btn-ghost">
+							{t('software.readArticle')}
+						</a>
+					)
+				}
+			</div>
+
+			<p class="text-muted software-releases-note">{t('software.releasesNote')}</p>
+		</header>
+
+		<div class="software-specs">
+			<div class="card">
+				<span class="card-kicker">{t('software.platformsLabel')}</span>
+				<div class="software-tag-list">
+					{product.platforms.map((platform) => <span class="tag tag-accent-2">{platform}</span>)}
+				</div>
+			</div>
+
+			<div class="card">
+				<span class="card-kicker">{t('software.stackLabel')}</span>
+				<div class="software-tag-list">
+					{product.techStack.map((tech) => <span class="tag tag-accent">{tech}</span>)}
+				</div>
+			</div>
+		</div>
+
+		<div class="card software-highlights">
+			<h2 class="card-title">{t('software.highlightsTitle')}</h2>
+			<ul class="software-highlights-list">
+				{product.highlights[locale].map((item) => <li>{item}</li>)}
+			</ul>
+		</div>
+	</div>
+</section>
+
+<style>
+	.software-detail {
+		display: flex;
+		flex-direction: column;
+		gap: var(--space-6);
+		max-width: 56rem;
+	}
+
+	.software-back {
+		align-self: flex-start;
+	}
+
+	.software-hero {
+		display: flex;
+		flex-direction: column;
+		gap: var(--space-3);
+	}
+
+	.software-hero-meta {
+		display: flex;
+		align-items: center;
+		gap: var(--space-3);
+		flex-wrap: wrap;
+	}
+
+	.software-lead {
+		margin: 0;
+		max-width: 65ch;
+	}
+
+	.software-cta-row {
+		display: flex;
+		flex-wrap: wrap;
+		gap: var(--space-2);
+		margin-top: var(--space-2);
+	}
+
+	.software-releases-note {
+		margin: 0;
+		font-size: 0.9rem;
+	}
+
+	.software-specs {
+		display: grid;
+		grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+		gap: var(--space-4);
+	}
+
+	.software-tag-list {
+		display: flex;
+		flex-wrap: wrap;
+		gap: var(--space-2);
+		margin-top: var(--space-2);
+	}
+
+	.software-highlights-list {
+		margin: var(--space-3) 0 0;
+		padding-left: var(--space-4);
+		display: flex;
+		flex-direction: column;
+		gap: var(--space-2);
+	}
+</style>

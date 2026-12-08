@@ -1,0 +1,98 @@
+---
+import type { SoftwareProduct } from '../data/software';
+import { useTranslations, type Locale } from '../i18n/utils';
+import { withBase } from '../utils/withBase';
+
+type Props = {
+	product: SoftwareProduct;
+	locale: Locale;
+};
+
+const { product, locale } = Astro.props;
+const t = useTranslations(locale);
+const detailPath = locale === 'es' ? `/software/${product.slug}` : `/en/software/${product.slug}`;
+---
+
+<article class="card card-hover software-card">
+	<div class="software-card-top">
+		<span class="card-kicker">{product.category[locale]}</span>
+		<span class="badge">
+			<span class="badge-dot" aria-hidden="true"></span>
+			v{product.version}
+		</span>
+	</div>
+
+	<h2 class="card-title software-card-title">
+		<a href={withBase(detailPath)} class="software-card-link">{product.name}</a>
+	</h2>
+
+	<p class="software-card-tagline">{product.tagline[locale]}</p>
+	<p class="card-body">{product.description[locale]}</p>
+
+	<div class="software-card-tags" aria-label={t('software.platformsLabel')}>
+		{product.platforms.map((platform) => <span class="tag tag-accent-2">{platform}</span>)}
+		{product.techStack.slice(0, 3).map((tech) => <span class="tag tag-neutral">{tech}</span>)}
+	</div>
+
+	<div class="software-card-actions">
+		<a href={withBase(detailPath)} class="btn btn-primary">{t('software.viewProduct')}</a>
+		<a
+			href={product.releasesUrl}
+			class="btn btn-secondary"
+			target="_blank"
+			rel="noopener noreferrer"
+		>
+			{t('software.downloadReleases')}
+		</a>
+	</div>
+</article>
+
+<style>
+	.software-card {
+		display: flex;
+		flex-direction: column;
+		gap: var(--space-3);
+	}
+
+	.software-card-top {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: var(--space-2);
+		flex-wrap: wrap;
+	}
+
+	.software-card-title {
+		margin: 0;
+	}
+
+	.software-card-link {
+		color: inherit;
+		text-decoration: none;
+	}
+
+	.software-card-link:hover {
+		color: var(--color-accent-700);
+	}
+
+	.software-card-tagline {
+		margin: 0;
+		font-weight: 600;
+		color: var(--color-text);
+	}
+
+	.software-card-tags {
+		display: flex;
+		flex-wrap: wrap;
+		gap: var(--space-1);
+		margin-top: var(--space-1);
+	}
+
+	.software-card-actions {
+		display: flex;
+		flex-wrap: wrap;
+		gap: var(--space-2);
+		margin-top: auto;
+		padding-top: var(--space-2);
+	}
+</style>

@@ -1,0 +1,38 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import SoftwareCatalog from '../../../components/SoftwareCatalog.astro';
+import { getPublishedSoftware } from '../../../data/software';
+import { getLangFromUrl, useTranslations } from '../../../i18n/utils';
+import { buildCollectionPageSchemas } from '../../../seo/schema';
+
+const lang = getLangFromUrl(Astro.url);
+const t = useTranslations(lang);
+const products = getPublishedSoftware();
+const schema = buildCollectionPageSchemas({
+	locale: 'en',
+	path: '/en/software',
+	name: t('seo.software.title'),
+	description: t('seo.software.description'),
+	items: products.map((product) => ({
+		name: product.name,
+		url: product.releasesUrl,
+		description: product.description.en,
+	})),
+	breadcrumbs: [
+		{ name: 'Home', path: '/en/' },
+		{ name: 'Software', path: '/en/software' },
+	],
+});
+---
+
+<BaseLayout
+	title={t('seo.software.title')}
+	description={t('seo.software.description')}
+	locale={lang}
+	esPath="/software"
+	enPath="/en/software"
+	canonicalPath="/en/software"
+	schema={schema}
+>
+	<SoftwareCatalog locale="en" />
+</BaseLayout>

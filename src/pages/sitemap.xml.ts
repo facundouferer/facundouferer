@@ -2,6 +2,7 @@ import { getCollection } from 'astro:content';
 import { SITE_URL } from '../config/site';
 import { getArticlesForLocale } from '../utils/articles';
 import { getPublishedProjects } from '../utils/projects';
+import { getPublishedSoftware } from '../data/software';
 
 type AlternateLink = {
 	hreflang: string;
@@ -43,6 +44,7 @@ function renderUrl(entry: UrlEntry): string {
 export async function GET() {
 	const articles = await getCollection('articles');
 	const projects = await getPublishedProjects();
+	const software = getPublishedSoftware();
 	const articleRoutesEs = getArticlesForLocale(articles, 'es', 'en');
 	const articleRoutesEn = getArticlesForLocale(articles, 'en', 'es');
 	const generatedAt = new Date().toISOString();
@@ -100,6 +102,44 @@ export async function GET() {
 				{ hreflang: 'x-default', href: absoluteUrl('/proyectos') },
 			],
 		},
+		{
+			loc: absoluteUrl('/software'),
+			lastmod: generatedAt,
+			alternates: [
+				{ hreflang: 'es', href: absoluteUrl('/software') },
+				{ hreflang: 'en', href: absoluteUrl('/en/software') },
+				{ hreflang: 'x-default', href: absoluteUrl('/software') },
+			],
+		},
+		{
+			loc: absoluteUrl('/en/software'),
+			lastmod: generatedAt,
+			alternates: [
+				{ hreflang: 'es', href: absoluteUrl('/software') },
+				{ hreflang: 'en', href: absoluteUrl('/en/software') },
+				{ hreflang: 'x-default', href: absoluteUrl('/software') },
+			],
+		},
+		...software.flatMap((product) => [
+			{
+				loc: absoluteUrl(`/software/${product.slug}`),
+				lastmod: generatedAt,
+				alternates: [
+					{ hreflang: 'es', href: absoluteUrl(`/software/${product.slug}`) },
+					{ hreflang: 'en', href: absoluteUrl(`/en/software/${product.slug}`) },
+					{ hreflang: 'x-default', href: absoluteUrl(`/software/${product.slug}`) },
+				],
+			},
+			{
+				loc: absoluteUrl(`/en/software/${product.slug}`),
+				lastmod: generatedAt,
+				alternates: [
+					{ hreflang: 'es', href: absoluteUrl(`/software/${product.slug}`) },
+					{ hreflang: 'en', href: absoluteUrl(`/en/software/${product.slug}`) },
+					{ hreflang: 'x-default', href: absoluteUrl(`/software/${product.slug}`) },
+				],
+			},
+		]),
 		...articleRoutesEs.map((article) => ({
 			loc: absoluteUrl(`/articulos/${article.data.slug}`),
 			lastmod: article.data.date.toISOString(),
