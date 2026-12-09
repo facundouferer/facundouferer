@@ -17,7 +17,7 @@ test('project and article seed files exist', async () => {
 	const projects = await readdir('src/content/projects');
 	const articles = await readdir('src/content/articles');
 	assert.equal(projects.length, 10);
-	assert.equal(articles.length, 62);
+	assert.equal(articles.length, 64);
 });
 
 test('articles schema does not include title_en or excerpt_en (RED until B-12)', async () => {
