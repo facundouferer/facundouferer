@@ -17,7 +17,7 @@ featured: false
 ---
 ![Imagen por defecto del articulo](/img/articles/imagenotfound.png)
 
-Los asistentes de programación con IA suelen empezar cada sesión desde cero: no recuerdan qué gestor de paquetes usás, qué decisiones arquitectónicas ya se tomaron ni cuáles son tus estándares de tipado o estructura. **GrooveSkills** (`@3lineas/grooveskills`, actualmente en su versión `1.30.1`) ataca exactamente ese problema instalando un plano de control unificado en el repositorio para **Antigravity**, **Claude Code**, **Cursor** y **Gemini**.
+Los asistentes de programación con IA suelen empezar cada sesión desde cero: no recuerdan qué gestor de paquetes usás, qué decisiones arquitectónicas ya se tomaron ni cuáles son tus estándares de tipado o estructura. **GrooveSkills** (`@3lineas/grooveskills`, actualmente en su versión `1.30.1`), creado por **Diego Nelson** —desarrollador con muchos años en la industria—, ataca exactamente ese problema instalando un plano de control unificado en el repositorio para **Antigravity**, **Claude Code**, **Cursor** y **Gemini**.
 
 En lugar de duplicar archivos de configuración para cada herramienta, GrooveSkills centraliza el conocimiento del proyecto en `.grooveskills/` y expone las capacidades hacia cada agente mediante enlaces simbólicos relativos o reglas específicas.
 
@@ -64,6 +64,10 @@ npx @3lineas/grooveskills audit [path] --output ./audit-results
 
 Un detalle destacable es el comando `audit` (alias `security-audit`), que ejecuta una auditoría de seguridad multidominio sin dejar archivos en el repositorio objetivo a menos que se especifique `-o` para exportar `coverage-ledger.json`, `findings.json` y `REPORT.md`.
 
+## GrooveSkills frente a Engram
+
+Si bien comparte con [Engram](https://github.com/Gentleman-Programming/engram) el objetivo de **estandarizar el contexto** y evitar que los agentes trabajen sin memoria entre sesiones, su enfoque es deliberadamente más simple. Al apoyarse en archivos planos dentro de `.grooveskills/`, enlaces simbólicos y reglas livianas sin requerir un servidor MCP ni una base de datos dedicada, GrooveSkills puede sumarse fácilmente a un *harness* personalizado junto con otras herramientas o flujos propios.
+
 ## Lo que aporta en la práctica
 
 GrooveSkills no intenta reemplazar el criterio de ingeniería ni inventar un framework paralelo. Su valor está en **estandarizar el contexto** que ven los distintos agentes de IA, evitar que cada sesión re-descubra el repositorio desde cero y exigir evidencia verificable antes de cerrar una tarea. Para equipos que alternan entre Antigravity, Claude Code, Cursor o Gemini sobre un mismo codebase, centralizar skills y memoria en `.grooveskills/` resuelve un problema cotidiano real.
@@ -72,3 +76,4 @@ GrooveSkills no intenta reemplazar el criterio de ingeniería ni inventar un fra
 
 - [Repositorio oficial de GrooveSkills en GitHub](https://github.com/3-Lineas/GrooveSkills)
 - [Paquete @3lineas/grooveskills en npm](https://www.npmjs.com/package/@3lineas/grooveskills)
+- [Engram en GitHub](https://github.com/Gentleman-Programming/engram)
