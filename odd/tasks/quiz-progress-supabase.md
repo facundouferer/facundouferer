@@ -17,10 +17,10 @@ Branch: `feat/quiz-progress-supabase` · Delivery: ask-on-risk · Runner: `npm t
 
 | ID | Specs | Route | Status | Commit |
 |----|-------|-------|--------|--------|
-| T1 | S2, S6 | inline | done (RED→GREEN, 10 tests) | uncommitted |
-| T2 | S1, S2, S5, S6 | inline | done (astro check 0 errors) | uncommitted |
-| T3 | S3, S4, S5, S7 | inline | done locally (8 tests); hosted push pending user OK | uncommitted |
-| T4 | S1, S2, S7 | inline | pending: link, db push, config push, connection check | |
+| T1 | S2, S6 | inline | done (RED→GREEN, 10 tests) | 7af9a39 |
+| T2 | S1, S2, S5, S6 | inline | done (astro check 0 errors) | ace9c11, 24b5828 |
+| T3 | S3, S4, S5, S7 | inline | done; migration 1 applied to hosted | 3a89193 |
+| T4 | S1, S2, S5, S7 | inline | migration 1 applied + verified; review fixes committed; migration 2 + config push pending user OK | 24b5828 |
 
 - T1 — Pure progress module (`src/data/activities/progress.ts`): activity key, row mapping, sanitizing stored answers; tests.
 - T2 — Supabase client, header auth control, quiz page save/restore, i18n ES/EN.
@@ -36,3 +36,4 @@ Route evidence: no writer trigger (units are sequential and depend on each other
 - **L4** (2026-12-18) — "Entonces vamos por Supabase y vamos a resolver las pausas semanales con algun recurso de github"
 - **L5** (2026-12-18) — User pasted Supabase onboarding instructions (project ref `nygohxuqczoegsbzazld`; plan first, OK before anything reaches the hosted project) and chose "directamtne sobre el proeycto hosteado".
 - **L6** (2026-12-18) — Full suite: 8 failures, all pre-existing on main (verified in a temp worktree of 7681697). Supabase CLI 3.7.0 needed `npm install --include=optional` for its darwin-arm64 binary; `supabase init` wrote `config.jsonc` (auth: site_url, redirect globs, GitHub provider via env()). Creating `.env` files is permission-denied for the agent: the user creates them.
+- **L7** (2026-12-18) — User OK: migration 20261218000000 applied to hosted; verified keepalive 200, anon 401 on select/insert, advisors clean. Independent review (3 lenses + refuters) confirmed 2 minor defects: grade lost while progress loads; unbounded rows per user. Fixed in one batch (grade disabled until load, no overwrite of in-load answers; migration 20261218034926 with key format, 4 KB answers, 500-row trigger; email provider off). Recheck: both fixed; residual minors accepted (no load timeout, soft 500 cap under concurrency).

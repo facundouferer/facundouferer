@@ -291,7 +291,11 @@ const quizGradingData =
 		// there is no login (no Supabase config, or signed out).
 		let sync: QuizProgressSync | null = null;
 
+		/** Replaces the current selections with `answers`. */
 		function applyAnswers(answers: QuizAnswers): void {
+			root!.querySelectorAll<HTMLInputElement>('input[type="radio"]').forEach((input) => {
+				input.checked = false;
+			});
 			for (const question of questions) {
 				const value = answers[question.id];
 				if (value === undefined) continue;
@@ -347,7 +351,27 @@ const quizGradingData =
 			sync?.clear();
 		}
 
+		// Choices made while the saved progress is still loading must not be
+		// overwritten by the restore, and must reach the store once it is ready.
+		let answeredWhileLoading = false;
+		const markAnswered = (event: Event): void => {
+			const target = event.target;
+			if (target instanceof HTMLInputElement && target.type === 'radio') answeredWhileLoading = true;
+		};
+
 		async function setupProgress(): Promise<void> {
+			// Grading waits for the load: a grade made before `sync` exists would be lost.
+			if (gradeBtn) gradeBtn.disabled = true;
+			root!.addEventListener('change', markAnswered);
+			try {
+				await loadProgress();
+			} finally {
+				root!.removeEventListener('change', markAnswered);
+				if (gradeBtn) gradeBtn.disabled = false;
+			}
+		}
+
+		async function loadProgress(): Promise<void> {
 			const supabase = await getSupabase().catch(() => null);
 			const progressEl = root!.querySelector<HTMLElement>('[data-quiz-progress]');
 			const statusEl = root!.querySelector<HTMLElement>('[data-quiz-progress-status]');
@@ -382,9 +406,13 @@ const quizGradingData =
 
 			try {
 				const restored = await loadQuizProgress(supabase, questions, activityKey);
-				if (restored) {
+				if (restored?.graded) {
+					// A stored graded attempt wins: it is what the learner last submitted.
 					applyAnswers(restored.answers);
-					if (restored.graded) grade({ restoring: true });
+					grade({ restoring: true });
+					answeredWhileLoading = false;
+				} else if (restored && !answeredWhileLoading) {
+					applyAnswers(restored.answers);
 				}
 			} catch {
 				// Without the saved state we must not overwrite it with an empty quiz.
@@ -393,6 +421,7 @@ const quizGradingData =
 			}
 
 			sync = createQuizProgressSync({ supabase, userId, activityKey, onStatus: showStatus });
+			if (answeredWhileLoading) sync.saveAnswers(collectAnswers());
 			root!.addEventListener('change', (event) => {
 				const target = event.target;
 				if (!(target instanceof HTMLInputElement) || target.type !== 'radio') return;
