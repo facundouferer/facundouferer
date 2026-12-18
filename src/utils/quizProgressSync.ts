@@ -39,6 +39,16 @@ export async function loadQuizProgress(
 	return fromProgressRow(questions, data);
 }
 
+/** Every saved quiz of the signed-in learner; RLS returns only their rows. */
+export async function listQuizProgress(supabase: SupabaseClient): Promise<unknown[]> {
+	const { data, error } = await supabase
+		.from(TABLE)
+		.select('activity_key, score, updated_at')
+		.order('updated_at', { ascending: false });
+	if (error) throw error;
+	return data ?? [];
+}
+
 export function createQuizProgressSync(options: {
 	supabase: SupabaseClient;
 	userId: string;

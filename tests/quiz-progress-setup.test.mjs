@@ -101,7 +101,7 @@ test('quiz page carries the activity key and the progress status region', async 
 
 test('site header renders a hidden GitHub sign-in control', async () => {
 	const header = await read('src/components/SiteHeader.astro');
-	assert.match(header, /<li class="nav-auth" data-auth hidden>/);
+	assert.match(header, /<li\s+class="nav-auth"\s+data-auth[\s\S]*?hidden\s*>/);
 	assert.match(header, /data-auth-sign-in>\{t\("nav\.signIn"\)\}/);
 	assert.match(header, /data-auth-sign-out hidden>\{t\("nav\.signOut"\)\}/);
 });

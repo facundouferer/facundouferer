@@ -1,0 +1,305 @@
+---
+// The signed-in learner's saved quiz progress. The page is static: the quiz
+// catalog is embedded at build time and joined in the browser with the rows
+// Supabase returns for the current session (RLS limits them to the learner).
+import { getCollection } from 'astro:content';
+import { buildQuizCatalog } from '../data/activities/learnerProgress';
+import { useTranslations } from '../i18n/utils';
+import { withBase } from '../utils/withBase';
+
+type Props = {
+	locale: 'es' | 'en';
+};
+
+const { locale } = Astro.props;
+const t = useTranslations(locale);
+
+const [courses, lessons, activities] = await Promise.all([
+	getCollection('courses'),
+	getCollection('lessons'),
+	getCollection('activities'),
+]);
+const catalog = buildQuizCatalog({ courses, lessons, activities, locale, withBase });
+const coursesHref = withBase(locale === 'es' ? '/cursos' : '/en/courses/');
+---
+
+<div
+	class="container article-shell progress-page"
+	data-learner-progress
+	data-state="loading"
+	data-locale={locale}
+	data-label-summary={t('learnerProgress.summary')}
+	data-label-in-progress={t('learnerProgress.inProgress')}
+	data-label-average={t('learnerProgress.average')}
+	data-label-no-average={t('learnerProgress.noAverage')}
+	data-label-status-graded={t('learnerProgress.statusGraded')}
+	data-label-status-started={t('learnerProgress.statusStarted')}
+>
+	<header class="progress-header">
+		<span class="kicker">{t('learnerProgress.kicker')}</span>
+		<h1 class="section-title">{t('learnerProgress.title')}</h1>
+		<p class="section-subtitle">{t('learnerProgress.subtitle')}</p>
+	</header>
+
+	<script type="application/json" data-quiz-catalog is:inline set:html={JSON.stringify(catalog)} />
+
+	<p class="progress-message" data-panel="loading" role="status">{t('learnerProgress.loading')}</p>
+
+	<div class="card progress-panel" data-panel="signed-out">
+		<h2 class="card-title">{t('learnerProgress.signedOutTitle')}</h2>
+		<p class="card-body">{t('learnerProgress.signedOutBody')}</p>
+		<div>
+			<button type="button" class="btn btn-primary" data-progress-sign-in>
+				{t('learnerProgress.signInButton')}
+			</button>
+		</div>
+	</div>
+
+	<p class="progress-message" data-panel="unavailable">{t('learnerProgress.unavailable')}</p>
+
+	<div class="card progress-panel" data-panel="empty">
+		<h2 class="card-title">{t('learnerProgress.emptyTitle')}</h2>
+		<p class="card-body">{t('learnerProgress.emptyBody')}</p>
+		<div>
+			<a class="btn btn-secondary" href={coursesHref}>{t('learnerProgress.browseCourses')}</a>
+		</div>
+	</div>
+
+	<p class="progress-message" data-panel="error" role="alert">{t('learnerProgress.error')}</p>
+
+	<ul class="progress-courses" data-panel="ready" data-progress-list></ul>
+
+	<template data-course-template>
+		<li class="progress-course">
+			<article class="card elev-sm progress-course-card">
+				<div class="card-kicker">{t('learnerProgress.courseKicker')}</div>
+				<h2 class="card-title" data-slot="course-title"></h2>
+				<p class="card-body" data-slot="course-summary"></p>
+				<div class="progress-course-meta">
+					<span class="badge"><span class="badge-dot"></span><span data-slot="course-average"></span></span>
+				</div>
+				<ul class="progress-items" data-slot="items"></ul>
+			</article>
+		</li>
+	</template>
+
+	<template data-item-template>
+		<li class="progress-item">
+			<div class="progress-item-text">
+				<a class="progress-item-link" data-slot="link"></a>
+				<span class="progress-item-lesson" data-slot="lesson"></span>
+			</div>
+			<span class="tag" data-slot="status"></span>
+		</li>
+	</template>
+</div>
+
+<script>
+	import { formatScore } from '../data/activities/grading';
+	import {
+		buildLearnerProgress,
+		type LearnerCourseProgress,
+		type LearnerProgressItem,
+		type QuizCatalogEntry,
+	} from '../data/activities/learnerProgress';
+	import { getCurrentUserId, getSupabase, signInWithGitHub } from '../utils/supabase';
+	import { listQuizProgress } from '../utils/quizProgressSync';
+
+	type State = 'loading' | 'signed-out' | 'unavailable' | 'empty' | 'error' | 'ready';
+
+	function fill(template: string | undefined, values: Record<string, string | number>): string {
+		return Object.entries(values).reduce(
+			(text, [name, value]) => text.replaceAll(`{${name}}`, String(value)),
+			template ?? '',
+		);
+	}
+
+	async function setupLearnerProgress(): Promise<void> {
+		const root = document.querySelector<HTMLElement>('[data-learner-progress]');
+		if (!root || root.dataset.bound === 'true') return;
+		root.dataset.bound = 'true';
+
+		const setState = (state: State): void => {
+			root.dataset.state = state;
+		};
+		const labels = root.dataset;
+		const score = (value: number): string =>
+			root.dataset.locale === 'es' ? formatScore(value) : `${value.toFixed(1)} / 10`;
+
+		const catalogScript = root.querySelector<HTMLScriptElement>('[data-quiz-catalog]');
+		const list = root.querySelector<HTMLElement>('[data-progress-list]');
+		const courseTemplate = root.querySelector<HTMLTemplateElement>('[data-course-template]');
+		const itemTemplate = root.querySelector<HTMLTemplateElement>('[data-item-template]');
+		if (!catalogScript?.textContent || !list || !courseTemplate || !itemTemplate) return;
+		const catalog = JSON.parse(catalogScript.textContent) as QuizCatalogEntry[];
+
+		const supabase = await getSupabase().catch(() => null);
+		if (!supabase) {
+			setState('unavailable');
+			return;
+		}
+
+		const userId = await getCurrentUserId(supabase);
+		if (!userId) {
+			setState('signed-out');
+			root.querySelector('[data-progress-sign-in]')?.addEventListener('click', () => {
+				signInWithGitHub(supabase).catch(() => setState('error'));
+			});
+			return;
+		}
+
+		let rows: unknown[];
+		try {
+			rows = await listQuizProgress(supabase);
+		} catch {
+			setState('error');
+			return;
+		}
+
+		const progress = buildLearnerProgress(catalog, rows);
+		if (progress.courses.length === 0) {
+			setState('empty');
+			return;
+		}
+
+		const renderItem = (item: LearnerProgressItem): Node => {
+			const node = itemTemplate.content.cloneNode(true) as DocumentFragment;
+			const link = node.querySelector<HTMLAnchorElement>('[data-slot="link"]')!;
+			link.href = item.href;
+			link.textContent = item.title;
+			node.querySelector('[data-slot="lesson"]')!.textContent = item.lessonTitle;
+			const status = node.querySelector<HTMLElement>('[data-slot="status"]')!;
+			if (item.status === 'graded' && item.score !== null) {
+				status.classList.add('tag-accent-2');
+				status.textContent = fill(labels.labelStatusGraded, { score: score(item.score) });
+			} else {
+				status.classList.add('tag-neutral');
+				status.textContent = labels.labelStatusStarted ?? '';
+			}
+			return node;
+		};
+
+		const renderCourse = (course: LearnerCourseProgress): Node => {
+			const node = courseTemplate.content.cloneNode(true) as DocumentFragment;
+			node.querySelector('[data-slot="course-title"]')!.textContent = course.courseTitle;
+			const summary = fill(labels.labelSummary, { graded: course.gradedCount, total: course.totalQuizzes });
+			const started = course.startedCount > 0 ? ` · ${fill(labels.labelInProgress, { started: course.startedCount })}` : '';
+			node.querySelector('[data-slot="course-summary"]')!.textContent = summary + started;
+			node.querySelector('[data-slot="course-average"]')!.textContent =
+				course.averageScore === null
+					? (labels.labelNoAverage ?? '')
+					: fill(labels.labelAverage, { score: score(course.averageScore) });
+			const items = node.querySelector('[data-slot="items"]')!;
+			for (const item of course.items) items.appendChild(renderItem(item));
+			return node;
+		};
+
+		list.replaceChildren(...progress.courses.map(renderCourse));
+		setState('ready');
+	}
+
+	void setupLearnerProgress();
+	document.addEventListener('astro:page-load', () => void setupLearnerProgress());
+</script>
+
+<style>
+	.progress-page {
+		padding-block: var(--space-4);
+	}
+
+	.progress-header {
+		margin-bottom: var(--space-6);
+	}
+
+	/* Only the panel that matches the current state is visible. */
+	[data-panel] {
+		display: none;
+	}
+
+	.progress-page[data-state='loading'] [data-panel='loading'],
+	.progress-page[data-state='unavailable'] [data-panel='unavailable'],
+	.progress-page[data-state='error'] [data-panel='error'] {
+		display: block;
+	}
+
+	.progress-page[data-state='signed-out'] [data-panel='signed-out'],
+	.progress-page[data-state='empty'] [data-panel='empty'] {
+		display: flex;
+	}
+
+	.progress-page[data-state='ready'] [data-panel='ready'] {
+		display: grid;
+	}
+
+	.progress-message {
+		color: color-mix(in srgb, var(--color-text) 70%, transparent);
+	}
+
+	.progress-panel {
+		max-width: 36rem;
+		border: 1px solid var(--color-divider);
+	}
+
+	.progress-courses {
+		list-style: none;
+		margin: 0;
+		padding: 0;
+		grid-template-columns: 1fr;
+		gap: var(--space-4);
+	}
+
+	@media (min-width: 900px) {
+		.progress-courses {
+			grid-template-columns: repeat(2, 1fr);
+		}
+	}
+
+	.progress-course {
+		display: flex;
+	}
+
+	.progress-course-card {
+		width: 100%;
+		border: 1px solid var(--color-divider);
+	}
+
+	.progress-items {
+		list-style: none;
+		margin: var(--space-2) 0 0;
+		padding: 0;
+		display: grid;
+		gap: var(--space-3);
+	}
+
+	.progress-item {
+		display: flex;
+		align-items: flex-start;
+		justify-content: space-between;
+		gap: var(--space-3);
+	}
+
+	.progress-item-text {
+		display: flex;
+		flex-direction: column;
+		min-width: 0;
+	}
+
+	.progress-item-link {
+		color: var(--color-accent-700);
+		font-weight: 600;
+		text-decoration: none;
+	}
+
+	.progress-item-link:hover {
+		text-decoration: underline;
+	}
+
+	.progress-item-lesson {
+		color: color-mix(in srgb, var(--color-text) 55%, transparent);
+		font-size: 0.85rem;
+	}
+
+	.progress-item .tag {
+		flex-shrink: 0;
+	}
+</style>
