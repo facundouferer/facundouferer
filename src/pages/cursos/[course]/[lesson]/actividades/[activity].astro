@@ -5,6 +5,7 @@ import { useTranslations } from '../../../../../i18n/utils';
 import BaseLayout from '../../../../../layouts/BaseLayout.astro';
 import { resolveActivityEntry } from '../../../../../utils/activities';
 import { getCorrectAnswerLabel } from '../../../../../data/activities/grading';
+import { buildActivityKey } from '../../../../../data/activities/progress';
 import { renderInlineCode } from '../../../../../utils/renderInlineCode';
 import { withBase } from '../../../../../utils/withBase';
 
@@ -141,8 +142,31 @@ const quizGradingData =
 
 		{
 			entry.data.kind === 'quiz' && (
-				<section class="activity-quiz" data-quiz>
+				<section
+					class="activity-quiz"
+					data-quiz
+					data-activity-key={buildActivityKey(courseSlug, lessonSlug, entry.data.slug)}
+				>
 					<p class="quiz-instructions">{t('courses.activities.quiz.instructions')}</p>
+
+					<div class="quiz-progress" data-quiz-progress hidden>
+						<p class="quiz-progress-signed-out">
+							{t('courses.activities.quiz.progress.signInPrompt')}{' '}
+							<button type="button" class="btn btn-ghost" data-quiz-sign-in>
+								{t('courses.activities.quiz.progress.signInButton')}
+							</button>
+						</p>
+						<p
+							class="quiz-progress-status"
+							role="status"
+							data-quiz-progress-status
+							data-label-idle={t('courses.activities.quiz.progress.idle')}
+							data-label-saving={t('courses.activities.quiz.progress.saving')}
+							data-label-saved={t('courses.activities.quiz.progress.saved')}
+							data-label-error={t('courses.activities.quiz.progress.error')}
+							data-label-load-error={t('courses.activities.quiz.progress.loadError')}
+						/>
+					</div>
 
 					<script type="application/json" data-quiz-questions is:inline set:html={JSON.stringify(quizGradingData)} />
 
@@ -225,6 +249,13 @@ const quizGradingData =
 
 <script>
 	import { gradeQuiz, formatScore, type QuizAnswers, type QuizQuestion } from '../../../../../data/activities/grading';
+	import { getCurrentUserId, getSupabase, signInWithGitHub } from '../../../../../utils/supabase';
+	import {
+		createQuizProgressSync,
+		loadQuizProgress,
+		type QuizProgressSync,
+		type SyncStatus,
+	} from '../../../../../utils/quizProgressSync';
 
 	function setupQuiz(): void {
 		const root = document.querySelector<HTMLElement>('[data-quiz]');
@@ -256,8 +287,24 @@ const quizGradingData =
 			return answers;
 		}
 
-		function grade(): void {
-			const result = gradeQuiz(questions, collectAnswers());
+		// Set once the signed-in learner's saved progress has loaded; null when
+		// there is no login (no Supabase config, or signed out).
+		let sync: QuizProgressSync | null = null;
+
+		function applyAnswers(answers: QuizAnswers): void {
+			for (const question of questions) {
+				const value = answers[question.id];
+				if (value === undefined) continue;
+				const input = root!.querySelector<HTMLInputElement>(
+					`input[name="question-${question.id}"][value="${CSS.escape(String(value))}"]`,
+				);
+				if (input) input.checked = true;
+			}
+		}
+
+		function grade(options: { restoring?: boolean } = {}): void {
+			const answers = collectAnswers();
+			const result = gradeQuiz(questions, answers);
 
 			for (const questionResult of result.results) {
 				const fieldset = questionFieldset(questionResult.questionId);
@@ -275,8 +322,11 @@ const quizGradingData =
 			gradeBtn?.setAttribute('hidden', '');
 			retryBtn?.removeAttribute('hidden');
 			root!.dataset.graded = 'true';
+			if (options.restoring) return;
+
 			scoreEl?.setAttribute('tabindex', '-1');
 			scoreEl?.focus();
+			sync?.saveGraded(answers, result.scoreOutOfTen);
 		}
 
 		function retry(): void {
@@ -294,10 +344,67 @@ const quizGradingData =
 			gradeBtn?.removeAttribute('hidden');
 			retryBtn?.setAttribute('hidden', '');
 			root!.removeAttribute('data-graded');
+			sync?.clear();
 		}
 
-		gradeBtn?.addEventListener('click', grade);
+		async function setupProgress(): Promise<void> {
+			const supabase = await getSupabase().catch(() => null);
+			const progressEl = root!.querySelector<HTMLElement>('[data-quiz-progress]');
+			const statusEl = root!.querySelector<HTMLElement>('[data-quiz-progress-status]');
+			const signInBtn = root!.querySelector<HTMLButtonElement>('[data-quiz-sign-in]');
+			const activityKey = root!.dataset.activityKey;
+			if (!supabase || !progressEl || !statusEl || !activityKey) return;
+
+			const showStatus = (status: SyncStatus | 'idle' | 'load-error'): void => {
+				const labels: Record<typeof status, string | undefined> = {
+					idle: statusEl.dataset.labelIdle,
+					saving: statusEl.dataset.labelSaving,
+					saved: statusEl.dataset.labelSaved,
+					error: statusEl.dataset.labelError,
+					'load-error': statusEl.dataset.labelLoadError,
+				};
+				statusEl.textContent = labels[status] ?? '';
+			};
+
+			const userId = await getCurrentUserId(supabase);
+			progressEl.hidden = false;
+
+			if (!userId) {
+				progressEl.dataset.state = 'signed-out';
+				signInBtn?.addEventListener('click', () => {
+					signInWithGitHub(supabase).catch(() => undefined);
+				});
+				return;
+			}
+
+			progressEl.dataset.state = 'signed-in';
+			showStatus('idle');
+
+			try {
+				const restored = await loadQuizProgress(supabase, questions, activityKey);
+				if (restored) {
+					applyAnswers(restored.answers);
+					if (restored.graded) grade({ restoring: true });
+				}
+			} catch {
+				// Without the saved state we must not overwrite it with an empty quiz.
+				showStatus('load-error');
+				return;
+			}
+
+			sync = createQuizProgressSync({ supabase, userId, activityKey, onStatus: showStatus });
+			root!.addEventListener('change', (event) => {
+				const target = event.target;
+				if (!(target instanceof HTMLInputElement) || target.type !== 'radio') return;
+				// A graded attempt keeps its stored score until the learner retries.
+				if (root!.dataset.graded === 'true') return;
+				sync?.saveAnswers(collectAnswers());
+			});
+		}
+
+		gradeBtn?.addEventListener('click', () => grade());
 		retryBtn?.addEventListener('click', retry);
+		void setupProgress();
 	}
 
 	setupQuiz();
@@ -357,6 +464,21 @@ const quizGradingData =
 	/* — quiz — */
 	.quiz-instructions {
 		color: color-mix(in srgb, var(--color-text) 70%, transparent);
+	}
+
+	.quiz-progress {
+		margin-bottom: var(--space-4);
+		color: color-mix(in srgb, var(--color-text) 70%, transparent);
+		font-size: 0.9rem;
+	}
+
+	.quiz-progress p {
+		margin: 0;
+	}
+
+	.quiz-progress:not([data-state='signed-out']) .quiz-progress-signed-out,
+	.quiz-progress[data-state='signed-out'] .quiz-progress-status {
+		display: none;
 	}
 
 	.quiz-question {
