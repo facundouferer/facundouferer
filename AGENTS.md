@@ -458,60 +458,9 @@ Useful courses/lessons verification commands:
 - `npm test -- tests/courses-java-roadmap.test.mjs`
 - `npm run astro -- check`
 
-#### Presentations (`src/data/presentations.ts`)
-
-Interactive presentations are a flat catalog in `src/data/presentations.ts`, not a
-content collection. Each `Presentation` record has exactly one owner: either a
-`lesson: { course, slug }` reference to the course/lesson it illustrates (`course`
-and `slug` match a lesson's frontmatter, not a filename) or an `article: { slug }`
-reference to the article it accompanies (e.g. `lo-que-la-ia-no-puede-hacer-por-nosotros`).
-A lesson may own zero, one, or several presentations (e.g.
-`c/cadenas-de-caracteres-y-operaciones` owns four). Article-bound presentations are
-skipped by the lesson helpers.
-
-Helpers exported from `src/data/presentations.ts`:
-
-- `getPresentationsForLesson(course, slug)` — presentations for one lesson, in
-  catalog order. Returns `[]` when the lesson has none.
-- `getPresentationCountsForCourse(course)` — a `Record<lessonSlug, count>` map for
-  one course. Lessons without presentations are absent from the map.
-- `getLessonForPresentation(slug)` — the `{ course, slug }` lesson reference for a
-  presentation slug, or `undefined` for an unknown slug.
-- `getArticleForPresentation(slug)` — the `{ slug }` article reference for an
-  article-bound presentation, or `undefined` otherwise.
-
-Where this renders:
-
-- `LessonsList.astro` shows a presentation-count badge per lesson (course detail
-  sidebar/grid and the lesson-page sidebar), fed by `getPresentationCountsForCourse`.
-- `LessonPresentations.astro` renders a "Presentations of this lesson" section on
-  each lesson detail page (`src/pages/cursos/[course]/[lesson].astro` and its
-  English counterpart), fed by `getPresentationsForLesson`.
-- `PresentationLessonLink.astro` renders the reverse "Part of: Course › Lesson"
-  link (or "Part of: <article title>" for article-bound presentations) on each
-  presentation detail page (`src/pages/presentaciones/[slug].astro`
-  and `src/pages/[lang]/presentaciones/[slug].astro`), resolved from
-  `getLessonForPresentation` plus the `courses`/`lessons` collections. The
-  presentation catalog cards (`src/pages/presentaciones/index.astro` and
-  `src/pages/[lang]/presentaciones/index.astro`) show the owning lesson title as a
-  secondary line under the card title.
-
-Verification: `node --test tests/presentations-lessons.test.mjs`.
-
-Report §7 of the C redesign asks for three modes per presentation: **Aprender**
-(the deck), **Practicar** (predict the next state, instant feedback with the reason)
-and **Evaluar** (no hints, graded at the end). The eight newer C decks implement the
-three modes inside the deck; every older C deck gets Practicar and Evaluar from
-`src/data/presentation-practice/<deck-slug>.ts` (`export const practice: PracticeSet`,
-types in `types.ts`, bilingual items, 5-8 per mode, code compiled and run), rendered
-under the deck by `src/components/PresentationPractice.astro`. Both presentation pages
-pick the file with `import.meta.glob`, so a new data file needs no registration.
-Verification: `node --test tests/presentation-practice.test.mjs` (also compiles the
-complete C programs of the items; mark wrong-on-purpose ones `/* c-check: skip */`).
-
 #### Activities (`src/content/activities`)
 
-Practice activities are a **content collection** (unlike presentations), locale-split
+Practice activities are a **content collection** (not a static catalog), locale-split
 per activity, mirroring the lesson filename convention:
 
 - `src/content/activities/<course>/<lesson-slug>/<activity-slug>.<lang>.md`
@@ -540,9 +489,9 @@ The `activities` collection schema (`src/content.config.ts`) is
   in `prompt`/option `text`/`explanation` instead, never crammed `;`-joined
   statements in the prompt itself.
 
-Helpers exported from `src/utils/activities.ts` (mirrors `presentations.ts` helper
-style, but operates on `CollectionEntry<'activities'>[]` since this is a real
-collection, not a static catalog):
+Helpers exported from `src/utils/activities.ts` (they operate on
+`CollectionEntry<'activities'>[]` since this is a real collection, not a static
+catalog):
 
 - `getActivitiesForLesson(entries, course, lesson, locale)` — published activities
   for one lesson, sorted by `order`. Returns `[]` when none exist.
@@ -563,17 +512,16 @@ page's client `<script>` (for interactive grading) and from its Astro frontmatte
 Where this renders:
 
 - `LessonActivitiesAccess.astro` renders an "Actividades (N)" access next to the
-  lesson title (`src/pages/cursos/[course]/[lesson].astro`), next to
-  `LessonPresentationsMenu`. It renders nothing when the lesson has no activities.
+  lesson title (`src/pages/cursos/[course]/[lesson].astro`), in the
+  `.lesson-rail` next to the animations menu. It renders nothing when the lesson has no activities.
 - `LessonsList.astro` (course page `src/pages/cursos/[course]/index.astro` and the
   lesson sidebar in `src/pages/cursos/[course]/[lesson].astro`, plus their English
   counterparts under `src/pages/en/courses/`) renders an activity-count `.badge`
-  next to the existing presentation-count badge, using the same Lucide
+  next to the animation-count badge, using the same Lucide
   `list-checks` icon as `LessonActivitiesAccess.astro` and the same
   `courses.activities.badge.one`/`.other` i18n keys for its accessible label. Fed
   by `getActivityCountsForCourse`; renders nothing when a lesson has no
-  activities. English pages compute counts too (for parity with the
-  `presentationCount` wiring and forward-compatibility) but always render no
+  activities. English pages compute counts too (for forward-compatibility) but always render no
   badge today, since activities are Spanish-only.
 - `src/pages/cursos/[course]/[lesson]/actividades/index.astro` — the activity list
   for one lesson: lesson context, back link, and a card per activity (kind tag,
@@ -609,10 +557,10 @@ tests/activities-pilot-content.test.mjs`.
 #### Animations (`src/data/animations.ts`)
 
 Step-by-step explanatory animations are the third kind of lesson material, next to
-presentations and activities. Like presentations they are a **flat catalog**
+activities. They are a **flat catalog**
 (`src/data/animations.ts`), not a content collection; every `Animation` record is
 bound to exactly one lesson through `lesson: { course, slug }` (frontmatter `slug`,
-not filename). Helpers mirror the presentation ones: `getAnimationsForLesson`,
+not filename). Helpers: `getAnimationsForLesson`,
 `getAnimationCountsForCourse`, `getLessonForAnimation`.
 
 An animation is made of three parts:
@@ -655,10 +603,19 @@ An animation is made of three parts:
   controls (previous/next, play/pause autoplay, restart, ← → and space keys, live step
   counter, and a "back to the lesson" link resolved from the catalog). The visible
   chrome is limited to the animation: no header, breadcrumb, chapter nav or keyboard
-  hint, only a visually hidden `<h1>` for assistive tech. The detail pages render it
-  full-bleed in a column that fills `100dvh - var(--site-header-height)` (the
-  presentation-deck pattern), so the stage grows and the controls hug the bottom
-  edge. Every string is server-rendered through `t()`; the client script only toggles
+  hint, only a visually hidden `<h1>` for assistive tech. The detail pages are
+  immersive: they pass `glassHeader` to `BaseLayout` (a pure-CSS `data-glass="true"`
+  header variant, separate from the home `overlayHeader`), and `.animation-page` climbs
+  under the header with a negative `--site-header-height` margin and fills `100dvh`.
+  The `.anim-player` owns the ground and paints it across the whole page and in
+  fullscreen: films via `.anim-player[data-slug='X'] { background: var(--xj-ink) }`,
+  classic animations with `--color-bg`. New films must paint their ground on
+  `.anim-player[data-slug='X']`, never on `.anim-stage`, which is a transparent drawing
+  area with no card frame. The controls (`.anim-controls.glass`) float over the bottom
+  of the viewport on wide screens and are a sticky glass bar on mobile. `.glass` and the
+  `--glass-*` tokens live in `global.css` (blur, saturation, tint, 1px edge, static noise
+  texture); over films (`:has(.xj-canvas)`) the header, controls and captions use the
+  shared `.on-dark` role remap and the dark tint. Every string is server-rendered through `t()`; the client script only toggles
   classes, writes inline styles and runs Web Animations. Each step runs on a pausable
   clock (`root.animate(null, …)`): pause freezes the clock, the progress bar and every
   running cue and caption; play resumes them. There is no narration card: on wide
@@ -674,10 +631,10 @@ An animation is made of three parts:
 Where this renders:
 
 - `src/pages/animaciones/[slug].astro` and `src/pages/[lang]/animaciones/[slug].astro`
-  (component map keyed by slug, like presentations). There is no "Part of" kicker:
+  (component map keyed by slug). There is no "Part of" kicker:
   the player's controls link back to the lesson.
-- `LessonAnimationsMenu.astro` (title-row access, next to the presentations menu) and
-  `LessonAnimations.astro` (card section after the lesson presentations) on both lesson
+- `LessonAnimationsMenu.astro` (title-row access, in the `.lesson-rail`) and
+  `LessonAnimations.astro` (card section after the lesson body) on both lesson
   pages; `LessonsList.astro` shows an `animationCount` badge (Lucide `clapperboard`).
 - Card thumbnails live in `public/img/animations/<slug>.svg` with Organic hex literals
   (standalone asset, see DESIGN.md §6.2).
