@@ -50,7 +50,6 @@ export const NAVIGATION = {
 		{ href: '/software', label: 'Software' },
 		{ href: '/articulos', label: 'Articulos' },
 		{ href: '/cursos', label: 'Cursos' },
-		{ href: '/presentaciones', label: 'Presentaciones' },
 		{ href: '/#about', label: 'Sobre mi' },
 	],
 	en: [
@@ -58,7 +57,6 @@ export const NAVIGATION = {
 		{ href: '/en/software', label: 'Software' },
 		{ href: '/en/articles', label: 'Articles' },
 		{ href: '/en/courses', label: 'Courses' },
-		{ href: '/en/presentaciones', label: 'Presentations' },
 		{ href: '/en/#about', label: 'About' },
 	],
 } as const;

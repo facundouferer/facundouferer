@@ -28,6 +28,8 @@ type Props = {
 	modifiedTime?: string;
 	articleTags?: string[];
 	section?: string;
+	/** Private pages (for example a learner's own progress) ask search engines not to index them. */
+	noindex?: boolean;
 };
 
 const {
@@ -44,6 +46,7 @@ const {
 	modifiedTime = publishedTime,
 	articleTags = [],
 	section,
+	noindex = false,
 } = Astro.props;
 
 const locale = localeProp ?? getLangFromUrl(Astro.url);
@@ -61,10 +64,13 @@ const schemas = Array.isArray(schema) ? schema : schema ? [schema] : [];
 	<head>
 		<meta charset="UTF-8" />
 		<meta name="viewport" content="width=device-width, initial-scale=1" />
-		<link rel="icon" type="image/svg+xml" href={withBase('/favicon.svg')} />
+		<link rel="icon" href={withBase('/favicon.ico')} sizes="48x48" />
+		<link rel="icon" type="image/png" sizes="32x32" href={withBase('/icon-32.png')} />
+		<link rel="icon" type="image/png" sizes="192x192" href={withBase('/icon-192.png')} />
+		<link rel="apple-touch-icon" href={withBase('/apple-touch-icon.png')} />
 		<meta name="generator" content={Astro.generator} />
 		<meta name="description" content={description} />
-		<meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1" />
+		<meta name="robots" content={noindex ? "noindex, nofollow" : "index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1"} />
 		<meta name="author" content={AUTHOR.name} />
 		<meta name="creator" content={AUTHOR.name} />
 		<meta name="publisher" content={SITE_NAME} />

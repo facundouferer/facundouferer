@@ -16,6 +16,7 @@ const navItems = NAVIGATION[locale];
 const hireHref = locale === "es" ? "/#contact" : "/en/#contact";
 const hireLabel = t("nav.contact");
 const homeHref = locale === "es" ? "/" : "/en/";
+const progressHref = locale === "es" ? "/mi-progreso" : "/en/my-progress";
 ---
 
 <header class="site-header">
@@ -34,6 +35,16 @@ const homeHref = locale === "es" ? "/" : "/en/";
 						</li>
 					))
 				}
+				<li
+					class="nav-auth"
+					data-auth
+					data-progress-href={withBase(progressHref)}
+					data-progress-label={t("nav.progress")}
+					hidden
+				>
+					<button type="button" class="btn btn-ghost" data-auth-sign-in>{t("nav.signIn")}</button>
+					<button type="button" class="btn btn-ghost" data-auth-sign-out hidden>{t("nav.signOut")}</button>
+				</li>
 			</ul>
 		</nav>
 
@@ -62,6 +73,59 @@ const homeHref = locale === "es" ? "/" : "/en/";
 </header>
 
 <script>
+	import { getSupabase, signInWithGitHub, signOut } from '../utils/supabase';
+
+	// Login is optional: without Supabase config the control stays hidden.
+	async function setupAuth(): Promise<void> {
+		const container = document.querySelector<HTMLElement>('[data-auth]');
+		if (!container || container.dataset.bound === 'true') return;
+		container.dataset.bound = 'true';
+		const supabase = await getSupabase().catch(() => null);
+		if (!supabase) return;
+
+		const signInBtn = container.querySelector<HTMLButtonElement>('[data-auth-sign-in]');
+		const signOutBtn = container.querySelector<HTMLButtonElement>('[data-auth-sign-out]');
+
+		// The progress link is created only for signed-in visitors, so the static
+		// navigation stays the same for everyone else.
+		let progressLink: HTMLAnchorElement | null = null;
+		const ensureProgressLink = (): HTMLAnchorElement | null => {
+			if (progressLink || !container.dataset.progressHref) return progressLink;
+			progressLink = document.createElement('a');
+			progressLink.className = 'btn btn-ghost';
+			progressLink.href = container.dataset.progressHref;
+			progressLink.textContent = container.dataset.progressLabel ?? '';
+			if (window.location.pathname === new URL(progressLink.href).pathname) {
+				progressLink.setAttribute('aria-current', 'page');
+			}
+			container.insertBefore(progressLink, signOutBtn);
+			return progressLink;
+		};
+
+		const render = (signedIn: boolean): void => {
+			container.hidden = false;
+			const link = signedIn ? ensureProgressLink() : progressLink;
+			if (link) link.hidden = !signedIn;
+			if (signInBtn) signInBtn.hidden = signedIn;
+			if (signOutBtn) signOutBtn.hidden = !signedIn;
+		};
+
+		supabase.auth.onAuthStateChange((_event, session) => render(Boolean(session)));
+
+		signInBtn?.addEventListener('click', () => {
+			signInWithGitHub(supabase).catch(() => undefined);
+		});
+		signOutBtn?.addEventListener('click', () => {
+			// Reload so any page showing saved progress drops it.
+			signOut(supabase)
+				.catch(() => undefined)
+				.finally(() => window.location.reload());
+		});
+	}
+
+	void setupAuth();
+	document.addEventListener('astro:page-load', () => void setupAuth());
+
 	const header = document.querySelector('.site-header');
 	const toggleBtn = document.querySelector('.nav-toggle');
 	const navLinks = document.querySelector('#primary-nav');
@@ -126,6 +190,11 @@ const homeHref = locale === "es" ? "/" : "/en/";
 
 	.nav-toggle {
 		display: inline-flex;
+	}
+
+	/* .btn sets display: inline-flex, which overrides the native [hidden] rule. */
+	.nav-auth [hidden] {
+		display: none !important;
 	}
 
 	.nav-toggle .icon-close {
