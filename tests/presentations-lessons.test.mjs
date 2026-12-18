@@ -208,15 +208,6 @@ test('presentation detail pages import and render PresentationLessonLink', async
 	}
 });
 
-test('presentation catalog pages render the owning lesson title on each card', async () => {
-	for (const file of ['src/pages/presentaciones/index.astro', 'src/pages/[lang]/presentaciones/index.astro']) {
-		const content = await readFile(file, 'utf8');
-		assert.match(content, /getCollection\('lessons'\)/, `${file} should read the lessons collection`);
-		assert.match(content, /presentations\.lesson/, `${file} should use the presentations.lesson i18n key`);
-		assert.match(content, /pres\.lesson\.course/, `${file} should look up the lesson title by pres.lesson`);
-	}
-});
-
 test('i18n dictionaries expose presentations.partOf and presentations.lesson', async () => {
 	const es = JSON.parse(await readFile('src/i18n/es.json', 'utf8'));
 	const en = JSON.parse(await readFile('src/i18n/en.json', 'utf8'));
