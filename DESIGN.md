@@ -27,9 +27,12 @@ Do not duplicate the token block anywhere else. Do not import
 
 ## 2) Design direction
 
-Organic is warm, rounded and slightly playful: a cream-and-sand ground with a
-terracotta accent and a sage second accent, a display heading face over a
-humanist body face, and 16px radii that grow into pills and soft circles.
+Organic is rounded and slightly playful: a warm off-white paper ground (`#faf9f5`) with
+dark indigo ink, the logo blue as the accent and the logo violet as the second
+accent, a display heading face over a humanist body face, and 16px radii that
+grow into pills and soft circles. The palette was retuned from the original
+cream and terracotta to the logo hues keeping each color's perceptual lightness
+(OKLCH L), so every contrast relationship holds or improves.
 
 - **Left-aligned, asymmetric layouts.** Flush-left headings; content hugs the
   left edge with whitespace on the right.
@@ -39,8 +42,10 @@ humanist body face, and 16px radii that grow into pills and soft circles.
   sections. Separate content with spacing from the scale, not with lines or
   boxes. The `.hr` class exists but should be avoided.
 - **Washed photography.** Every content photograph goes through `.washed` so it
-  sits back into the warm page instead of on top of it.
-- **Warmth is the point.** Never desaturate the palette into greys.
+  sits back into the page instead of on top of it.
+- **Reading comes first.** Long text always sits on the light ground in dark
+  ink. Never put body copy on a dark or saturated ground; the home hero is the
+  only dark surface (see §8).
 
 ## 3) Tokens
 
@@ -51,12 +56,12 @@ carries.**
 ### 3.1 Color roles
 
 ```
---color-bg        #f5ead8   page ground
---color-surface   #ebddc5   cards, inputs, dialogs
---color-text      #201e1d   body copy
---color-accent    #c67139   terracotta — primary accent
---color-accent-2  #7a8a5e   sage — genuine second voice, not a highlight
---color-divider   color-mix(in srgb, #201e1d 16%, transparent)
+--color-bg        #faf9f5   page ground
+--color-surface   #eeece6   cards, inputs, dialogs
+--color-text      #1b1e2a   body copy
+--color-accent    #0070cb   logo blue — primary accent (deepened to carry button text at 4.5:1)
+--color-accent-2  #5307f9   logo violet — genuine second voice, not a highlight
+--color-divider   color-mix(in srgb, #1b1e2a 16%, transparent)
 ```
 
 ### 3.2 Tonal ramps
@@ -144,7 +149,7 @@ Site-layer scaffolding (`src/styles/global.css`, not in Organic):
 | `.kicker` | Uppercase eyebrow above a section title |
 | `.section-title` / `.section-subtitle` | Fluid section heading pair |
 | `.accent-word` | Accent-colored word inside a heading |
-| `.badge` + `.badge-dot` | Sage status pill |
+| `.badge` + `.badge-dot` | Second-accent (violet) status pill |
 
 Classes documented in Organic but **not yet implemented** in the site layer —
 port them from `Organic/styles.css` before use, do not reimplement from scratch:
@@ -175,8 +180,8 @@ look the system asks for. Do not mix icon sets.
 
 ### 6.2 Illustrations, diagrams and inline SVG
 
-- Draw with the Organic palette only: `--color-accent` terracotta,
-  `--color-accent-2` sage, the neutral ramp, on the `--color-bg` cream ground.
+- Draw with the Organic palette only: `--color-accent` blue,
+  `--color-accent-2` violet, the neutral ramp, on the `--color-bg` paper ground.
 - Rounded geometry: `rx`/`ry` on rectangles, round line caps and joins, circles
   and blobs. No sharp corners, no hairline-only construction.
 - Prefer thick, confident strokes consistent with the `2.75` icon weight.
@@ -188,7 +193,7 @@ look the system asks for. Do not mix icon sets.
 
 Every content photograph is wrapped in `.washed`
 (`saturate(0.6) contrast(0.85) brightness(1.1) opacity(0.94)`) with rounded
-edges, so it sits back into the warm page instead of on top of it.
+edges, so it sits back into the page instead of on top of it.
 
 ### 6.4 Content imagery
 
@@ -247,7 +252,8 @@ These are deliberate. Do not "fix" them back toward Organic.
 | `.card` padding / title | `--space-3` / `17px` | `--space-4` / `19px` | Content-site density |
 | `.tag-outline` | accent border, accent text | divider border, text color, plus `.is-active` state | Used as a filter control |
 | Added | — | `.card-icon`, `.card-hover`, `.container`, `.section`, `.kicker`, `.section-title`, `.section-subtitle`, `.accent-word`, `.badge` | Site scaffolding Organic does not cover |
-| Lesson films (`src/components/animaciones/viaje-excepcion-java.astro` and films built from it) | Organic palette on the cream ground | Own `--xj-*` tokens inside the film's player: near-black blue ground, deep blue `#00203a`, light blue, magenta `#f7038a`, violet, white | Cinematic dark canvas requested by the owner for lesson films. Scoped by `data-slug`; fonts, icons, the player chrome and the card thumbnail stay Organic. Not a license to use these colors anywhere else |
+| Lesson films (`src/components/animaciones/viaje-excepcion-java.astro` and films built from it) | Organic palette on the paper ground | Own `--xj-*` tokens inside the film's player: near-black blue ground, deep blue `#00203a`, light blue, magenta `#f7038a`, violet, white | Cinematic dark canvas requested by the owner for lesson films. Scoped by `data-slug`; fonts, icons, the player chrome and the card thumbnail stay Organic. Not a license to use these colors anywhere else |
+| Home hero (`src/components/Hero.astro`) | Light paper ground, dark ink | `.theme-hero` scope in `src/styles/global.css`: near-black ground `--hx-ground`, the logo blue `--hx-blue` and violet `--hx-violet`, plus oil-film hues (cyan, magenta, gold) drawn by a WebGL canvas that follows the pointer. The scope remaps `--color-text`, `--color-neutral-800`, `--color-accent-700` and `--color-divider` so system classes work on the dark ground; the header uses the same scope while it floats over the hero (`overlayHeader` on the home pages), with a dark blurred veil once the hero scrolls under it; on scroll the hero logo flies into the header brand slot, which stays empty on the home page until it lands | Owner asked for an iridescent, holographic first screen about AI-assisted development, matching the new logo. Fonts stay Organic; the hero has rounded bottom corners; the rest of the page stays Organic. Not a license to use the `--hx-*` colors anywhere else |
 
 ## 9) Verification
 

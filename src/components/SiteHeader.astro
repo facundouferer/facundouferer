@@ -8,9 +8,11 @@ type Props = {
 	locale: "es" | "en";
 	esPath?: string;
 	enPath?: string;
+	/** Float over a full-screen hero: hidden at first, transparent while over it. */
+	overlay?: boolean;
 };
 
-const { locale, esPath, enPath } = Astro.props;
+const { locale, esPath, enPath, overlay = false } = Astro.props;
 const t = useTranslations(locale);
 const navItems = NAVIGATION[locale];
 const hireHref = locale === "es" ? "/#contact" : "/en/#contact";
@@ -19,10 +21,15 @@ const homeHref = locale === "es" ? "/" : "/en/";
 const progressHref = locale === "es" ? "/mi-progreso" : "/en/my-progress";
 ---
 
-<header class="site-header">
+<header
+	class="site-header"
+	data-overlay={overlay ? "true" : undefined}
+	data-over-hero={overlay ? "true" : undefined}
+	data-hidden={overlay ? "true" : undefined}
+>
 	<div class="nav container">
 		<a href={withBase(homeHref)} class="nav-brand">
-			<img class="brand-logo" src={withBase("/logos.svg")} alt="" aria-hidden="true" />
+			<img class="brand-logo" data-brand-logo src={withBase("/logo-mark-128.png")} width="128" height="128" alt="" aria-hidden="true" />
 			Facundo Uferer
 		</a>
 
@@ -126,6 +133,59 @@ const progressHref = locale === "es" ? "/mi-progreso" : "/en/my-progress";
 	void setupAuth();
 	document.addEventListener('astro:page-load', () => void setupAuth());
 
+	/** Re-evaluates the overlay header after a state change (menu, scroll). */
+	let syncHeroHeader: () => void = () => undefined;
+
+	// Over a full-screen hero the header starts hidden, like a page with no
+	// chrome. It comes back on the first scroll, when the pointer reaches the
+	// top edge, on keyboard focus, or after a few seconds (a CSS animation that
+	// also covers visitors without JavaScript). It stays transparent while it
+	// sits over the hero and turns solid once the page scrolls past it.
+	function setupHeroHeader(): void {
+		const header = document.querySelector<HTMLElement>('.site-header[data-overlay="true"]');
+		const hero = document.querySelector<HTMLElement>('[data-hero]');
+		if (!header || header.dataset.heroBound === 'true') return;
+		header.dataset.heroBound = 'true';
+
+		let revealed =
+			window.scrollY > 0 || window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+		const sync = (): void => {
+			const menuOpen = header.classList.contains('is-open');
+			const overHero = hero ? hero.getBoundingClientRect().bottom > header.offsetHeight : false;
+			header.dataset.overHero = String(overHero && !menuOpen);
+			header.dataset.hidden = String(!revealed && !menuOpen);
+			header.dataset.scrolled = String(window.scrollY > 0);
+		};
+		const reveal = (): void => {
+			if (revealed) return;
+			revealed = true;
+			sync();
+		};
+		syncHeroHeader = sync;
+
+		window.addEventListener(
+			'scroll',
+			() => {
+				if (window.scrollY > 0) revealed = true;
+				sync();
+			},
+			{ passive: true },
+		);
+		window.addEventListener(
+			'pointermove',
+			(event) => {
+				if (event.clientY < header.offsetHeight * 1.5) reveal();
+			},
+			{ passive: true },
+		);
+		header.addEventListener('focusin', reveal);
+		header.addEventListener('animationend', reveal);
+		sync();
+	}
+
+	setupHeroHeader();
+
 	const header = document.querySelector('.site-header');
 	const toggleBtn = document.querySelector('.nav-toggle');
 	const navLinks = document.querySelector('#primary-nav');
@@ -136,6 +196,7 @@ const progressHref = locale === "es" ? "/mi-progreso" : "/en/my-progress";
 			toggleBtn.setAttribute('aria-expanded', String(isOpen));
 			navLinks.classList.toggle('is-open', isOpen);
 			header.classList.toggle('is-open', isOpen);
+			syncHeroHeader();
 		};
 
 		toggleBtn.addEventListener('click', () => toggleMenu());
@@ -166,6 +227,43 @@ const progressHref = locale === "es" ? "/mi-progreso" : "/en/my-progress";
 		z-index: 100;
 		background: var(--color-bg);
 		box-shadow: var(--shadow-sm);
+		transition:
+			transform 0.45s ease,
+			background-color 0.45s ease,
+			box-shadow 0.45s ease;
+	}
+
+	.site-header[data-over-hero='true'] {
+		background: transparent;
+		box-shadow: none;
+	}
+
+	/* Once the hero moves under it, a dark veil keeps the navigation legible. */
+	.site-header[data-over-hero='true'][data-scrolled='true'] {
+		background: color-mix(in srgb, var(--hx-ground) 62%, transparent);
+		backdrop-filter: blur(14px);
+	}
+
+	.site-header[data-hidden='true']:not(:focus-within) {
+		transform: translateY(-100%);
+		animation: header-return 0.45s ease 4s forwards;
+	}
+
+	@keyframes header-return {
+		to {
+			transform: none;
+		}
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.site-header {
+			transition: none;
+		}
+
+		.site-header[data-hidden='true']:not(:focus-within) {
+			transform: none;
+			animation: none;
+		}
 	}
 
 	.nav {
@@ -177,9 +275,14 @@ const progressHref = locale === "es" ? "/mi-progreso" : "/en/my-progress";
 	}
 
 	.brand-logo {
-		height: auto;
-		max-height: 26px;
-		width: auto;
+		height: 30px;
+		width: 30px;
+	}
+
+	/* On the home page the hero logo stands in for this one until it flies up here. */
+	.site-header[data-logo-flight='home'] .brand-logo,
+	.site-header[data-logo-flight='flying'] .brand-logo {
+		visibility: hidden;
 	}
 
 	.header-actions {

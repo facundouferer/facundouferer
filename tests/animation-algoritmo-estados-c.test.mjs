@@ -325,7 +325,7 @@ test('component mounts the player on a 16:9 canvas and keeps its palette in one 
 
 test('the thumbnail stays in the Organic palette', async () => {
 	const thumbnail = await readFile(`public/img/animations/${SLUG}.svg`, 'utf8');
-	const organic = new Set(['#f1e8d9', '#faf5ec', '#2e2b25', '#c0714a', '#e8a27c', '#7d9a76']);
+	const organic = new Set(['#f1e8d9', '#faf5ec', '#292b30', '#c0714a', '#e8a27c', '#7d9a76']);
 	for (const hex of thumbnail.match(/#[0-9a-fA-F]{6}\b/g) ?? []) assert.ok(organic.has(hex.toLowerCase()), `foreign color ${hex}`);
 	assert.doesNotMatch(thumbnail, /#00203a|#f7038a/i, 'the film palette stays out of the lesson page');
 });

@@ -255,7 +255,7 @@ test('component mounts the player on a 16:9 canvas and keeps its palette in one 
 
 test('thumbnail stays in the Organic palette', async () => {
 	const svg = await readFile(`public/img/animations/${SLUG}.svg`, 'utf8');
-	const organic = new Set(['#f1e8d9', '#2e2b25', '#c0714a', '#e8a27c', '#7d9a76', '#faf5ec']);
+	const organic = new Set(['#f1e8d9', '#292b30', '#c0714a', '#e8a27c', '#7d9a76', '#faf5ec']);
 	const colors = svg.match(/#[0-9a-fA-F]{6}\b/g) ?? [];
 	assert.ok(colors.length > 0);
 	for (const color of colors) assert.ok(organic.has(color.toLowerCase()), `thumbnail color outside the Organic palette: ${color}`);
