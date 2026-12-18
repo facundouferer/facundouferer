@@ -720,6 +720,22 @@ i18n verification commands:
 - `npm test -- tests/i18n-runtime.test.mjs`
 - `npm run astro -- check`
 
+### 6.11 Trivia ("Preguntados")
+
+- Content lives in the repo, never in the database: `src/data/trivia/<course>.ts` (categories + merged questions) with one fragment per category in `src/data/trivia/<course>/<category>.ts`. Types: `src/data/trivia/types.ts`; registry: `src/data/trivia/index.ts` (`getTriviaBank`). Question ids are stable (`<course>-<category>-NNN`) and never reused.
+- To add questions: append to the category fragment (single-choice with 3-4 options or true-false, both locales, an explanation, `difficulty` 1-3, `lesson` = frontmatter slug), then run `node --test tests/trivia-banks.test.mjs` (validation, at least 100 questions per course).
+- Engine: `src/data/trivia/game.ts` is pure (no DOM, injected RNG). Rules: 3 lives; timer 20/25/35 s by difficulty, timeout = wrong; points = (100 x difficulty multiplier 1/1.5/2 + up to 50 time bonus) x (1 + 0.1 x min(streak, 10)); 3 correct in a row fill the crown, the next turn lets the player pick a category without a medal (+250 and the medal on a correct answer); game ends at 0 lives or with no unseen questions, and is won with every category medalled. Tests: `node --test tests/trivia-game.test.mjs`.
+- Pages: `/cursos/<course>/preguntados` and `/en/courses/<course>/trivia` (only courses whose bank has questions); UI in `src/components/trivia/`. At game end the page dispatches `document` event `trivia:game-end` with `{ course, answered, correct, points, bestStreak, medals, won }`; persistence listens to it. Strings live under `trivia.*` in `src/i18n/*.json`.
+
+### 6.12 Trivia persistence and ranking
+
+- Questions never go to the database. Only per-learner, per-course counters live in `public.trivia_stats` (migration `supabase/migrations/20261219000000_trivia_stats.sql`); the browser cannot write them directly, only call `record_trivia_game` through `src/utils/triviaSync.ts`.
+- `src/components/trivia/TriviaSync.astro` listens for `trivia:game-end` on the game pages: signed in saves the game, signed out shows a GitHub sign-in nudge, no Supabase renders nothing.
+- Scoring lives in `src/data/trivia/score.ts` (pure, explicit `.ts` imports): `rankingScore = round(1000 x (correct / max(answered, 50) + quiz average / 10) / 2)`. The SQL in `get_trivia_ranking` must keep the same constants (`tests/trivia-score.test.mjs` checks it).
+- Mi progreso shows the "Preguntados" section (per-course stats and the player score); the page is "empty" only with no quizzes and no trivia.
+- `src/components/trivia/TriviaRanking.astro` is the public ranking on the courses pages: GitHub username and avatar only. Render user-provided text with `textContent`, accept avatars only from `https://avatars.githubusercontent.com/`, link to `https://github.com/<username>` with `rel="noopener nofollow ugc"`. Hide the section when Supabase is not configured.
+- Any change to the migration is a security change (RLS, `security definer`): keep `set search_path = ''`, never return `user_id` or email, and extend `tests/trivia-stats-setup.test.mjs`.
+
 ## 7) Editing Guardrails for Agents
 
 - Make focused changes; avoid unrelated refactors.

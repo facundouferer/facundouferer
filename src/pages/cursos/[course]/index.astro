@@ -7,6 +7,8 @@ import { buildCourseBreadcrumbSchema } from '../../../seo/schema';
 import BaseLayout from '../../../layouts/BaseLayout.astro';
 import LessonsList from '../../../components/LessonsList.astro';
 import CourseRoadmap from '../../../components/CourseRoadmap.astro';
+import TriviaCta from '../../../components/trivia/TriviaCta.astro';
+import { getTriviaBank } from '../../../data/trivia/index';
 import { withBase } from '../../../utils/withBase';
 import { getAnimationCountsForCourse } from '../../../data/animations';
 import { getActivityCountsForCourse } from '../../../utils/activities';
@@ -36,6 +38,8 @@ const roadmap = resolveRoadmap(course.data.roadmap, lessons, 'es', courseSlug);
 const animationCounts = getAnimationCountsForCourse(courseSlug);
 const allActivities = await getCollection('activities');
 const activityCounts = getActivityCountsForCourse(allActivities, courseSlug, 'es');
+
+const hasTrivia = (getTriviaBank(courseSlug)?.questions.length ?? 0) > 0;
 
 const schema = buildCourseBreadcrumbSchema({
 	locale: 'es',
@@ -69,6 +73,8 @@ const schema = buildCourseBreadcrumbSchema({
 				</div>
 			</div>
 		</div>
+
+		{hasTrivia && <TriviaCta locale="es" course={courseSlug} />}
 
 		<CourseRoadmap roadmap={roadmap} locale="es" />
 

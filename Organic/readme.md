@@ -34,6 +34,7 @@ Interactive states are themed, never browser defaults: give every interactive el
 | Class | What it is | Shown in |
 | --- | --- | --- |
 | `.btn` with `.btn-primary`, `.btn-secondary`, `.btn-ghost`, `.btn-icon`, `.btn-block` | Actions — the primary is a solid accent fill | components/buttons.html |
+| `.quiz-bar` + `.quiz-bar-fill` | Pill progress / timer bar driven by `--fill` (0..1) | — |
 | `.tag` with `.tag-accent`, `.tag-accent-2`, `.tag-neutral`, `.tag-outline` | Small labels tinted from the ramps | components/buttons.html |
 | `.field` + `label`, `.input`, `.radio` + `.dot`, `.seg` + `.seg-opt` | Form fields and choices on native elements — no script | components/forms.html |
 | `.card` with `.card-kicker`, `.card-title`, `.card-body`, `.card-meta`; `.elev-sm/md/lg` | Surface-filled content cards; elevation utilities | components/cards.html |

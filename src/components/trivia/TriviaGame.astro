@@ -1,0 +1,646 @@
+---
+import { useTranslations, type Locale } from '../../i18n/utils';
+import { iconSvg } from './icons';
+import { toInlineJson, type TriviaPayload } from './payload';
+
+interface Props {
+	course: string;
+	courseTitle: string;
+	locale: Locale;
+	backHref: string;
+	payload: TriviaPayload;
+}
+
+const { course, courseTitle, locale, backHref, payload } = Astro.props;
+const t = useTranslations(locale);
+
+const TRIVIA_KEYS = [
+	'spin', 'spinning', 'categoryAnnounce', 'crownBody', 'crownTurn', 'crownMeter', 'livesCount',
+	'medalEarned', 'medalPending', 'correct', 'incorrect', 'timeUp', 'correctAnswerWas', 'next', 'seconds',
+	'trueLabel', 'falseLabel', 'trueFalse', 'difficulty1', 'difficulty2', 'difficulty3',
+	'callout3', 'callout5', 'callout8', 'pointsGained', 'medalWon', 'lifeLost',
+	'endWon', 'endOver', 'endNoQuestions', 'statAnswered', 'statCorrect', 'statAccuracy', 'statPoints',
+	'statBestStreak', 'statMedals', 'bestScore', 'newRecord', 'questionsCount', 'questionCount', 'chooseCategory',
+] as const;
+const strings: Record<string, string> = Object.fromEntries(TRIVIA_KEYS.map((key) => [key, t(`trivia.${key}`)]));
+
+const total = payload.questions.length;
+const howIcons = ['target', 'clock', 'flame', 'crown', 'trophy'];
+---
+
+<div class="trivia" data-trivia data-course={course} data-locale={locale}>
+	<section class="trivia-start" data-screen="start" aria-labelledby="trivia-title">
+		<div class="trivia-start-copy">
+			<p class="kicker">{t('trivia.kicker')}</p>
+			<h1 class="section-title" id="trivia-title">
+				{t('trivia.title').replace('{course}', courseTitle)}
+			</h1>
+			<p class="section-subtitle">{t('trivia.subtitle')}</p>
+			<h2 class="visually-hidden">{t('trivia.howTitle')}</h2>
+			<ul class="trivia-how">
+				{howIcons.map((icon, index) => (
+					<li>
+						<Fragment set:html={iconSvg(icon, 18)} />
+						<span>{t(`trivia.how${index + 1}`)}</span>
+					</li>
+				))}
+			</ul>
+			<div class="trivia-actions">
+				<button type="button" class="btn btn-primary" data-ref="play" disabled={total === 0}>
+					<Fragment set:html={iconSvg('play', 16)} />
+					{t('trivia.play')}
+				</button>
+				<a class="btn btn-ghost" href={backHref}>{t('trivia.backToCourse')}</a>
+			</div>
+			{total === 0 && <p class="trivia-hint">{t('trivia.empty')}</p>}
+			<p class="trivia-best" data-ref="start-best" hidden></p>
+			<p class="trivia-hint">{t('trivia.keyHint')}</p>
+		</div>
+		<div class="trivia-start-art">
+			<div class="trivia-wheel is-static" data-ref="start-wheel" aria-hidden="true"></div>
+			<h2 class="visually-hidden">{t('trivia.categoriesTitle')}</h2>
+			<ul class="trivia-legend" data-ref="legend"></ul>
+		</div>
+	</section>
+
+	<section class="trivia-play" data-screen="play" hidden aria-label={t('trivia.pageTitle')}>
+		<div class="trivia-hud" data-ref="hud">
+			<span class="trivia-stat">
+				<span class="trivia-lives" data-ref="lives" role="img"></span>
+			</span>
+			<span class="trivia-stat trivia-streak" data-ref="streak">
+				<span class="visually-hidden">{t('trivia.streak')}:</span>
+				<Fragment set:html={iconSvg('flame', 22)} />
+				<span data-ref="streak-n">0</span>
+				<span class="trivia-streak-mult" data-ref="streak-mult"></span>
+			</span>
+			<span class="trivia-stat">
+				<span class="trivia-points" data-ref="points">0</span>
+				<span class="trivia-points-label">{t('trivia.points')}</span>
+			</span>
+			<span class="trivia-crown" data-ref="crown" role="img">
+				<Fragment set:html={iconSvg('crown', 22)} />
+				<span class="trivia-pip"></span><span class="trivia-pip"></span><span class="trivia-pip"></span>
+			</span>
+			<div class="trivia-medals" data-ref="medals" role="list" aria-label={t('trivia.medals')}></div>
+			<button type="button" class="btn btn-ghost trivia-quit" data-ref="quit">{t('trivia.quit')}</button>
+		</div>
+
+		<div class="trivia-stage">
+			<div class="trivia-spin-panel" data-panel="spin" hidden>
+				<div class="trivia-wheel" data-ref="wheel" role="img" aria-label={t('trivia.wheelLabel')}>
+					<div class="trivia-pointer" aria-hidden="true">
+						<svg viewBox="0 0 36 44" fill="currentColor" stroke-linejoin="round">
+							<path d="M18 42 4 14a16 16 0 1 1 28 0z" style="stroke: var(--color-bg); stroke-width: 3" />
+						</svg>
+					</div>
+					<button type="button" class="btn btn-primary trivia-hub" data-ref="spin">{t('trivia.spin')}</button>
+				</div>
+				<p class="trivia-announce" data-ref="announce" role="status" aria-live="polite"></p>
+			</div>
+
+			<div class="trivia-crown-panel" data-panel="crown" hidden>
+				<Fragment set:html={iconSvg('crown', 48)} />
+				<h2 class="trivia-crown-title">{t('trivia.crownTitle')}</h2>
+				<p data-ref="crown-body"></p>
+				<div class="trivia-crown-choices" data-ref="crown-choices"></div>
+			</div>
+
+			<article class="card elev-lg trivia-card" data-panel="question" hidden>
+				<div class="trivia-card-head">
+					<span class="card-kicker" data-ref="q-category"></span>
+					<span class="tag tag-neutral" data-ref="q-difficulty"></span>
+					<span class="tag tag-accent-2" data-ref="q-crown" hidden>
+						<Fragment set:html={iconSvg('crown', 14)} />
+						{t('trivia.crownTurn')}
+					</span>
+				</div>
+				<div class="trivia-timer" data-ref="timer">
+					<Fragment set:html={iconSvg('clock', 20)} />
+					<div class="quiz-bar" data-ref="timer-bar"><div class="quiz-bar-fill" data-ref="timer-fill"></div></div>
+					<span class="trivia-time" data-ref="timer-text"></span>
+				</div>
+				<h2 class="trivia-prompt" data-ref="q-prompt" tabindex="-1"></h2>
+				<pre class="trivia-code" data-ref="q-code" hidden></pre>
+				<div class="trivia-options" data-ref="q-options" role="group"></div>
+				<div class="trivia-feedback" data-ref="feedback" role="status" aria-live="polite" hidden>
+					<div class="trivia-feedback-head">
+						<span data-ref="fb-icon"></span>
+						<h3 class="trivia-feedback-title" data-ref="fb-title"></h3>
+						<span class="trivia-callout" data-ref="fb-callout" hidden></span>
+					</div>
+					<p data-ref="fb-answer" hidden></p>
+					<p data-ref="fb-explanation"></p>
+					<p data-ref="fb-extra"></p>
+					<div class="trivia-feedback-foot">
+						<span class="tag tag-accent" data-ref="fb-points" hidden></span>
+						<button type="button" class="btn btn-primary" data-ref="next">
+							{t('trivia.next')}
+							<Fragment set:html={iconSvg('arrow-right', 16)} />
+						</button>
+					</div>
+				</div>
+				<div class="trivia-burst" data-ref="burst" aria-hidden="true"></div>
+			</article>
+		</div>
+		<p class="visually-hidden" data-ref="live" aria-live="polite"></p>
+	</section>
+
+	<section class="trivia-end" data-screen="end" hidden aria-labelledby="trivia-end-title">
+		<p class="kicker" data-ref="end-kicker"></p>
+		<h2 class="section-title" id="trivia-end-title" data-ref="end-title" tabindex="-1"></h2>
+		<p class="trivia-end-score" data-ref="end-score"></p>
+		<dl class="trivia-end-stats" data-ref="end-stats"></dl>
+		<p class="trivia-best" data-ref="end-best"></p>
+		<div class="trivia-actions">
+			<button type="button" class="btn btn-primary" data-ref="again">
+				<Fragment set:html={iconSvg('rotate-ccw', 16)} />
+				{t('trivia.playAgain')}
+			</button>
+			<a class="btn btn-ghost" href={backHref}>{t('trivia.backToCourse')}</a>
+		</div>
+	</section>
+
+	<script type="application/json" data-trivia-data set:html={toInlineJson(payload)} />
+	<script type="application/json" data-trivia-strings set:html={toInlineJson(strings)} />
+</div>
+
+<script>
+	import { createGame, timeLimitFor, CROWN_STREAK, LIVES, MEDAL_BONUS } from '../../data/trivia/game.ts';
+	import type { TriviaGame, GameSummary, AnswerResult } from '../../data/trivia/game.ts';
+	import type { TriviaBank, TriviaQuestion } from '../../data/trivia/types.ts';
+	import type { PayloadQuestion, TriviaPayload } from './payload.ts';
+	import { iconSvg } from './icons.ts';
+	import { renderInlineCode } from '../../utils/renderInlineCode.ts';
+
+	const RECENT_LIMIT = 60;
+	const SVG_NS = 'http://www.w3.org/2000/svg';
+
+	function setup(root: HTMLElement) {
+		if (root.dataset.bound === 'true') return;
+		root.dataset.bound = 'true';
+
+		const payload = JSON.parse(root.querySelector('[data-trivia-data]')?.textContent ?? '{}') as TriviaPayload;
+		const strings = JSON.parse(root.querySelector('[data-trivia-strings]')?.textContent ?? '{}') as Record<string, string>;
+		const course = payload.course;
+		const fmt = (key: string, vars: Record<string, string | number> = {}) =>
+			(strings[key] ?? key).replace(/\{(\w+)\}/g, (_, name: string) => String(vars[name] ?? ''));
+		const ref = <T extends HTMLElement = HTMLElement>(name: string) => root.querySelector<T>(`[data-ref="${name}"]`)!;
+		const motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+		const reduced = () => motionQuery.matches;
+
+		const categories = payload.categories;
+		const categoryById = new Map(categories.map((c, index) => [c.id, { ...c, index }]));
+		const questionById = new Map(payload.questions.map((q) => [q.id, q]));
+		const bank: TriviaBank = {
+			course,
+			categories: categories.map((c) => ({ id: c.id, title: { es: c.title, en: c.title }, lessons: [] })),
+			questions: payload.questions.map((q) => toEngineQuestion(q)),
+		};
+
+		/* ── storage ── */
+		const bestKey = `trivia:best:${course}`;
+		const recentKey = `trivia:recent:${course}`;
+		const readBest = () => {
+			try {
+				return Number(localStorage.getItem(bestKey)) || 0;
+			} catch {
+				return 0;
+			}
+		};
+		const readRecent = (): string[] => {
+			try {
+				const parsed = JSON.parse(localStorage.getItem(recentKey) ?? '[]');
+				return Array.isArray(parsed) ? parsed.filter((id): id is string => typeof id === 'string') : [];
+			} catch {
+				return [];
+			}
+		};
+		const writeSafe = (key: string, value: string) => {
+			try {
+				localStorage.setItem(key, value);
+			} catch {
+				/* storage unavailable: the game still works */
+			}
+		};
+
+		/* ── refs ── */
+		const screens = Array.from(root.querySelectorAll<HTMLElement>('[data-screen]'));
+		const panels = Array.from(root.querySelectorAll<HTMLElement>('[data-panel]'));
+		const spinButton = ref<HTMLButtonElement>('spin');
+		const wheel = ref('wheel');
+		const options = ref('q-options');
+		const feedback = ref('feedback');
+		const nextButton = ref<HTMLButtonElement>('next');
+		const announce = ref('announce');
+		const live = ref('live');
+
+		let game: TriviaGame | null = null;
+		let phase: 'idle' | 'spin' | 'spinning' | 'crown' | 'question' | 'feedback' = 'idle';
+		let rotation = 0;
+		let currentLimit = 20;
+		let endAt = 0;
+		let pausedLeft: number | null = null;
+		let timerId: number | undefined;
+		let finished = false;
+
+		const show = (name: string) => screens.forEach((el) => (el.hidden = el.dataset.screen !== name));
+		const showPanel = (name: string) => panels.forEach((el) => (el.hidden = el.dataset.panel !== name));
+
+		/* ── wheel ── */
+		function wheelSvg(): string {
+			const count = Math.max(categories.length, 1);
+			const step = (Math.PI * 2) / count;
+			const radius = 190;
+			const parts: string[] = [];
+			categories.forEach((category, index) => {
+				const sectorClass = `trivia-sector trivia-sector-${index % 6}`;
+				const mid = ((index + 0.5) * step * 180) / Math.PI;
+				if (count === 1) {
+					parts.push(`<circle class="${sectorClass}" r="${radius}" cx="0" cy="0"/>`);
+				} else {
+					const a0 = index * step - Math.PI / 2;
+					const a1 = (index + 1) * step - Math.PI / 2;
+					const [x0, y0, x1, y1] = [Math.cos(a0) * radius, Math.sin(a0) * radius, Math.cos(a1) * radius, Math.sin(a1) * radius];
+					parts.push(`<path class="${sectorClass}" d="M0 0 L${x0.toFixed(2)} ${y0.toFixed(2)} A${radius} ${radius} 0 ${step > Math.PI ? 1 : 0} 1 ${x1.toFixed(2)} ${y1.toFixed(2)} Z"/>`);
+				}
+				const icon = iconSvg(category.icon, 24).replace('<svg', '<svg x="-12" y="-12"');
+				parts.push(`<g class="trivia-sector-icon" transform="rotate(${count === 1 ? 0 : mid.toFixed(2)}) translate(0 -125) scale(1.4)">${icon}</g>`);
+			});
+			return `<svg class="trivia-rotor" viewBox="-200 -200 400 400" xmlns="${SVG_NS}" focusable="false">${parts.join('')}</svg>`;
+		}
+
+		function spinRotorTo(index: number) {
+			const count = Math.max(categories.length, 1);
+			const mid = ((index + 0.5) * 360) / count;
+			const jitter = ((Math.random() - 0.5) * 0.7 * 360) / count;
+			const current = ((rotation % 360) + 360) % 360;
+			const needed = (((-mid - jitter - current) % 360) + 360) % 360;
+			rotation += 360 * (4 + Math.floor(Math.random() * 2)) + needed;
+			wheel.querySelector<SVGElement>('.trivia-rotor')?.style.setProperty('--spin', `${rotation}deg`);
+		}
+
+		ref('start-wheel').innerHTML = wheelSvg();
+		wheel.insertAdjacentHTML('afterbegin', wheelSvg());
+		const legend = ref('legend');
+		legend.innerHTML = categories
+			.map(
+				(c) =>
+					`<li class="tag tag-neutral">${iconSvg(c.icon, 14)}<span>${escapeHtml(c.title)}</span><span class="visually-hidden"> (${escapeHtml(fmt(c.count === 1 ? 'questionCount' : 'questionsCount', { n: c.count }))})</span></li>`,
+			)
+			.join('');
+
+		/* ── HUD ── */
+		const livesEl = ref('lives');
+		livesEl.innerHTML = Array.from({ length: LIVES }, () => `<span class="trivia-heart">${iconSvg('heart', 22)}</span>`).join('');
+		function renderHud() {
+			if (!game) return;
+			const s = game.state;
+			livesEl.querySelectorAll('.trivia-heart').forEach((heart, i) => heart.classList.toggle('is-lost', i >= s.lives));
+			livesEl.setAttribute('aria-label', fmt('livesCount', { n: Math.max(s.lives, 0) }));
+			ref('streak-n').textContent = String(s.streak);
+			ref('streak').classList.toggle('is-hot', s.streak >= 3);
+			ref('streak-mult').textContent = s.streak > 0 ? `×${(1 + 0.1 * Math.min(s.streak, 10)).toFixed(1)}` : '';
+			ref('points').textContent = String(s.points);
+			const crown = ref('crown');
+			crown.querySelectorAll('.trivia-pip').forEach((pip, i) => pip.classList.toggle('is-on', i < s.crown));
+			crown.setAttribute('aria-label', fmt('crownMeter', { n: s.crown, max: CROWN_STREAK }));
+			ref('medals').innerHTML = categories
+				.map((c) => {
+					const earned = s.medals.includes(c.id);
+					const state = fmt(earned ? 'medalEarned' : 'medalPending');
+					return `<span class="trivia-medal${earned ? ' is-earned' : ''}" role="listitem">${iconSvg(earned ? 'star' : c.icon, 14)}<span>${escapeHtml(c.title)}</span><span class="visually-hidden"> — ${escapeHtml(state)}</span></span>`;
+				})
+				.join('');
+		}
+
+		/* ── flow ── */
+		function startGame() {
+			game = createGame(bank, { recent: readRecent() });
+			finished = false;
+			show('play');
+			renderHud();
+			beginTurn();
+		}
+
+		function beginTurn() {
+			if (!game) return;
+			const status = game.state.status;
+			if (status === 'over' || status === 'won') return finish();
+			if (status === 'crown-choice') {
+				phase = 'crown';
+				ref('crown-body').textContent = fmt('crownBody', { bonus: MEDAL_BONUS });
+				ref('crown-choices').innerHTML = game
+					.crownChoices()
+					.map((id) => {
+						const c = categoryById.get(id)!;
+						return `<button type="button" class="btn btn-secondary" data-crown="${escapeHtml(id)}">${iconSvg(c.icon, 16)}${escapeHtml(c.title)}</button>`;
+					})
+					.join('');
+				showPanel('crown');
+				ref('crown-choices').querySelector<HTMLElement>('button')?.focus();
+				live.textContent = fmt('crownBody', { bonus: MEDAL_BONUS });
+				return;
+			}
+			phase = 'spin';
+			announce.textContent = '';
+			spinButton.disabled = false;
+			spinButton.textContent = fmt('spin');
+			showPanel('spin');
+			spinButton.focus({ preventScroll: true });
+		}
+
+		function onSpin() {
+			if (!game || phase !== 'spin') return;
+			phase = 'spinning';
+			spinButton.disabled = true;
+			spinButton.textContent = '…';
+			const id = game.spin();
+			const category = categoryById.get(id)!;
+			const label = fmt('categoryAnnounce', { category: category.title });
+			const go = () => {
+				announce.textContent = label;
+				window.setTimeout(() => askQuestion(game!.pickQuestion(id)), reduced() ? 250 : 550);
+			};
+			if (reduced()) return go();
+			spinRotorTo(category.index);
+			const rotor = wheel.querySelector('.trivia-rotor')!;
+			let done = false;
+			const settle = () => {
+				if (done) return;
+				done = true;
+				rotor.removeEventListener('transitionend', settle);
+				go();
+			};
+			rotor.addEventListener('transitionend', settle);
+			window.setTimeout(settle, 3800);
+		}
+
+		function askQuestion(question: TriviaQuestion) {
+			if (!game) return;
+			const display = questionById.get(question.id)!;
+			const category = categoryById.get(question.category)!;
+			phase = 'question';
+			ref('q-category').textContent = category.title;
+			ref('q-difficulty').textContent = fmt(`difficulty${question.difficulty}`);
+			ref('q-crown').hidden = !game.state.crownTurn;
+			ref('q-prompt').innerHTML = renderInlineCode(display.p);
+			const code = ref('q-code');
+			code.hidden = !display.code;
+			code.textContent = display.code ?? '';
+			feedback.hidden = true;
+			options.removeAttribute('aria-label');
+			options.setAttribute('aria-label', display.k === 'tf' ? fmt('trueFalse') : display.p);
+			const keys = display.k === 'tf' ? [strings.trueLabel, strings.falseLabel] : (display.o ?? []).map((o) => o.t);
+			options.classList.toggle('is-single', display.k === 'sc' && keys.some((text) => text.length > 38));
+			const tfKeys = root.dataset.locale === 'en' ? ['T', 'F'] : ['V', 'F'];
+			const items: { value: string; text: string; key: string }[] =
+				display.k === 'tf'
+					? [
+							{ value: 'true', text: fmt('trueLabel'), key: tfKeys[0] },
+							{ value: 'false', text: fmt('falseLabel'), key: tfKeys[1] },
+						]
+					: (display.o ?? []).map((o, i) => ({ value: o.id, text: o.t, key: String.fromCharCode(65 + i) }));
+			options.innerHTML = items
+				.map(
+					(item) =>
+						`<button type="button" class="btn btn-secondary btn-block trivia-option" data-answer="${escapeHtml(item.value)}"><span class="trivia-option-key" aria-hidden="true">${item.key}</span><span class="trivia-option-text">${display.k === 'tf' ? escapeHtml(item.text) : renderInlineCode(item.text)}</span><span class="trivia-option-mark" aria-hidden="true"></span></button>`,
+				)
+				.join('');
+			showPanel('question');
+			currentLimit = timeLimitFor(question);
+			startTimer();
+			ref('q-prompt').focus({ preventScroll: true });
+			root.querySelector('[data-panel="question"]')?.scrollIntoView({ block: 'nearest', behavior: reduced() ? 'auto' : 'smooth' });
+		}
+
+		/* ── timer ── */
+		function startTimer() {
+			stopTimer();
+			endAt = performance.now() + currentLimit * 1000;
+			pausedLeft = null;
+			tick();
+			timerId = window.setInterval(tick, reduced() ? 1000 : 100);
+		}
+		function stopTimer() {
+			if (timerId !== undefined) window.clearInterval(timerId);
+			timerId = undefined;
+		}
+		const timeLeft = () => (pausedLeft !== null ? pausedLeft : Math.max(0, (endAt - performance.now()) / 1000));
+		function tick() {
+			const left = timeLeft();
+			ref('timer-fill').style.setProperty('--fill', String(left / currentLimit));
+			ref('timer-bar').classList.toggle('is-urgent', left <= 5);
+			ref('timer-text').textContent = fmt('seconds', { n: Math.ceil(left) });
+			if (left <= 0 && phase === 'question') onTimeout();
+		}
+		document.addEventListener('visibilitychange', () => {
+			if (phase !== 'question' || !root.isConnected) return;
+			if (document.hidden) pausedLeft = timeLeft();
+			else if (pausedLeft !== null) {
+				endAt = performance.now() + pausedLeft * 1000;
+				pausedLeft = null;
+			}
+		});
+
+		/* ── answering ── */
+		function onAnswer(raw: string) {
+			if (!game || phase !== 'question') return;
+			const display = questionById.get(game.state.question!.id)!;
+			stopTimer();
+			const value = display.k === 'tf' ? raw === 'true' : raw;
+			const result = game.answer(value, timeLeft());
+			reveal(result, raw);
+		}
+		function onTimeout() {
+			if (!game || phase !== 'question') return;
+			stopTimer();
+			reveal(game.timeout(), null);
+		}
+
+		function reveal(result: AnswerResult, picked: string | null) {
+			if (!game) return;
+			phase = 'feedback';
+			const question = game.state.question!;
+			const display = questionById.get(question.id)!;
+			const correctValue = String(display.a);
+			let correctText = '';
+			options.querySelectorAll<HTMLButtonElement>('.trivia-option').forEach((button) => {
+				const value = button.dataset.answer!;
+				const mark = button.querySelector('.trivia-option-mark')!;
+				button.disabled = true;
+				if (value === correctValue) {
+					button.classList.add('is-correct');
+					mark.innerHTML = iconSvg('check', 20);
+					correctText = button.querySelector('.trivia-option-text')?.textContent ?? '';
+				} else if (value === picked) {
+					button.classList.add('is-wrong');
+					mark.innerHTML = iconSvg('x', 20);
+				} else {
+					button.classList.add('is-dim');
+				}
+			});
+
+			feedback.className = `trivia-feedback ${result.correct ? 'is-correct' : 'is-wrong'}`;
+			ref('fb-icon').innerHTML = iconSvg(result.correct ? 'check' : 'x', 28);
+			ref('fb-title').textContent = fmt(result.correct ? 'correct' : result.timedOut ? 'timeUp' : 'incorrect');
+			const answerEl = ref('fb-answer');
+			answerEl.hidden = result.correct;
+			answerEl.textContent = result.correct ? '' : fmt('correctAnswerWas', { answer: correctText });
+			ref('fb-explanation').innerHTML = renderInlineCode(display.e);
+
+			const callout = ref('fb-callout');
+			const calloutKey = result.correct ? ({ 3: 'callout3', 5: 'callout5', 8: 'callout8' } as Record<number, string>)[result.streak] : undefined;
+			callout.hidden = !calloutKey;
+			callout.textContent = calloutKey ? fmt(calloutKey) : '';
+
+			const extra = ref('fb-extra');
+			extra.textContent = result.medal
+				? fmt('medalWon', { category: categoryById.get(result.medal)?.title ?? '', bonus: MEDAL_BONUS })
+				: result.correct
+					? ''
+					: fmt('lifeLost');
+			extra.hidden = !extra.textContent;
+			const pointsEl = ref('fb-points');
+			pointsEl.hidden = !result.correct;
+			pointsEl.textContent = result.correct ? fmt('pointsGained', { n: result.points }) : '';
+			feedback.hidden = false;
+			renderHud();
+			if (result.correct) burst(result.medal ? 26 : 14);
+			feedback.scrollIntoView({ block: 'nearest', behavior: reduced() ? 'auto' : 'smooth' });
+			nextButton.focus({ preventScroll: true });
+		}
+
+		function burst(count: number) {
+			if (reduced()) return;
+			const host = ref('burst');
+			host.innerHTML = '';
+			for (let i = 0; i < count; i++) {
+				const piece = document.createElement('span');
+				piece.className = 'trivia-piece';
+				const angle = Math.random() * Math.PI * 2;
+				const distance = 90 + Math.random() * 170;
+				piece.style.setProperty('--dx', `${(Math.cos(angle) * distance).toFixed(0)}px`);
+				piece.style.setProperty('--dy', `${(Math.sin(angle) * distance - 40).toFixed(0)}px`);
+				piece.style.setProperty('--rot', `${Math.round(Math.random() * 540 - 270)}deg`);
+				host.appendChild(piece);
+			}
+			window.setTimeout(() => (host.innerHTML = ''), 1000);
+		}
+
+		function onNext() {
+			if (!game || phase !== 'feedback') return;
+			game.next();
+			renderHud();
+			beginTurn();
+		}
+
+		/* ── end ── */
+		function finish() {
+			if (!game || finished) return;
+			finished = true;
+			stopTimer();
+			phase = 'idle';
+			const summary: GameSummary = game.summary();
+			const state = game.state;
+			const previousBest = readBest();
+			const isRecord = summary.points > previousBest && summary.points > 0;
+			if (isRecord) writeSafe(bestKey, String(summary.points));
+			const recent = [...readRecent().filter((id) => !state.seen.includes(id)), ...state.seen].slice(-RECENT_LIMIT);
+			writeSafe(recentKey, JSON.stringify(recent));
+
+			const titleKey = summary.won ? 'endWon' : state.lives > 0 && state.status === 'over' ? 'endNoQuestions' : 'endOver';
+			ref('end-kicker').textContent = payload.course.toUpperCase();
+			ref('end-title').textContent = fmt(titleKey);
+			ref('end-score').textContent = String(summary.points);
+			const accuracy = summary.answered > 0 ? Math.round((summary.correct / summary.answered) * 100) : 0;
+			const stats: [string, string][] = [
+				['statAnswered', String(summary.answered)],
+				['statCorrect', String(summary.correct)],
+				['statAccuracy', `${accuracy}%`],
+				['statBestStreak', String(summary.bestStreak)],
+				['statMedals', `${summary.medals.length}/${categories.length}`],
+			];
+			ref('end-stats').innerHTML = stats
+				.map(([key, value]) => `<div><dt>${escapeHtml(fmt(key))}</dt><dd>${escapeHtml(value)}</dd></div>`)
+				.join('');
+			ref('end-best').textContent = isRecord ? fmt('newRecord') : fmt('bestScore', { n: Math.max(previousBest, summary.points) });
+			show('end');
+			ref('end-title').focus({ preventScroll: true });
+			if (summary.answered > 0) {
+				document.dispatchEvent(new CustomEvent('trivia:game-end', { detail: { course, ...summary } }));
+			}
+		}
+
+		/* ── wiring ── */
+		const best = readBest();
+		if (best > 0) {
+			const el = ref('start-best');
+			el.hidden = false;
+			el.textContent = fmt('bestScore', { n: best });
+		}
+		ref<HTMLButtonElement>('play').addEventListener('click', startGame);
+		ref('again').addEventListener('click', startGame);
+		ref('quit').addEventListener('click', () => {
+			if (!game) return;
+			stopTimer();
+			finish();
+		});
+		spinButton.addEventListener('click', onSpin);
+		nextButton.addEventListener('click', onNext);
+		options.addEventListener('click', (event) => {
+			const button = (event.target as HTMLElement).closest<HTMLElement>('[data-answer]');
+			if (button) onAnswer(button.dataset.answer!);
+		});
+		ref('crown-choices').addEventListener('click', (event) => {
+			const button = (event.target as HTMLElement).closest<HTMLElement>('[data-crown]');
+			if (!button || !game || phase !== 'crown') return;
+			askQuestion(game.chooseCrownCategory(button.dataset.crown!));
+		});
+		document.addEventListener('keydown', (event) => {
+			if (!root.isConnected || event.ctrlKey || event.metaKey || event.altKey) return;
+			const onButton = (event.target as HTMLElement | null)?.tagName === 'BUTTON';
+			const key = event.key.toLowerCase();
+			if (phase === 'question') {
+				const buttons = Array.from(options.querySelectorAll<HTMLButtonElement>('.trivia-option'));
+				const isTf = buttons.length === 2 && buttons[0].dataset.answer === 'true';
+				let index = -1;
+				if (/^[1-4]$/.test(key)) index = Number(key) - 1;
+				else if (isTf && (key === 'v' || key === 't')) index = 0;
+				else if (isTf && key === 'f') index = 1;
+				else if (!isTf && /^[a-d]$/.test(key)) index = key.charCodeAt(0) - 97;
+				if (index >= 0 && buttons[index]) {
+					event.preventDefault();
+					onAnswer(buttons[index].dataset.answer!);
+				}
+			} else if (phase === 'feedback' && !onButton && (key === 'enter' || key === ' ' || key === 'arrowright')) {
+				event.preventDefault();
+				onNext();
+			} else if (phase === 'spin' && !onButton && (key === 'enter' || key === ' ')) {
+				event.preventDefault();
+				onSpin();
+			}
+		});
+	}
+
+	function toEngineQuestion(q: PayloadQuestion): TriviaQuestion {
+		const base = { id: q.id, category: q.c, lesson: '', difficulty: q.d, prompt: { es: '', en: '' }, explanation: { es: '', en: '' } };
+		if (q.k === 'tf') return { ...base, kind: 'true-false', correctAnswer: q.a === true };
+		return {
+			...base,
+			kind: 'single-choice',
+			options: (q.o ?? []).map((o) => ({ id: o.id, text: { es: '', en: '' } })),
+			correctOptionId: String(q.a),
+		};
+	}
+
+	function escapeHtml(text: string): string {
+		return text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+	}
+
+	function init() {
+		document.querySelectorAll<HTMLElement>('[data-trivia]').forEach(setup);
+	}
+	document.addEventListener('astro:page-load', init);
+	init();
+</script>

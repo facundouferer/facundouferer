@@ -162,11 +162,15 @@ Site-layer scaffolding (`src/styles/global.css`, not in Organic):
 | `.section-title` / `.section-subtitle` | Fluid section heading pair |
 | `.accent-word` | Accent-colored word inside a heading |
 | `.badge` + `.badge-dot` | Second-accent (violet) status pill |
+| `.btn-block` | Full-width button (ported from Organic) |
+| `.quiz-bar` + `.quiz-bar-fill` | Pill progress / timer bar; fill is driven by `--fill` (0..1) via `transform: scaleX`; `.is-urgent` switches to the second accent |
+| `.trivia-*` | The course trivia game ("Preguntados"): wheel (`.trivia-wheel`, `.trivia-sector-0..5` alternate accent / accent-2 / neutral ramps), HUD (`.trivia-hud`, `.trivia-heart`, `.trivia-pip`, `.trivia-medal`), question card (`.trivia-card`, `.trivia-option` with `.is-correct` = accent and `.is-wrong` = accent-2, never color alone: icon + text), feedback, burst, end screen, `.trivia-cta` entry card. Motion tokens `--motion-fast/-base/-spin/-spin-ease`; everything is disabled under `prefers-reduced-motion`. No new palette: correct = accent, wrong = accent-2 |
+| `.visually-hidden` | Screen-reader-only text |
 
 Classes documented in Organic but **not yet implemented** in the site layer —
 port them from `Organic/styles.css` before use, do not reimplement from scratch:
 `.field`, `.radio` + `.dot`, `.seg` + `.seg-opt`, `.table`, `.dialog-backdrop` +
-`.dialog`, `.btn-block`, `.hr`.
+`.dialog`, `.hr`.
 
 ## 5) Interaction states
 

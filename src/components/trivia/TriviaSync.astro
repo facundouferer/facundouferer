@@ -1,0 +1,89 @@
+---
+// Saves a finished game to the signed-in learner's progress. Listens for the
+// `trivia:game-end` event of the game; renders nothing visible until a game
+// ends, and nothing at all when Supabase is not configured.
+import { useTranslations } from '../../i18n/utils';
+
+type Props = { locale: 'es' | 'en' };
+const { locale } = Astro.props;
+const t = useTranslations(locale);
+---
+
+<div
+	class="trivia-sync"
+	data-trivia-sync
+	hidden
+	data-label-saving={t('triviaSync.saving')}
+	data-label-saved={t('triviaSync.saved')}
+	data-label-error={t('triviaSync.error')}
+	data-label-too-many={t('triviaSync.tooMany')}
+	data-label-sign-in={t('triviaSync.signInPrompt')}
+>
+	<p class="trivia-sync-text" role="status" data-sync-text></p>
+	<button type="button" class="btn btn-secondary" data-sync-sign-in hidden>{t('triviaSync.signInButton')}</button>
+</div>
+
+<script>
+	import { getCurrentUserId, getSupabase, signInWithGitHub } from '../../utils/supabase';
+	import { recordTriviaGame, type TriviaGameSummary } from '../../utils/triviaSync';
+
+	function setup(): void {
+		const root = document.querySelector<HTMLElement>('[data-trivia-sync]');
+		if (!root || root.dataset.bound === 'true') return;
+		root.dataset.bound = 'true';
+		const text = root.querySelector<HTMLElement>('[data-sync-text]')!;
+		const signIn = root.querySelector<HTMLButtonElement>('[data-sync-sign-in]')!;
+
+		const show = (message: string | undefined, withSignIn = false): void => {
+			text.textContent = message ?? '';
+			signIn.hidden = !withSignIn;
+			root.hidden = false;
+		};
+
+		document.addEventListener('trivia:game-end', async (event) => {
+			const summary = (event as CustomEvent<TriviaGameSummary>).detail;
+			const supabase = await getSupabase().catch(() => null);
+			if (!supabase) return;
+
+			const userId = await getCurrentUserId(supabase);
+			if (!userId) {
+				show(root.dataset.labelSignIn, true);
+				signIn.onclick = () => {
+					signInWithGitHub(supabase).catch(() => show(root.dataset.labelError));
+				};
+				return;
+			}
+
+			show(root.dataset.labelSaving);
+			try {
+				await recordTriviaGame(supabase, summary);
+				show(root.dataset.labelSaved);
+			} catch (error) {
+				const code = (error as { code?: string } | null)?.code;
+				show(code === '54000' ? root.dataset.labelTooMany : root.dataset.labelError);
+			}
+		});
+	}
+
+	setup();
+	document.addEventListener('astro:page-load', setup);
+</script>
+
+<style>
+	.trivia-sync {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: var(--space-3);
+		margin-block: var(--space-4);
+	}
+
+	.trivia-sync[hidden] {
+		display: none;
+	}
+
+	.trivia-sync-text {
+		margin: 0;
+		color: var(--color-text);
+	}
+</style>

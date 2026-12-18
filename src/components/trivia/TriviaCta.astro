@@ -1,0 +1,29 @@
+---
+import { useTranslations, type Locale } from '../../i18n/utils';
+import { withBase } from '../../utils/withBase';
+import { iconSvg } from './icons';
+
+interface Props {
+	locale: Locale;
+	course: string;
+}
+
+const { locale, course } = Astro.props;
+const t = useTranslations(locale);
+const href = withBase(locale === 'en' ? `/en/courses/${course}/trivia` : `/cursos/${course}/preguntados`);
+---
+
+<aside class="trivia-cta" aria-labelledby={`trivia-cta-${course}`}>
+	<div class="trivia-cta-copy">
+		<span class="card-icon accent-2"><Fragment set:html={iconSvg('trophy', 22)} /></span>
+		<div>
+			<p class="kicker">{t('trivia.entryKicker')}</p>
+			<h2 class="trivia-cta-title" id={`trivia-cta-${course}`}>{t('trivia.entryTitle')}</h2>
+			<p class="trivia-cta-body">{t('trivia.entryBody')}</p>
+		</div>
+	</div>
+	<a class="btn btn-primary" href={href}>
+		<Fragment set:html={iconSvg('play', 16)} />
+		{t('trivia.entryCta')}
+	</a>
+</aside>
