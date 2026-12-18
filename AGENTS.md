@@ -30,6 +30,13 @@ Run all commands from repository root.
 - Preview: `npm run preview`
 - Astro CLI help: `npm run astro -- --help`
 
+Optional login and quiz progress (Supabase): set `PUBLIC_SUPABASE_URL` and
+`PUBLIC_SUPABASE_PUBLISHABLE_KEY` in `.env` (local) and as GitHub Actions
+variables (deploy). Without them the site has no login UI and quizzes keep
+working. Setup, schema (`supabase/migrations/`) and the keep-alive workflow are
+described in `supabase/README.md`; tests: `tests/quiz-progress.test.mjs`,
+`tests/quiz-progress-setup.test.mjs`.
+
 ## 4) Build / Lint / Test Command Matrix
 
 ### Build
