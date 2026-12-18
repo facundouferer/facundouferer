@@ -187,6 +187,7 @@ const AnimationComponent = componentMap[slug];
 	esPath={`/animaciones/${slug}`}
 	enPath={`/en/animaciones/${slug}`}
 	canonicalPath={`/animaciones/${slug}`}
+	glassHeader
 >
 	<div class="animation-page">
 		<AnimationComponent lang={lang} animation={animation} />
@@ -194,13 +195,18 @@ const AnimationComponent = componentMap[slug];
 </BaseLayout>
 
 <style>
-	/* Full-bleed column that fills the viewport below the sticky site header, like the
-	   presentation decks, so the player can grow and pin its controls to the bottom. */
+	/* Full-bleed page: it climbs under the glass header and fills the viewport, so the
+	   animation's ground covers the whole site background. */
 	.animation-page {
 		display: flex;
 		flex-direction: column;
-		min-height: calc(100dvh - var(--site-header-height, 0px));
-		padding-top: var(--space-4);
-		padding-inline: clamp(16px, 3vw, 40px);
+		min-height: 100dvh;
+		margin-top: calc(-1 * var(--site-header-height, 0px));
+	}
+
+	@media (width >= 900px) {
+		.animation-page {
+			height: 100dvh;
+		}
 	}
 </style>

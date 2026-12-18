@@ -67,9 +67,28 @@
 	--container-max: 1280px;
 
 	/* Matches the sticky SiteHeader's rendered height (`.nav { min-height: 4.2rem }`
-	   in src/components/SiteHeader.astro), so full-height layouts (presentation
-	   decks) can subtract it via `calc(100dvh - var(--site-header-height))`. */
+	   in src/components/SiteHeader.astro), so full-height layouts (animation pages)
+	   can subtract it via `calc(100dvh - var(--site-header-height))`. */
 	--site-header-height: 4.2rem;
+
+	/* Textured glass (DESIGN.md §8): translucent tints of existing tokens, a blur,
+	   and a static noise image for the frosted texture. Not an SVG filter on an
+	   element: the turbulence is rendered once into a tiny background image. */
+	--glass-blur: 18px;
+	--glass-saturate: 160%;
+	--glass-tint-light: color-mix(in srgb, var(--color-bg) 58%, transparent);
+	--glass-tint-dark: color-mix(in srgb, var(--color-neutral-900) 56%, transparent);
+	--glass-tint-dark-strong: color-mix(in srgb, var(--color-neutral-900) 88%, transparent);
+	--glass-edge: color-mix(in srgb, var(--color-neutral-100) 42%, transparent);
+	--glass-noise: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.16'/%3E%3C/svg%3E");
+}
+
+/* Without backdrop-filter the tint alone must carry legibility: make it denser. */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+	:root {
+		--glass-tint-light: color-mix(in srgb, var(--color-bg) 94%, transparent);
+		--glass-tint-dark: color-mix(in srgb, var(--color-neutral-900) 94%, transparent);
+	}
 }
 
 * {
@@ -428,6 +447,17 @@ table { width: 100%; border-collapse: collapse; margin-block: 1.5rem; }
 	--hx-cyan: #3fe0ff;
 	--hx-magenta: #ff3fb4;
 	--hx-gold: #ffcf6a;
+}
+
+/* On-dark role remap, shared by every scope that sits on a dark ground (hero,
+   header over it, glass header and controls over a film). Only roles change, so
+   system classes keep working; no raw colors live here. */
+.on-dark,
+.theme-hero,
+.site-header[data-over-hero='true'],
+body:has(.anim-player .xj-canvas) .site-header[data-glass='true'],
+.anim-player:has(.xj-canvas) .anim-controls,
+.anim-player:has(.xj-canvas) .anim-subtitles {
 	--color-text: var(--color-neutral-100);
 	--color-neutral-800: var(--color-neutral-300);
 	--color-accent-700: var(--color-accent-300);
@@ -435,7 +465,47 @@ table { width: 100%; border-collapse: collapse; margin-block: 1.5rem; }
 	color: var(--color-text);
 }
 
-/* Lesson floating rail: icon-only access to activities, presentations and animations */
+/* Textured glass surface (DESIGN.md §8). Dark grounds swap the tint through
+   --glass-bg; the header variant repeats the rules at higher specificity so it
+   wins over the sticky header's opaque ground. */
+.glass,
+.site-header.glass {
+	background-color: var(--glass-bg, var(--glass-tint-light));
+	background-image: var(--glass-noise);
+	-webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
+	backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
+	box-shadow: inset 0 0 0 1px var(--glass-edge), var(--shadow-sm);
+}
+
+.site-header.glass {
+	box-shadow: inset 0 -1px 0 var(--glass-edge), var(--shadow-sm);
+}
+
+body:has(.anim-player .xj-canvas) .site-header[data-glass='true'],
+.anim-player:has(.xj-canvas) .anim-controls {
+	--glass-bg: var(--glass-tint-dark);
+}
+
+/* Captions on a film's dark ground stay light at every width. */
+.anim-player:has(.xj-canvas) .anim-subtitle code {
+	background: color-mix(in srgb, var(--color-neutral-100) 14%, transparent);
+	color: var(--color-neutral-100);
+}
+
+/* The open mobile menu is a panel of its own: keep it dense so links stay legible. */
+@media (width < 768px) {
+	body:has(.anim-player .xj-canvas) .site-header[data-glass='true'] .nav-links.is-open {
+		background: var(--glass-tint-dark-strong);
+		border-color: var(--color-divider);
+	}
+}
+
+/* Animation pages: the page itself never shows a light edge behind a dark film. */
+html:has(.anim-player .xj-canvas) {
+	background: var(--color-neutral-900);
+}
+
+/* Lesson floating rail: icon-only access to activities and animations */
 .lesson-rail {
 	position: fixed;
 	right: var(--space-4);

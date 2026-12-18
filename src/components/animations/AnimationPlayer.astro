@@ -54,7 +54,7 @@ const lessonHref = lessonRef
 	<h1 class="anim-visually-hidden">{title}</h1>
 
 	<div class="anim-board">
-		<div class="anim-stage card elev-sm" data-anim-stage role="group" aria-label={t('animations.stage')}>
+		<div class="anim-stage" data-anim-stage role="group" aria-label={t('animations.stage')}>
 			<slot name="scene" />
 		</div>
 
@@ -133,7 +133,7 @@ const lessonHref = lessonRef
 		}
 	</div>
 
-	<div class="anim-controls" role="group" aria-label={t('animations.controls.region')}>
+	<div class="anim-controls glass" role="group" aria-label={t('animations.controls.region')}>
 		<div class="anim-buttons">
 			<button type="button" class="btn btn-secondary" data-anim-prev aria-label={t('animations.controls.prev')}>
 				<svg
@@ -207,7 +207,7 @@ const lessonHref = lessonRef
 				</svg>
 			</button>
 
-			<button type="button" class="btn btn-ghost" data-anim-restart>
+			<button type="button" class="btn btn-ghost" data-anim-restart title={t('animations.controls.restart')}>
 				<svg
 					aria-hidden="true"
 					xmlns="http://www.w3.org/2000/svg"
@@ -742,23 +742,27 @@ const lessonHref = lessonRef
 </script>
 
 <style>
-	/* The player takes whatever height the page column leaves it: the board fills the
-	   first row and the controls sit in the last one, hugging the bottom edge. */
+	/* Immersive player: full-bleed, no frame. It owns the animation's ground (a film
+	   repaints it per slug), climbs under the glass header through its top padding,
+	   and the controls float over it. On narrow screens the column scrolls and the
+	   controls stick to the bottom as a glass bar. */
 	.anim-player {
+		--anim-controls-h: 6.25rem;
 		flex: 1;
-		display: grid;
-		grid-template-rows: 1fr auto;
-		gap: var(--space-4);
-		padding-block: var(--space-3) var(--space-3);
+		display: flex;
+		flex-direction: column;
+		gap: var(--space-3);
+		box-sizing: border-box;
+		padding-top: var(--site-header-height);
+		background: var(--color-bg);
+		color: var(--color-text);
 	}
 
-	/* Fullscreen: the player fills the monitor; the stage takes the free height
-	   and the scene scales with it. */
+	/* Fullscreen: the same ground, edge to edge, with no header to clear. */
 	.anim-player:fullscreen {
 		height: 100dvh;
 		box-sizing: border-box;
-		padding: var(--space-4) var(--space-6);
-		background: var(--color-bg);
+		padding-top: 0;
 		overflow-y: auto;
 	}
 
@@ -776,6 +780,7 @@ const lessonHref = lessonRef
 	/* Board: the scene, its captions and any terminal panels. Narrow screens
 	   stack them; wide ones overlay the captions on the stage (see below). ─── */
 	.anim-board {
+		flex: 1;
 		display: grid;
 		grid-template-columns: minmax(0, 1fr);
 		grid-template-areas:
@@ -786,14 +791,13 @@ const lessonHref = lessonRef
 		gap: var(--space-2) var(--space-4);
 	}
 
-	.anim-stage.card {
+	/* The stage is just the drawing area: transparent, so the player's ground shows. */
+	.anim-stage {
 		grid-area: stage;
 		display: grid;
 		align-items: stretch;
-		min-height: 22rem;
-		padding: var(--space-4);
-		background: var(--color-surface);
-		border: 1px solid var(--color-divider);
+		min-height: 0;
+		background: transparent;
 		overflow: hidden;
 	}
 
@@ -823,6 +827,7 @@ const lessonHref = lessonRef
 	.anim-panels {
 		grid-area: panels;
 		display: grid;
+		padding-inline: var(--space-3);
 		gap: var(--space-4);
 		animation: anim-rise 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) 0.1s both;
 	}
@@ -1021,15 +1026,13 @@ const lessonHref = lessonRef
 	/* Controls ─────────────────────────────────────────────────────────── */
 	.anim-controls {
 		position: sticky;
-		bottom: var(--space-3);
+		bottom: calc(var(--space-3) + env(safe-area-inset-bottom));
 		z-index: 5;
 		display: grid;
 		gap: var(--space-2);
+		margin: auto var(--space-3) env(safe-area-inset-bottom);
 		padding: var(--space-3) var(--space-4);
 		border-radius: var(--radius-lg);
-		background: var(--color-surface);
-		border: 1px solid var(--color-divider);
-		box-shadow: var(--shadow-md);
 	}
 
 	.anim-buttons {
@@ -1095,9 +1098,14 @@ const lessonHref = lessonRef
 	/* Captions ──────────────────────────────────────────────────────────────
 	   Short timed sentences replace the narration card in every step. */
 
-	/* A motion canvas keeps its own aspect ratio on narrow screens. */
-	.anim-player[data-mode='motion'] .anim-stage.card {
+	/* A motion canvas keeps its own aspect ratio on narrow screens: full width, 16:9. */
+	.anim-player[data-mode='motion'] .anim-stage {
 		min-height: 0;
+	}
+
+	/* Classic step stages draw their own boxes: keep them off the viewport edges. */
+	.anim-player:not([data-mode='motion']) .anim-stage {
+		padding-inline: var(--space-4);
 	}
 
 	.anim-subtitles {
@@ -1108,8 +1116,7 @@ const lessonHref = lessonRef
 		min-height: 4.5rem;
 		padding: var(--space-3) var(--space-4);
 		border-radius: var(--radius-md);
-		background: var(--color-bg);
-		border: 1px solid var(--color-divider);
+		background: transparent;
 	}
 
 	/* Captions share one cell and take turns, so the band never jumps in height. */
@@ -1180,9 +1187,39 @@ const lessonHref = lessonRef
 			gap: var(--space-4);
 		}
 
-		.anim-stage.card {
+		/* The page is exactly the viewport: the board fills it and the controls float
+		   over its lower edge (same grid cell, aligned to the end). */
+		.anim-player {
+			display: grid;
+			grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+			gap: 0;
+			height: 100dvh;
+			overflow: hidden;
+		}
+
+		.anim-board,
+		.anim-controls {
+			grid-area: 1 / 1;
+		}
+
+		.anim-board {
+			min-height: 0;
+			gap: 0 var(--space-4);
+		}
+
+		/* The ground stays full-bleed, but the drawing letterboxes above the floating
+		   controls and the caption band so neither hides film content. */
+		.anim-player {
+			--anim-controls-h: 4rem;
+		}
+
+		.anim-stage {
 			min-height: 20rem;
-			padding-bottom: 6.5rem;
+		}
+
+		.anim-player[data-mode='motion'] .anim-stage {
+			box-sizing: border-box;
+			padding-bottom: calc(var(--anim-controls-h) + var(--space-6) + 4rem);
 		}
 
 		.anim-panels--two {
@@ -1204,6 +1241,7 @@ const lessonHref = lessonRef
 			align-content: start;
 			min-height: 0;
 			overflow-y: auto;
+			padding: var(--space-3) var(--space-4) calc(var(--anim-controls-h) + var(--space-4)) 0;
 		}
 
 		.anim-player[data-panels='true'] .anim-terminal-body {
@@ -1216,11 +1254,35 @@ const lessonHref = lessonRef
 		}
 
 		.anim-controls {
+			align-self: end;
+			justify-self: center;
+			width: min(60rem, calc(100% - 2 * var(--space-6)));
+			margin: 0 0 var(--space-4);
 			grid-template-columns: auto 1fr;
-			grid-template-areas:
-				'buttons meta'
-				'progress progress';
+			grid-template-areas: 'buttons meta';
 			align-items: center;
+			gap: var(--space-4);
+			padding: var(--space-2) var(--space-3) calc(var(--space-2) + 3px);
+		}
+
+		.anim-buttons,
+		.anim-meta {
+			flex-wrap: nowrap;
+		}
+
+		/* One compact row: the secondary actions keep only their icon, and their
+		   labels stay in the DOM, visually hidden, for assistive tech. */
+		.anim-controls .anim-btn-label,
+		.anim-controls :global(.fullscreen-label) {
+			position: absolute;
+			width: 1px;
+			height: 1px;
+			overflow: hidden;
+			clip: rect(0 0 0 0);
+		}
+
+		.anim-counter {
+			white-space: nowrap;
 		}
 
 		.anim-buttons {
@@ -1233,16 +1295,19 @@ const lessonHref = lessonRef
 			gap: var(--space-4);
 		}
 
+		/* The progress is a thin line along the bottom edge of the bar. */
 		.anim-progress {
-			grid-area: progress;
+			position: absolute;
+			inset: auto var(--space-4) 0;
+			height: 3px;
 		}
 
-		/* The stage reserves its bottom band, so captions never cover the scene. */
+		/* Captions overlay the lower part of the stage, above the floating controls. */
 		.anim-subtitles {
 			grid-area: stage;
 			align-self: end;
 			z-index: 2;
-			margin: 0 var(--space-6) var(--space-3);
+			margin: 0 var(--space-6) calc(var(--anim-controls-h) + var(--space-6));
 			padding-block: 0;
 			background: none;
 			border: 0;

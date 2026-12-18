@@ -32,6 +32,8 @@ type Props = {
 	noindex?: boolean;
 	/** Home only: the header floats hidden over the full-screen hero. */
 	overlayHeader?: boolean;
+	/** Animation pages: a translucent textured-glass header over the animation's ground. */
+	glassHeader?: boolean;
 };
 
 const {
@@ -50,6 +52,7 @@ const {
 	section,
 	noindex = false,
 	overlayHeader = false,
+	glassHeader = false,
 } = Astro.props;
 
 const locale = localeProp ?? getLangFromUrl(Astro.url);
@@ -112,7 +115,7 @@ const schemas = Array.isArray(schema) ? schema : schema ? [schema] : [];
 		{schemas.map((item) => <script is:inline type="application/ld+json" set:html={JSON.stringify(item)} />)}
 	</head>
 	<body>
-		<SiteHeader locale={locale} esPath={esPath} enPath={enPath} overlay={overlayHeader} />
+		<SiteHeader locale={locale} esPath={esPath} enPath={enPath} overlay={overlayHeader} glass={glassHeader} />
 		<main>
 			<slot />
 		</main>
