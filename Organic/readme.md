@@ -1,6 +1,6 @@
 # Organic design system
 
-Organic is warm, rounded and a little playful: a cream-and-sand ground with a terracotta accent and a sage second accent, Caprasimo display headings over Figtree, 16px radii that grow into pills and soft circular shapes. Photographs are washed so they sit back into the warm page instead of on top of it.
+Organic is rounded and a little playful: a warm off-white paper ground in dark indigo ink with the logo blue as accent and the logo violet as second accent, Caprasimo display headings over Figtree, 16px radii that grow into pills and soft circular shapes. Photographs are washed so they sit back into the page instead of on top of it.
 
 ## How to use this
 
@@ -15,7 +15,7 @@ Left-aligned, asymmetric layouts. Flush-left headings; content hugs the left edg
 
 ## Color
 
-A light ground (`--color-bg` #f5ead8) with `--color-text` #201e1d and two accents — `--color-accent` #c67139 and `--color-accent-2` #7a8a5e. Each role carries a 100–900 tonal ramp (`--color-neutral-100` … `--color-accent-2-900`) generated in OKLCH on a shared perceptual lightness scale, so the same step of any ramp has the same visual weight. Use the light steps (100–300) for tinted fills, hovers and subtle borders, 500 as the role's base, and the dark steps (700–900) for text on tinted fills and for pressed states; prefer ramp steps over ad-hoc `color-mix()`. For elevation use `--shadow-sm/md/lg` (already tuned to the ground) rather than ad-hoc box-shadows.
+A light ground (`--color-bg` #faf9f5) with `--color-text` #1b1e2a and two accents — `--color-accent` #0070cb and `--color-accent-2` #5307f9. Each role carries a 100–900 tonal ramp (`--color-neutral-100` … `--color-accent-2-900`) generated in OKLCH on a shared perceptual lightness scale, so the same step of any ramp has the same visual weight. Use the light steps (100–300) for tinted fills, hovers and subtle borders, 500 as the role's base, and the dark steps (700–900) for text on tinted fills and for pressed states; prefer ramp steps over ad-hoc `color-mix()`. For elevation use `--shadow-sm/md/lg` (already tuned to the ground) rather than ad-hoc box-shadows.
 
 ## Type
 
@@ -49,13 +49,13 @@ States are built in: hovers and pressed states come from the accent ramp, keyboa
 
 - Over-round: `--radius-lg` for containers, `border-radius: 999px` for buttons and inputs.
 - Use soft shapes — circles and blobs — as decoration and imagery masks.
-- Reach for the sage `--color-accent-2-*` ramp as a genuine second voice, not just a highlight.
+- Reach for the violet `--color-accent-2-*` ramp as a genuine second voice, not just a highlight.
 - Wash photography with the `.washed` wrapper and keep its edges rounded.
 
 ## Don't
 
 - Do not draw sharp corners or hairline-only geometry.
-- Do not desaturate the palette into greys — warmth is the point.
+- Do not put long text on a dark or saturated ground — reading comes first: light ground, dark ink.
 - Do not use condensed or geometric display faces; Caprasimo is the only display voice.
 - Do not crowd elements; the rounded shapes need air to read as soft.
 

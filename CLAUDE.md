@@ -44,8 +44,8 @@ Hard rules:
 - Content photographs are wrapped in `.washed`.
 - **All graphics come from Organic, not just components.** Icons are Lucide at
   `stroke-width: 2.75`; illustrations, diagrams, inline SVG, Open Graph cards and
-  presentation visuals use the Organic palette (terracotta `--color-accent`,
-  sage `--color-accent-2`, neutral ramp on the cream ground), rounded geometry
+  presentation visuals use the Organic palette (logo blue `--color-accent`,
+  logo violet `--color-accent-2`, neutral ramp on the light paper ground), rounded geometry
   and the Caprasimo/Figtree pairing. Never introduce a second palette, a second
   display face, or a foreign icon set. See `DESIGN.md` §6.
 - Layouts are left-aligned and asymmetric; over-round containers; separate

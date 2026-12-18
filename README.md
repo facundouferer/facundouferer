@@ -35,13 +35,13 @@ not only components, but every visual artifact:
 - **Components and layouts** — built from Organic classes (`.btn*`, `.card*`,
   `.tag*`, `.nav*`, `.container`, `.section`) and its tokens.
 - **Illustrations, diagrams and inline SVG** — drawn with the Organic palette
-  (`--color-accent` terracotta, `--color-accent-2` sage, the neutral ramp on the
-  `--color-bg` cream ground), rounded geometry, and no sharp corners or
+  (`--color-accent` logo blue, `--color-accent-2` logo violet, the neutral ramp on
+  the `--color-bg` light paper ground), rounded geometry, and no sharp corners or
   hairline-only strokes.
 - **Icons** — Lucide (https://lucide.dev) at `stroke-width: 2.75`. No other icon
   set.
 - **Photographs** — wrapped in `.washed` with rounded edges, so they sit back
-  into the warm page.
+  into the page.
 - **Article, project and course images** — same palette and rounded language;
   placeholders included.
 - **Open Graph / social cards and presentation slides** — same palette and type
@@ -55,11 +55,11 @@ If a graphic cannot be expressed in Organic, extend the system in `Organic/` and
 
 | Role | Token | Value |
 | --- | --- | --- |
-| Ground | `--color-bg` | `#f5ead8` cream |
-| Surface | `--color-surface` | `#ebddc5` sand |
-| Text | `--color-text` | `#201e1d` |
-| Accent | `--color-accent` | `#c67139` terracotta |
-| Second accent | `--color-accent-2` | `#7a8a5e` sage |
+| Ground | `--color-bg` | `#faf9f5` warm off-white paper |
+| Surface | `--color-surface` | `#eeece6` soft stone |
+| Text | `--color-text` | `#1b1e2a` |
+| Accent | `--color-accent` | `#0070cb` logo blue |
+| Second accent | `--color-accent-2` | `#5307f9` logo violet |
 | Display face | `--font-heading` | Caprasimo 400 |
 | Body face | `--font-body` | Figtree 400/600/700 |
 | Radius | `--radius-md` / `--radius-lg` | `16px` / `28px`, pills at `999px` |

@@ -6,21 +6,23 @@ const { locale } = Astro.props;
 
 const content = {
 	es: {
-		titleStart: 'Software listo para',
-		titleAccent: 'produccion',
-		titleEnd: 'a la velocidad del pensamiento.',
-		subtitle: '',
-		primary: 'Ver Proyectos',
+		kicker: 'Desarrollo de software asistido por IA',
+		titleAccent: 'Inteligencia artificial',
+		titleEnd: 'y criterio',
+		subtitle:
+			'Arquitectura, desarrollo y formación en tecnología: agentes de IA, flujos de trabajo asistidos y buenas prácticas para llevar ideas a producción más rápido, sin perder calidad.',
+		primary: 'Ver proyectos',
 		secondary: 'Hablemos',
 		projectsHref: '/proyectos',
 	},
 	en: {
-		titleStart: 'Building production-ready',
-		titleAccent: 'software',
-		titleEnd: 'at the speed of thought.',
-		subtitle: '',
-		primary: 'View Projects',
-		secondary: "Let's Talk",
+		kicker: 'AI-assisted software development',
+		titleAccent: 'Artificial intelligence',
+		titleEnd: 'and judgment',
+		subtitle:
+			'Architecture, development and tech education: AI agents, assisted workflows and solid practices to take ideas to production faster, without losing quality.',
+		primary: 'View projects',
+		secondary: "Let's talk",
 		projectsHref: '/en/projects',
 	},
 }[locale];
@@ -28,66 +30,416 @@ const content = {
 const contactHref = locale === 'es' ? '/#contact' : '/en/#contact';
 ---
 
-<section class="hero">
-	<div class="hero-decoration" aria-hidden="true"></div>
+<section class="hero theme-hero" data-hero>
+	<div class="hero-backdrop" aria-hidden="true"></div>
+	<canvas class="hero-oil" data-hero-oil aria-hidden="true"></canvas>
+	<div class="hero-scrim" aria-hidden="true"></div>
+
 	<div class="container hero-shell">
-		<h1 class="hero-title">
-			{content.titleStart} <span class="accent-word">{content.titleAccent}</span> {content.titleEnd}
-		</h1>
-		{content.subtitle && <p class="hero-subtitle">{content.subtitle}</p>}
-		<div class="hero-actions">
-			<a class="btn btn-primary" href={withBase(content.projectsHref)}>{content.primary}</a>
-			<a class="btn btn-ghost" href={withBase(contactHref)}>{content.secondary}</a>
+		<div class="hero-copy">
+			<span class="kicker">{content.kicker}</span>
+			<h1 class="hero-title">
+				<span class="accent-word"><span class="hero-holo">{content.titleAccent}</span></span>
+				{content.titleEnd}
+			</h1>
+			<p class="hero-subtitle">{content.subtitle}</p>
+			<div class="hero-actions">
+				<a class="btn btn-primary" href={withBase(content.projectsHref)}>{content.primary}</a>
+				<a class="btn btn-ghost" href={withBase(contactHref)}>{content.secondary}</a>
+			</div>
 		</div>
+
+		<img
+			class="hero-logo"
+			data-hero-logo
+			src={withBase('/logo-mark-960.webp')}
+			width="960"
+			height="960"
+			alt=""
+			fetchpriority="high"
+			decoding="async"
+		/>
 	</div>
 </section>
+
+<script>
+	// An oil film on water: domain-warped noise sets the film thickness and a
+	// cyclic thin-film palette turns thickness into colour. The pointer swirls
+	// the film around it. Colours are read from the --hx-* tokens.
+	const VERTEX = `
+		attribute vec2 a_pos;
+		void main() { gl_Position = vec4(a_pos, 0.0, 1.0); }
+	`;
+
+	const FRAGMENT = `
+		precision highp float;
+		uniform vec2 u_res;
+		uniform float u_time;
+		uniform vec2 u_mouse;
+		uniform float u_energy;
+		uniform vec3 u_ground;
+		uniform vec3 u_c0;
+		uniform vec3 u_c1;
+		uniform vec3 u_c2;
+		uniform vec3 u_c3;
+		uniform vec3 u_c4;
+
+		float hash(vec2 p) {
+			p = fract(p * vec2(123.34, 456.21));
+			p += dot(p, p + 45.32);
+			return fract(p.x * p.y);
+		}
+
+		float noise(vec2 p) {
+			vec2 i = floor(p);
+			vec2 f = fract(p);
+			vec2 u = f * f * (3.0 - 2.0 * f);
+			return mix(
+				mix(hash(i), hash(i + vec2(1.0, 0.0)), u.x),
+				mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0, 1.0)), u.x),
+				u.y
+			);
+		}
+
+		float fbm(vec2 p) {
+			float value = 0.0;
+			float amplitude = 0.5;
+			mat2 turn = mat2(0.8, -0.6, 0.6, 0.8);
+			for (int i = 0; i < 5; i++) {
+				value += amplitude * noise(p);
+				p = turn * p * 2.02;
+				amplitude *= 0.5;
+			}
+			return value;
+		}
+
+		vec3 film(float t) {
+			t = fract(t) * 5.0;
+			vec3 c = mix(u_c0, u_c1, smoothstep(0.0, 1.0, t));
+			c = mix(c, u_c2, smoothstep(1.0, 2.0, t));
+			c = mix(c, u_c3, smoothstep(2.0, 3.0, t));
+			c = mix(c, u_c4, smoothstep(3.0, 4.0, t));
+			return mix(c, u_c0, smoothstep(4.0, 5.0, t));
+		}
+
+		void main() {
+			vec2 uv = gl_FragCoord.xy / u_res;
+			float aspect = u_res.x / u_res.y;
+			vec2 p = vec2(uv.x * aspect, uv.y);
+			vec2 m = vec2(u_mouse.x * aspect, u_mouse.y);
+			float t = u_time * 0.045;
+
+			vec2 d = p - m;
+			float r = length(d);
+			float pull = exp(-r * r * 5.0) * (0.45 + u_energy);
+			float angle = pull * 2.4;
+			p = m + mat2(cos(angle), -sin(angle), sin(angle), cos(angle)) * d;
+
+			vec2 q = vec2(fbm(p * 1.5 + t), fbm(p * 1.5 - t + 5.2));
+			vec2 w = vec2(
+				fbm(p * 1.5 + 2.6 * q + vec2(1.7, 9.2) + t * 1.3),
+				fbm(p * 1.5 + 2.6 * q + vec2(8.3, 2.8) - t)
+			);
+			float thickness = fbm(p * 1.2 + 3.0 * w);
+
+			vec3 colour = film(thickness * 2.6 + q.x * 0.7 + pull * 0.9);
+			float slick = smoothstep(0.32, 0.78, length(w) * 0.95);
+			vec3 result = mix(u_ground, colour, slick * 0.78);
+			result += colour * pow(smoothstep(0.4, 0.9, thickness), 3.0) * 0.4;
+			result += colour * exp(-r * r * 16.0) * 0.12;
+			gl_FragColor = vec4(result, 1.0);
+		}
+	`;
+
+	const HUES = ['--hx-cyan', '--hx-blue', '--hx-violet', '--hx-magenta', '--hx-gold'];
+
+	function toRgb(value: string): [number, number, number] {
+		const hex = value.trim().replace(/^#/, '');
+		const full = hex.length === 3 ? hex.replace(/./g, (c) => c + c) : hex.slice(0, 6);
+		const n = Number.parseInt(full, 16);
+		return [((n >> 16) & 255) / 255, ((n >> 8) & 255) / 255, (n & 255) / 255];
+	}
+
+	function compile(gl: WebGLRenderingContext): WebGLProgram | null {
+		const program = gl.createProgram();
+		if (!program) return null;
+		for (const [type, source] of [
+			[gl.VERTEX_SHADER, VERTEX],
+			[gl.FRAGMENT_SHADER, FRAGMENT],
+		] as const) {
+			const shader = gl.createShader(type);
+			if (!shader) return null;
+			gl.shaderSource(shader, source);
+			gl.compileShader(shader);
+			if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS)) return null;
+			gl.attachShader(program, shader);
+		}
+		gl.linkProgram(program);
+		return gl.getProgramParameter(program, gl.LINK_STATUS) ? program : null;
+	}
+
+	function setupHeroOil(): void {
+		const canvas = document.querySelector<HTMLCanvasElement>('[data-hero-oil]');
+		const hero = canvas?.closest<HTMLElement>('[data-hero]');
+		if (!canvas || !hero || canvas.dataset.bound === 'true') return;
+		canvas.dataset.bound = 'true';
+
+		const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+		const gl = canvas.getContext('webgl', { antialias: false, powerPreference: 'low-power' });
+		const program = gl ? compile(gl) : null;
+		if (!gl || !program) return; // The CSS backdrop stays as the ground.
+
+		gl.useProgram(program);
+		const buffer = gl.createBuffer();
+		gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
+		gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+		const position = gl.getAttribLocation(program, 'a_pos');
+		gl.enableVertexAttribArray(position);
+		gl.vertexAttribPointer(position, 2, gl.FLOAT, false, 0, 0);
+
+		const uniform = (name: string) => gl.getUniformLocation(program, name);
+		const styles = getComputedStyle(hero);
+		gl.uniform3fv(uniform('u_ground'), toRgb(styles.getPropertyValue('--hx-ground')));
+		HUES.forEach((name, index) => gl.uniform3fv(uniform(`u_c${index}`), toRgb(styles.getPropertyValue(name))));
+		const uRes = uniform('u_res');
+		const uTime = uniform('u_time');
+		const uMouse = uniform('u_mouse');
+		const uEnergy = uniform('u_energy');
+
+		const resize = (): void => {
+			const scale = Math.min(window.devicePixelRatio || 1, 1.5) * 0.6;
+			canvas.width = Math.max(1, Math.round(canvas.clientWidth * scale));
+			canvas.height = Math.max(1, Math.round(canvas.clientHeight * scale));
+			gl.viewport(0, 0, canvas.width, canvas.height);
+			gl.uniform2f(uRes, canvas.width, canvas.height);
+		};
+		resize();
+		new ResizeObserver(resize).observe(canvas);
+
+		const target = { x: 0.72, y: 0.55 };
+		const mouse = { ...target };
+		let energy = 0;
+
+		const draw = (time: number): void => {
+			mouse.x += (target.x - mouse.x) * 0.06;
+			mouse.y += (target.y - mouse.y) * 0.06;
+			energy *= 0.94;
+			gl.uniform1f(uTime, time / 1000);
+			gl.uniform2f(uMouse, mouse.x, mouse.y);
+			gl.uniform1f(uEnergy, Math.min(energy, 1.2));
+			gl.drawArrays(gl.TRIANGLES, 0, 3);
+			hero.style.setProperty('--hero-mx', (mouse.x - 0.5).toFixed(3));
+			hero.style.setProperty('--hero-my', (0.5 - mouse.y).toFixed(3));
+		};
+
+		hero.dataset.oil = 'ready';
+		if (reduced) {
+			draw(12000);
+			return;
+		}
+
+		window.addEventListener(
+			'pointermove',
+			(event) => {
+				const rect = hero.getBoundingClientRect();
+				if (event.clientY > rect.bottom) return;
+				const x = (event.clientX - rect.left) / rect.width;
+				const y = 1 - (event.clientY - rect.top) / rect.height;
+				energy += Math.hypot(x - target.x, y - target.y) * 2.5;
+				target.x = x;
+				target.y = y;
+			},
+			{ passive: true },
+		);
+
+		let visible = true;
+		let frame = 0;
+		const loop = (time: number): void => {
+			frame = 0;
+			if (!canvas.isConnected) return;
+			draw(time);
+			if (visible && !document.hidden) frame = requestAnimationFrame(loop);
+		};
+		const start = (): void => {
+			if (!frame && visible && !document.hidden) frame = requestAnimationFrame(loop);
+		};
+
+		new IntersectionObserver(([entry]) => {
+			visible = entry.isIntersecting;
+			start();
+		}).observe(hero);
+		document.addEventListener('visibilitychange', start);
+		start();
+	}
+
+	// While the hero scrolls away, its logo travels into the header, next to
+	// the site name, and takes the place of the header logo. A fixed copy does
+	// the trip (the hero clips its own content); scrolling back up reverses it.
+	function setupLogoFlight(): void {
+		const hero = document.querySelector<HTMLElement>('[data-hero]');
+		const source = hero?.querySelector<HTMLImageElement>('[data-hero-logo]');
+		const header = document.querySelector<HTMLElement>('.site-header[data-overlay="true"]');
+		const target = header?.querySelector<HTMLImageElement>('[data-brand-logo]');
+		if (!hero || !source || !header || !target || hero.dataset.flightBound === 'true') return;
+		hero.dataset.flightBound = 'true';
+
+		const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+		const traveller = document.createElement('img');
+		traveller.className = 'hero-logo-flight';
+		traveller.src = source.currentSrc || source.src;
+		traveller.alt = '';
+		traveller.setAttribute('aria-hidden', 'true');
+		traveller.hidden = true;
+		document.body.appendChild(traveller);
+
+		const ease = (t: number): number => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2);
+		const mix = (a: number, b: number, t: number): number => a + (b - a) * t;
+		let frame = 0;
+		// Where the logo sits on screen with the page at the top: the trip starts
+		// there, so the logo detaches from the scrolling hero and floats up
+		// instead of leaving the screen with it.
+		let home = { left: 0, top: 0, width: 0, height: 0 };
+		const measure = (): void => {
+			const rect = source.getBoundingClientRect();
+			home = { left: rect.left, top: rect.top + window.scrollY, width: rect.width, height: rect.height };
+		};
+
+		const update = (): void => {
+			frame = 0;
+			const travel = Math.max(1, hero.offsetHeight - header.offsetHeight);
+			const progress = Math.min(1, Math.max(0, window.scrollY / travel));
+			// With reduced motion there is no trip: the logo swaps once the hero is gone.
+			const state = progress >= 1 ? 'docked' : progress <= 0 || reduced ? 'home' : 'flying';
+			header.dataset.logoFlight = state;
+			source.style.visibility = state === 'home' ? '' : 'hidden';
+			traveller.hidden = state !== 'flying';
+			if (state !== 'flying') return;
+
+			// The target ignores the header slide-in: the header always ends at the top.
+			const from = home;
+			const to = target.getBoundingClientRect();
+			const toTop = to.top - header.getBoundingClientRect().top;
+			const t = ease(progress);
+			traveller.style.left = `${mix(from.left, to.left, t)}px`;
+			traveller.style.top = `${mix(from.top, toTop, t)}px`;
+			traveller.style.width = `${mix(from.width, to.width, t)}px`;
+			traveller.style.height = `${mix(from.height, to.height, t)}px`;
+			traveller.style.setProperty('--flight-glow', String(1 - t));
+		};
+		const schedule = (): void => {
+			if (!frame) frame = requestAnimationFrame(update);
+		};
+		window.addEventListener('scroll', schedule, { passive: true });
+		window.addEventListener('resize', () => {
+			measure();
+			schedule();
+		});
+		if (source.complete) measure();
+		else source.addEventListener('load', () => (measure(), schedule()), { once: true });
+		update();
+	}
+
+	setupHeroOil();
+	setupLogoFlight();
+	document.addEventListener('astro:page-load', () => {
+		setupHeroOil();
+		setupLogoFlight();
+	});
+</script>
 
 <style>
 	.hero {
 		position: relative;
+		isolation: isolate;
 		display: flex;
 		flex-direction: column;
 		justify-content: center;
-		min-height: calc(100dvh - 4.2rem);
-		padding-block: clamp(2rem, 6vw, 4rem);
+		min-height: 100dvh;
+		/* The page header floats over the hero instead of sitting above it. */
+		margin-top: calc(-1 * var(--site-header-height));
+		padding-top: calc(var(--site-header-height) + var(--space-6));
+		padding-bottom: var(--space-8);
+		background: var(--hx-ground);
+		border-radius: 0 0 var(--radius-lg) var(--radius-lg);
 		overflow: clip;
 	}
 
-	.hero-decoration {
+	.hero-backdrop,
+	.hero-oil,
+	.hero-scrim {
 		position: absolute;
-		right: -140px;
-		top: -180px;
-		width: 360px;
-		height: 360px;
-		border-radius: 50%;
-		background: var(--color-accent-2-200);
+		inset: 0;
+		width: 100%;
+		height: 100%;
 		z-index: -1;
 	}
 
-	/* The side bleed only exists where the page can hold the whole circle.
-	   Narrower than that, the clip boundary would cut it into a flat chord,
-	   so it sits flush instead — whole, with the top bleed still rising past
-	   the page. */
-	@media (width < 1460px) {
-		.hero-decoration {
-			right: 0;
-		}
+	/* Static oil film: the ground when WebGL is missing, under the canvas otherwise. */
+	.hero-backdrop {
+		background:
+			radial-gradient(55% 45% at 78% 32%, color-mix(in srgb, var(--hx-blue) 55%, transparent), transparent 70%),
+			radial-gradient(45% 40% at 62% 80%, color-mix(in srgb, var(--hx-violet) 60%, transparent), transparent 70%),
+			radial-gradient(30% 28% at 92% 72%, color-mix(in srgb, var(--hx-magenta) 40%, transparent), transparent 70%),
+			radial-gradient(28% 24% at 70% 8%, color-mix(in srgb, var(--hx-cyan) 35%, transparent), transparent 70%),
+			radial-gradient(20% 18% at 88% 40%, color-mix(in srgb, var(--hx-gold) 22%, transparent), transparent 70%),
+			var(--hx-deep);
 	}
 
-	@media (width < 720px) {
-		.hero-decoration {
-			width: 240px;
-			height: 240px;
-			top: -120px;
+	.hero-oil {
+		display: block;
+		opacity: 0;
+		transition: opacity 1.4s ease;
+	}
+
+	.hero[data-oil='ready'] .hero-oil {
+		opacity: 1;
+	}
+
+	/* Keeps the text column calm and readable over the moving film. */
+	.hero-scrim {
+		background: linear-gradient(
+			180deg,
+			color-mix(in srgb, var(--hx-ground) 35%, transparent) 0%,
+			color-mix(in srgb, var(--hx-ground) 80%, transparent) 55%,
+			color-mix(in srgb, var(--hx-ground) 92%, transparent) 100%
+		);
+	}
+
+	@media (min-width: 900px) {
+		.hero-scrim {
+			background:
+				radial-gradient(
+					closest-side at 76% 50%,
+					color-mix(in srgb, var(--hx-ground) 72%, transparent),
+					transparent
+				),
+				linear-gradient(
+				90deg,
+				color-mix(in srgb, var(--hx-ground) 92%, transparent) 0%,
+				color-mix(in srgb, var(--hx-ground) 70%, transparent) 42%,
+				color-mix(in srgb, var(--hx-ground) 10%, transparent) 78%
+			);
 		}
 	}
 
 	.hero-shell {
 		position: relative;
-		/* As a flex item, .container's auto inline margins suppress the
-		   cross-axis stretch and shrink it to its content width, pulling the
-		   hero off the text axis every other section sits on. */
+		/* As a flex item, .container's auto inline margins would shrink it. */
 		width: 100%;
+		display: grid;
+		/* minmax(0, 1fr): an auto track would grow to the text max-content and overflow. */
+		grid-template-columns: minmax(0, 1fr);
+		gap: var(--space-6);
+		align-items: center;
+	}
+
+	@media (min-width: 900px) {
+		.hero-shell {
+			grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+		}
+	}
+
+	.hero-copy {
 		display: flex;
 		flex-direction: column;
 		align-items: flex-start;
@@ -95,17 +447,36 @@ const contactHref = locale === 'es' ? '/#contact' : '/en/#contact';
 		text-align: left;
 	}
 
+	.hero-copy .kicker {
+		margin: 0;
+	}
+
 	.hero-title {
 		font-family: var(--font-heading);
 		font-weight: var(--font-heading-weight);
-		font-size: clamp(2.2rem, 5.5vw, 4.4rem);
-		line-height: 1.08;
+		font-size: clamp(2.6rem, 6.4vw, 5.6rem);
+		line-height: 1.04;
 		letter-spacing: 0;
-		max-width: 18ch;
+		max-width: 12ch;
 		margin: 0;
-		/* Optical left alignment — Caprasimo's round caps read as indented
-		   against a flush-left column. The measured display value. */
+		/* Optical left alignment for Caprasimo's round caps. */
 		margin-left: -0.028em;
+	}
+
+	.hero-holo {
+		background: linear-gradient(
+			100deg,
+			var(--hx-cyan),
+			var(--hx-blue) 30%,
+			var(--hx-violet) 55%,
+			var(--hx-magenta) 80%,
+			var(--hx-gold)
+		);
+		background-size: 200% 100%;
+		background-position: calc(50% + var(--hero-mx, 0) * 80%) 50%;
+		-webkit-background-clip: text;
+		background-clip: text;
+		color: transparent;
 	}
 
 	.hero-subtitle {
@@ -121,5 +492,46 @@ const contactHref = locale === 'es' ? '/#contact' : '/en/#contact';
 		gap: var(--space-3);
 		flex-wrap: wrap;
 		margin-top: var(--space-2);
+	}
+
+	.hero-logo {
+		order: -1;
+		width: min(48vw, 200px);
+		height: auto;
+		filter: drop-shadow(0 0 48px color-mix(in srgb, var(--hx-blue) 45%, transparent));
+		transform: translate3d(calc(var(--hero-mx, 0) * 24px), calc(var(--hero-my, 0) * -24px), 0);
+	}
+
+	@media (min-width: 900px) {
+		.hero-logo {
+			order: 0;
+			justify-self: end;
+			width: min(28vw, 400px);
+		}
+	}
+
+	:global(.hero-logo-flight) {
+		position: fixed;
+		z-index: 101;
+		pointer-events: none;
+		filter: drop-shadow(
+			0 0 calc(var(--flight-glow, 1) * 48px)
+				color-mix(in srgb, var(--color-accent-500) calc(var(--flight-glow, 1) * 45%), transparent)
+		);
+	}
+
+	/* global.css sets img { display: block }, which beats the browser [hidden] rule. */
+	:global(.hero-logo-flight[hidden]) {
+		display: none;
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.hero-oil {
+			transition: none;
+		}
+
+		.hero-logo {
+			transform: none;
+		}
 	}
 </style>

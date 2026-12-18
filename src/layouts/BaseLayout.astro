@@ -30,6 +30,8 @@ type Props = {
 	section?: string;
 	/** Private pages (for example a learner's own progress) ask search engines not to index them. */
 	noindex?: boolean;
+	/** Home only: the header floats hidden over the full-screen hero. */
+	overlayHeader?: boolean;
 };
 
 const {
@@ -47,6 +49,7 @@ const {
 	articleTags = [],
 	section,
 	noindex = false,
+	overlayHeader = false,
 } = Astro.props;
 
 const locale = localeProp ?? getLangFromUrl(Astro.url);
@@ -109,7 +112,7 @@ const schemas = Array.isArray(schema) ? schema : schema ? [schema] : [];
 		{schemas.map((item) => <script is:inline type="application/ld+json" set:html={JSON.stringify(item)} />)}
 	</head>
 	<body>
-		<SiteHeader locale={locale} esPath={esPath} enPath={enPath} />
+		<SiteHeader locale={locale} esPath={esPath} enPath={enPath} overlay={overlayHeader} />
 		<main>
 			<slot />
 		</main>
