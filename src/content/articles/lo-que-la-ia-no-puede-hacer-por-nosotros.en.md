@@ -159,8 +159,6 @@ AI works as an amplifier. It boosts what already exists, both strengths and weak
 
 For a company, the practical conclusion is that investing in AI and investing in people do not compete: the second is the condition for the first to pay off. Training in comprehension, verification, decision recording, business knowledge, and critical reading is what turns a powerful tool into a real advantage.
 
-The five concepts are also available as a [presentation](/en/presentaciones/lo-que-la-ia-no-puede-hacer-por-nosotros).
-
 ## Further reading
 
 - Stack Overflow (2026). [Developer Survey 2026: AI](https://survey.stackoverflow.co/2026/ai). Data on employer guidelines according to [IT Brief](https://itbrief.co.uk/story/stack-overflow-survey-finds-developers-wary-of-ai-tools).

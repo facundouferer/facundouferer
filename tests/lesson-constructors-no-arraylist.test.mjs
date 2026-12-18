@@ -10,7 +10,6 @@ import { readFile, readdir } from 'node:fs/promises';
 
 const LESSON_ES = 'src/content/courses/java/08-constructores-y-encapsulamiento.es.md';
 const LESSON_EN = 'src/content/courses/java/08-constructores-y-encapsulamiento.en.md';
-const PRESENTATION = 'src/components/presentaciones/constructores-encapsulamiento-java.astro';
 const ACTIVITIES_DIR = 'src/content/activities/java/07-constructores-y-encapsulamiento';
 
 const FORBIDDEN_PATTERNS = [
@@ -42,11 +41,6 @@ test('constructors lesson (ES and EN) uses a String[] array for the reference-le
 	const [es, en] = await Promise.all([readFile(LESSON_ES, 'utf8'), readFile(LESSON_EN, 'utf8')]);
 	assert.match(es, /String\[\]\s+alumnos/, 'ES lesson should declare alumnos as a String[] array');
 	assert.match(en, /String\[\]\s+students/, 'EN lesson should declare students as a String[] array');
-});
-
-test('constructores-encapsulamiento presentation does not use List/ArrayList', async () => {
-	const content = await readFile(PRESENTATION, 'utf8');
-	assertNoListUsage(PRESENTATION, content);
 });
 
 test('constructors lesson activities do not use List/ArrayList', async () => {

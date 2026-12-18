@@ -2,12 +2,11 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 
-// Animations and presentations offer a fullscreen toggle that fits the
+// Animations offer a fullscreen toggle that fits the
 // player to the monitor. One shared component owns the button and the script.
 
 const TOGGLE = 'src/components/FullscreenToggle.astro';
 const PLAYER = 'src/components/animations/AnimationPlayer.astro';
-const PRESENTATION_PAGES = ['src/pages/presentaciones/[slug].astro', 'src/pages/[lang]/presentaciones/[slug].astro'];
 
 test('the toggle requests fullscreen on its closest root and swaps its label', async () => {
 	const source = await readFile(TOGGLE, 'utf8');
@@ -42,13 +41,3 @@ test('the animation player is a fullscreen root that fills the screen', async ()
 	assert.match(source, /<FullscreenToggle/);
 	assert.match(source, /\.anim-player:fullscreen\s*\{[^}]*height:\s*100dvh/);
 });
-
-for (const page of PRESENTATION_PAGES) {
-	test(`${page} wraps the presentation in a fullscreen root`, async () => {
-		const source = await readFile(page, 'utf8');
-		assert.match(source, /data-fullscreen-root/);
-		assert.match(source, /<FullscreenToggle/);
-		assert.match(source, /:fullscreen\s*\{[^}]*--site-header-height:\s*0px/);
-		assert.match(source, /:fullscreen\s*\{[^}]*overflow-y:\s*auto/);
-	});
-}

@@ -6,8 +6,7 @@ type ActivityEntry = CollectionEntry<'activities'>;
 /**
  * Returns published activities for a given course+lesson+locale, sorted by
  * order ascending. Returns [] when the lesson has no activities (referential
- * integrity — no throw), mirroring `getPresentationsForLesson` in
- * `src/data/presentations.ts`.
+ * integrity — no throw).
  */
 export function getActivitiesForLesson(
 	entries: ActivityEntry[],
@@ -28,8 +27,7 @@ export function getActivitiesForLesson(
 
 /**
  * Returns a lesson slug -> published activity count map for one course+locale.
- * Lessons without activities are absent from the returned record, mirroring
- * `getPresentationCountsForCourse` in `src/data/presentations.ts`.
+ * Lessons without activities are absent from the returned record.
  */
 export function getActivityCountsForCourse(
 	entries: ActivityEntry[],

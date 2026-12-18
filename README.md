@@ -44,7 +44,7 @@ not only components, but every visual artifact:
   into the page.
 - **Article, project and course images** — same palette and rounded language;
   placeholders included.
-- **Open Graph / social cards and presentation slides** — same palette and type
+- **Open Graph / social cards** — same palette and type
   pairing (Caprasimo display over Figtree body).
 
 Do not introduce a second palette, a second display face, or a foreign icon set.
