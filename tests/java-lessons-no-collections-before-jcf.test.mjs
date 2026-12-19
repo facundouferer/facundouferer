@@ -7,8 +7,7 @@ import { readFile } from 'node:fs/promises';
 // sorting, Comparable/Comparator and the equals/hashCode contract are taught
 // in 16-iteradores-ordenamiento-equals-hashcode.{es,en}.md (order 15).
 //
-// These four earlier lessons (orders 10, 11, 12, 13) and the presentations
-// that illustrate them must not use List/ArrayList/Map/Set/Optional,
+// These four earlier lessons (orders 10, 11, 12, 13) must not use List/ArrayList/Map/Set/Optional,
 // generics syntax, or Comparable/Comparator/compareTo — those are all
 // future-topic APIs and syntax at this point in the course.
 //
@@ -27,13 +26,6 @@ const LESSON_FILES = [
 	'src/content/courses/java/11-clases-abstractas-interfaces-y-modelado.en.md',
 	'src/content/courses/java/12-excepciones-y-manejo-de-errores.es.md',
 	'src/content/courses/java/12-excepciones-y-manejo-de-errores.en.md',
-];
-
-const PRESENTATION_FILES = [
-	'src/components/presentaciones/arrays-de-objetos-java.astro',
-	'src/components/presentaciones/herencia-polimorfismo-sobrecarga-java.astro',
-	'src/components/presentaciones/clases-abstractas-interfaces-java.astro',
-	'src/components/presentaciones/excepciones-manejo-errores-java.astro',
 ];
 
 const FORBIDDEN_PATTERNS = [
@@ -61,13 +53,6 @@ function assertNoCollectionsOrGenerics(filePath, content) {
 }
 
 for (const filePath of LESSON_FILES) {
-	test(`${filePath} does not use collections/generics/Comparable syntax`, async () => {
-		const content = await readFile(filePath, 'utf8');
-		assertNoCollectionsOrGenerics(filePath, content);
-	});
-}
-
-for (const filePath of PRESENTATION_FILES) {
 	test(`${filePath} does not use collections/generics/Comparable syntax`, async () => {
 		const content = await readFile(filePath, 'utf8');
 		assertNoCollectionsOrGenerics(filePath, content);

@@ -10,9 +10,11 @@ type Props = {
 	enPath?: string;
 	/** Float over a full-screen hero: hidden at first, transparent while over it. */
 	overlay?: boolean;
+	/** Animation pages: pure-CSS textured glass over the page ground (see .glass in global.css). */
+	glass?: boolean;
 };
 
-const { locale, esPath, enPath, overlay = false } = Astro.props;
+const { locale, esPath, enPath, overlay = false, glass = false } = Astro.props;
 const t = useTranslations(locale);
 const navItems = NAVIGATION[locale];
 const hireHref = locale === "es" ? "/#contact" : "/en/#contact";
@@ -22,7 +24,8 @@ const progressHref = locale === "es" ? "/mi-progreso" : "/en/my-progress";
 ---
 
 <header
-	class="site-header"
+	class:list={['site-header', { glass }]}
+	data-glass={glass ? "true" : undefined}
 	data-overlay={overlay ? "true" : undefined}
 	data-over-hero={overlay ? "true" : undefined}
 	data-hidden={overlay ? "true" : undefined}
@@ -186,6 +189,29 @@ const progressHref = locale === "es" ? "/mi-progreso" : "/en/my-progress";
 
 	setupHeroHeader();
 
+	/**
+	 * Glass header (animation pages): the page climbs under the header by
+	 * --site-header-height. On narrow screens the header wraps to two rows, so the
+	 * fixed token falls short and the paper shows through the glass. Publish the real
+	 * height instead; the open mobile menu is ignored so the page does not jump.
+	 */
+	function setupGlassHeaderHeight(): void {
+		const glassHeader = document.querySelector<HTMLElement>('.site-header[data-glass="true"]');
+		if (!glassHeader || glassHeader.dataset.heightBound === 'true') return;
+		glassHeader.dataset.heightBound = 'true';
+		const publish = () => {
+			if (glassHeader.classList.contains('is-open')) return;
+			document.documentElement.style.setProperty(
+				'--site-header-height',
+				`${glassHeader.getBoundingClientRect().height}px`,
+			);
+		};
+		new ResizeObserver(publish).observe(glassHeader);
+		publish();
+	}
+
+	setupGlassHeaderHeight();
+
 	const header = document.querySelector('.site-header');
 	const toggleBtn = document.querySelector('.nav-toggle');
 	const navLinks = document.querySelector('#primary-nav');
@@ -231,6 +257,12 @@ const progressHref = locale === "es" ? "/mi-progreso" : "/en/my-progress";
 			transform 0.45s ease,
 			background-color 0.45s ease,
 			box-shadow 0.45s ease;
+	}
+
+	/* Animation pages: the textured glass wins over the opaque ground above. */
+	.site-header[data-glass='true'] {
+		background-color: var(--glass-bg, var(--glass-tint-light));
+		background-image: var(--glass-noise);
 	}
 
 	.site-header[data-over-hero='true'] {

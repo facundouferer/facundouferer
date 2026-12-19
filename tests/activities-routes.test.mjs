@@ -165,8 +165,8 @@ test('quiz options stack vertically instead of flowing inline (the reported "cra
 test('activity detail page forces display:none on hidden quiz action buttons (.btn overrides native [hidden] otherwise)', async () => {
 	// Regression: .btn sets display:inline-flex, an author style that (per CSS
 	// cascade rules) beats the browser's UA [hidden]{display:none} rule, so a
-	// hidden .btn still renders. LessonPresentationsMenu hit the same issue
-	// for its .card panel. Verified live in-browser: without this override,
+	// hidden .btn still renders. The lesson-rail menus hit the same issue
+	// for their .card panels. Verified live in-browser: without this override,
 	// "Calificar" and "Reintentar" are both visible after grading.
 	const content = await readFile(DETAIL_PAGE, 'utf8');
 	assert.match(content, /\[hidden\]\s*\{[^}]*display:\s*none\s*!important/);

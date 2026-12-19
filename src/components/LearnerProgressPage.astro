@@ -4,6 +4,7 @@
 // Supabase returns for the current session (RLS limits them to the learner).
 import { getCollection } from 'astro:content';
 import { buildQuizCatalog } from '../data/activities/learnerProgress';
+import { getTriviaBank } from '../data/trivia/index';
 import { useTranslations } from '../i18n/utils';
 import { withBase } from '../utils/withBase';
 
@@ -20,6 +21,16 @@ const [courses, lessons, activities] = await Promise.all([
 	getCollection('activities'),
 ]);
 const catalog = buildQuizCatalog({ courses, lessons, activities, locale, withBase });
+// Courses that have a trivia, with the page where it is played.
+const triviaCourses = courses
+	.filter((course) => course.data.published !== false && (getTriviaBank(course.data.slug)?.questions.length ?? 0) > 0)
+	.map((course) => ({
+		slug: course.data.slug,
+		title: locale === 'en' && course.data.title_en ? course.data.title_en : course.data.title,
+		href: withBase(
+			locale === 'es' ? `/cursos/${course.data.slug}/preguntados` : `/en/courses/${course.data.slug}/trivia`,
+		),
+	}));
 const coursesHref = withBase(locale === 'es' ? '/cursos' : '/en/courses/');
 ---
 
@@ -42,6 +53,8 @@ const coursesHref = withBase(locale === 'es' ? '/cursos' : '/en/courses/');
 	</header>
 
 	<script type="application/json" data-quiz-catalog is:inline set:html={JSON.stringify(catalog)} />
+
+	<script type="application/json" data-trivia-courses is:inline set:html={JSON.stringify(triviaCourses)} />
 
 	<p class="progress-message" data-panel="loading" role="status">{t('learnerProgress.loading')}</p>
 
@@ -68,6 +81,42 @@ const coursesHref = withBase(locale === 'es' ? '/cursos' : '/en/courses/');
 	<p class="progress-message" data-panel="error" role="alert">{t('learnerProgress.error')}</p>
 
 	<ul class="progress-courses" data-panel="ready" data-progress-list></ul>
+
+	<section class="progress-trivia" data-panel="trivia" data-progress-trivia hidden aria-labelledby="progress-trivia-title">
+		<span class="kicker">{t('learnerProgress.triviaKicker')}</span>
+		<h2 class="section-title" id="progress-trivia-title">{t('learnerProgress.triviaTitle')}</h2>
+		<article class="card elev-sm progress-player">
+			<h3 class="card-title">{t('learnerProgress.triviaPlayerTitle')}</h3>
+			<dl class="stat-grid">
+				<div><dt>{t('learnerProgress.triviaTotalPoints')}</dt><dd data-slot="player-points"></dd></div>
+				<div><dt>{t('learnerProgress.triviaPlayerScore')}</dt><dd data-slot="player-score"></dd></div>
+				<div><dt>{t('learnerProgress.triviaAccuracy')}</dt><dd data-slot="player-accuracy"></dd></div>
+				<div><dt>{t('learnerProgress.triviaGames')}</dt><dd data-slot="player-games"></dd></div>
+			</dl>
+			<p class="card-body progress-player-note">{t('learnerProgress.triviaScoreNote')}</p>
+		</article>
+		<ul class="progress-courses" data-trivia-list></ul>
+	</section>
+
+	<template data-trivia-template>
+		<li class="progress-course">
+			<article class="card elev-sm progress-course-card">
+				<div class="card-kicker">{t('learnerProgress.triviaCourseKicker')}</div>
+				<h3 class="card-title" data-slot="course-title"></h3>
+				<dl class="stat-grid">
+					<div><dt>{t('learnerProgress.triviaGames')}</dt><dd data-slot="games"></dd></div>
+					<div><dt>{t('learnerProgress.triviaAnswered')}</dt><dd data-slot="answered"></dd></div>
+					<div><dt>{t('learnerProgress.triviaCorrect')}</dt><dd data-slot="correct"></dd></div>
+					<div><dt>{t('learnerProgress.triviaAccuracy')}</dt><dd data-slot="accuracy"></dd></div>
+					<div><dt>{t('learnerProgress.triviaPoints')}</dt><dd data-slot="points"></dd></div>
+					<div><dt>{t('learnerProgress.triviaBestStreak')}</dt><dd data-slot="streak"></dd></div>
+				</dl>
+				<div>
+					<a class="btn btn-secondary" data-slot="play" data-label={t('learnerProgress.triviaPlay')}></a>
+				</div>
+			</article>
+		</li>
+	</template>
 
 	<template data-course-template>
 		<li class="progress-course">
@@ -102,8 +151,10 @@ const coursesHref = withBase(locale === 'es' ? '/cursos' : '/en/courses/');
 		type LearnerProgressItem,
 		type QuizCatalogEntry,
 	} from '../data/activities/learnerProgress';
+	import { rankingScore, summarizeTriviaStats } from '../data/trivia/score';
 	import { getCurrentUserId, getSupabase, signInWithGitHub } from '../utils/supabase';
 	import { listQuizProgress } from '../utils/quizProgressSync';
+	import { listTriviaStats } from '../utils/triviaSync';
 
 	type State = 'loading' | 'signed-out' | 'unavailable' | 'empty' | 'error' | 'ready';
 
@@ -155,12 +206,66 @@ const coursesHref = withBase(locale === 'es' ? '/cursos' : '/en/courses/');
 			setState('error');
 			return;
 		}
+		// Trivia stats are optional: if they cannot be read, quizzes still show.
+		const triviaRows = await listTriviaStats(supabase).catch(() => [] as unknown[]);
 
 		const progress = buildLearnerProgress(catalog, rows);
-		if (progress.courses.length === 0) {
+		const trivia = summarizeTriviaStats(triviaRows);
+		if (progress.courses.length === 0 && trivia.courses.length === 0) {
 			setState('empty');
 			return;
 		}
+
+		const triviaSection = root.querySelector<HTMLElement>('[data-progress-trivia]');
+		const triviaList = root.querySelector<HTMLElement>('[data-trivia-list]');
+		const triviaTemplate = root.querySelector<HTMLTemplateElement>('[data-trivia-template]');
+		const triviaCoursesScript = root.querySelector<HTMLScriptElement>('[data-trivia-courses]');
+		const triviaCourses = JSON.parse(triviaCoursesScript?.textContent ?? '[]') as { slug: string; title: string; href: string }[];
+		const number = (value: number): string => value.toLocaleString(root.dataset.locale === 'es' ? 'es' : 'en');
+		const setSlot = (node: ParentNode, name: string, value: string): void => {
+			const slot = node.querySelector(`[data-slot="${name}"]`);
+			if (slot) slot.textContent = value;
+		};
+
+		const renderTrivia = (
+			summary: ReturnType<typeof summarizeTriviaStats>,
+			quizzes: ReturnType<typeof buildLearnerProgress>,
+		): void => {
+			if (!triviaSection || !triviaList || !triviaTemplate || summary.courses.length === 0) return;
+			const quizScores = quizzes.courses.flatMap((course) =>
+				course.items.flatMap((item) => (item.score === null ? [] : [item.score])),
+			);
+			setSlot(triviaSection, 'player-points', number(summary.totals.points));
+			setSlot(
+				triviaSection,
+				'player-score',
+				number(rankingScore({ answered: summary.totals.answered, correct: summary.totals.correct, quizScores })),
+			);
+			setSlot(triviaSection, 'player-accuracy', `${summary.totals.accuracy}%`);
+			setSlot(triviaSection, 'player-games', number(summary.totals.games));
+
+			triviaList.replaceChildren(
+				...summary.courses.map((row) => {
+					const node = triviaTemplate.content.cloneNode(true) as DocumentFragment;
+					const info = triviaCourses.find((candidate) => candidate.slug === row.course);
+					setSlot(node, 'course-title', info?.title ?? row.course);
+					setSlot(node, 'games', number(row.games));
+					setSlot(node, 'answered', number(row.answered));
+					setSlot(node, 'correct', number(row.correct));
+					setSlot(node, 'accuracy', `${row.accuracy}%`);
+					setSlot(node, 'points', number(row.points));
+					setSlot(node, 'streak', number(row.bestStreak));
+					const play = node.querySelector<HTMLAnchorElement>('[data-slot="play"]');
+					if (play && info) {
+						play.href = info.href;
+						play.textContent = play.dataset.label ?? '';
+					}
+					else play?.remove();
+					return node;
+				}),
+			);
+			triviaSection.hidden = false;
+		};
 
 		const renderItem = (item: LearnerProgressItem): Node => {
 			const node = itemTemplate.content.cloneNode(true) as DocumentFragment;
@@ -195,6 +300,7 @@ const coursesHref = withBase(locale === 'es' ? '/cursos' : '/en/courses/');
 		};
 
 		list.replaceChildren(...progress.courses.map(renderCourse));
+		renderTrivia(trivia, progress);
 		setState('ready');
 	}
 
@@ -229,6 +335,20 @@ const coursesHref = withBase(locale === 'es' ? '/cursos' : '/en/courses/');
 
 	.progress-page[data-state='ready'] [data-panel='ready'] {
 		display: grid;
+	}
+
+	.progress-page[data-state='ready'] [data-panel='trivia']:not([hidden]) {
+		display: grid;
+		gap: var(--space-4);
+		margin-top: var(--space-6);
+	}
+
+	.progress-player {
+		border: 1px solid var(--color-divider);
+	}
+
+	.progress-player-note {
+		font-size: 0.9rem;
 	}
 
 	.progress-message {

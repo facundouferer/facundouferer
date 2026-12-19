@@ -33,13 +33,12 @@ test('all 4 courses declare a roadmap in their index.md', async () => {
 	}
 });
 
-test('sidebar roadmap tree does not render presentation or activity badges', async () => {
+test('sidebar roadmap tree does not render activity badges', async () => {
 	const content = await readFile('src/components/LessonsList.astro', 'utf8');
 	const sidebarTreeStart = content.indexOf('class="tree sidebar-tree"');
 	const sidebarTreeEnd = content.indexOf(') : (', sidebarTreeStart);
 	const sidebarTreeSection = content.slice(sidebarTreeStart, sidebarTreeEnd);
 	assert.doesNotMatch(sidebarTreeSection, /lesson-badges/);
-	assert.doesNotMatch(sidebarTreeSection, /lesson-presentation-badge/);
 	assert.doesNotMatch(sidebarTreeSection, /lesson-activity-badge/);
 });
 

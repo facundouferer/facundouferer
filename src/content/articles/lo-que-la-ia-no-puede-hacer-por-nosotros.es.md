@@ -159,8 +159,6 @@ La IA funciona como un amplificador. Potencia lo que ya existe, tanto las fortal
 
 Para una empresa, la conclusión práctica es que la inversión en IA y la inversión en personas no compiten: la segunda es la condición para que la primera rinda. Capacitar en comprensión, verificación, registro de decisiones, conocimiento del negocio y lectura crítica es lo que convierte una herramienta potente en una ventaja real.
 
-Los cinco conceptos también están disponibles como [presentación](/presentaciones/lo-que-la-ia-no-puede-hacer-por-nosotros).
-
 ## Para saber más
 
 - Stack Overflow (2026). [Developer Survey 2026: AI](https://survey.stackoverflow.co/2026/ai). Datos sobre lineamientos de empleadores según [IT Brief](https://itbrief.co.uk/story/stack-overflow-survey-finds-developers-wary-of-ai-tools).

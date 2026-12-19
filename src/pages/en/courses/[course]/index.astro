@@ -7,8 +7,9 @@ import { buildCourseBreadcrumbSchema } from '../../../../seo/schema';
 import BaseLayout from '../../../../layouts/BaseLayout.astro';
 import LessonsList from '../../../../components/LessonsList.astro';
 import CourseRoadmap from '../../../../components/CourseRoadmap.astro';
+import TriviaCta from '../../../../components/trivia/TriviaCta.astro';
+import { getTriviaBank } from '../../../../data/trivia/index';
 import { withBase } from '../../../../utils/withBase';
-import { getPresentationCountsForCourse } from '../../../../data/presentations';
 import { getAnimationCountsForCourse } from '../../../../data/animations';
 import { getActivityCountsForCourse } from '../../../../utils/activities';
 
@@ -34,10 +35,11 @@ if (!course) {
 
 const lessons = getLessonsForCourse(allLessons, courseSlug, 'en');
 const roadmap = resolveRoadmap(course.data.roadmap, lessons, 'en', courseSlug);
-const presentationCounts = getPresentationCountsForCourse(courseSlug);
 const animationCounts = getAnimationCountsForCourse(courseSlug);
 const allActivities = await getCollection('activities');
 const activityCounts = getActivityCountsForCourse(allActivities, courseSlug, 'en');
+
+const hasTrivia = (getTriviaBank(courseSlug)?.questions.length ?? 0) > 0;
 
 const schema = buildCourseBreadcrumbSchema({
 	locale: 'en',
@@ -72,6 +74,8 @@ const schema = buildCourseBreadcrumbSchema({
 			</div>
 		</div>
 
+		{hasTrivia && <TriviaCta locale="en" course={courseSlug} />}
+
 		<CourseRoadmap roadmap={roadmap} locale="en" />
 
 		<section class="lessons-section">
@@ -82,7 +86,6 @@ const schema = buildCourseBreadcrumbSchema({
 					title: l.data.title,
 					description: l.data.description,
 					order: l.data.order,
-					presentationCount: presentationCounts[l.data.slug],
 					activityCount: activityCounts[l.data.slug],
 					animationCount: animationCounts[l.data.slug],
 				}))}

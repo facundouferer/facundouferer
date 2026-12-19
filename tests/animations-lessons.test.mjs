@@ -82,7 +82,7 @@ test('every lesson reference resolves to an es + en lesson with matching frontma
 	}
 });
 
-test('helpers mirror the presentations catalog semantics', () => {
+test('helpers resolve lessons and counts from the animation catalog', () => {
 	const { animations, getAnimationsForLesson, getAnimationCountsForCourse, getLessonForAnimation } = dataModule;
 	const first = animations[0];
 
@@ -155,11 +155,12 @@ test('animation detail pages render the player full-bleed in a viewport-filling 
 	for (const file of ['src/pages/animaciones/[slug].astro', 'src/pages/[lang]/animaciones/[slug].astro']) {
 		const content = await readFile(file, 'utf8');
 		assert.match(content, /<div class="animation-page">/, `${file} drops the width-capped .container`);
-		assert.match(content, /min-height: calc\(100dvh - var\(--site-header-height, 0px\)\)/, `${file} fills the viewport`);
+		assert.match(content, /min-height: 100dvh/, `${file} fills the viewport`);
+		assert.match(content, /margin-top: calc\(-1 \* var\(--site-header-height/, `${file} climbs under the header`);
 		assert.match(content, /flex-direction: column/, `${file} lets the player grow`);
 	}
 	const player = await readFile('src/components/animations/AnimationPlayer.astro', 'utf8');
-	assert.match(player, /\.anim-player \{\n\t\tflex: 1;\n\t\tdisplay: grid;\n\t\tgrid-template-rows: 1fr auto;/, 'controls take the last row');
+	assert.match(player, /\.anim-player \{\n\t\t--anim-controls-h: [^;]+;\n\t\tflex: 1;\n\t\tdisplay: flex;/, 'the player grows to fill the page');
 });
 
 test('LessonsList renders an animation-count badge with the Lucide clapperboard icon', async () => {

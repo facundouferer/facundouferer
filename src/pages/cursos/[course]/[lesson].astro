@@ -4,12 +4,9 @@ import { getLangFromUrl, useTranslations } from '../../../i18n/utils';
 import { buildCourseBreadcrumbSchema } from '../../../seo/schema';
 import BaseLayout from '../../../layouts/BaseLayout.astro';
 import LessonsList from '../../../components/LessonsList.astro';
-import LessonPresentations from '../../../components/LessonPresentations.astro';
-import LessonPresentationsMenu from '../../../components/LessonPresentationsMenu.astro';
 import LessonActivitiesAccess from '../../../components/LessonActivitiesAccess.astro';
 import LessonAnimations from '../../../components/LessonAnimations.astro';
 import LessonAnimationsMenu from '../../../components/LessonAnimationsMenu.astro';
-import { getPresentationCountsForCourse, getPresentationsForLesson } from '../../../data/presentations';
 import { getAnimationCountsForCourse, getAnimationsForLesson } from '../../../data/animations';
 import { getActivitiesForLesson, getActivityCountsForCourse } from '../../../utils/activities';
 import { resolveRoadmap } from '../../../utils/roadmap';
@@ -63,8 +60,6 @@ const { Content } = await render(entry);
 const prevLesson = courseLessons.find((l) => l.data.order === entry.data.order - 1);
 const nextLesson = courseLessons.find((l) => l.data.order === entry.data.order + 1);
 
-const presentationCounts = getPresentationCountsForCourse(courseSlug);
-const lessonPresentations = getPresentationsForLesson(courseSlug, lessonSlug);
 const animationCounts = getAnimationCountsForCourse(courseSlug);
 const lessonAnimations = getAnimationsForLesson(courseSlug, lessonSlug);
 
@@ -168,7 +163,6 @@ const schema = buildCourseBreadcrumbSchema({
 							title: l.data.title,
 							description: l.data.description,
 							order: l.data.order,
-							presentationCount: presentationCounts[l.data.slug],
 							activityCount: activityCounts[l.data.slug],
 							animationCount: animationCounts[l.data.slug],
 						}))}
@@ -188,23 +182,22 @@ const schema = buildCourseBreadcrumbSchema({
 				<article class="article-shell">
 					<header>
 						<p class="tag tag-accent">{course.data.technology}</p>
-						<div class="lesson-title-row">
-							<h1 class="section-title">{entry.data.title}</h1>
-							{lessonPresentations.length > 0 && (
-								<LessonPresentationsMenu presentations={lessonPresentations} locale="es" />
-							)}
-							{lessonAnimations.length > 0 && (
-								<LessonAnimationsMenu animations={lessonAnimations} locale="es" />
-							)}
-							{lessonActivities.length > 0 && (
-								<LessonActivitiesAccess
-									course={courseSlug}
-									lesson={lessonSlug}
-									count={lessonActivities.length}
-									locale="es"
-								/>
-							)}
-						</div>
+						<h1 class="section-title">{entry.data.title}</h1>
+						{(lessonAnimations.length > 0 || lessonActivities.length > 0) && (
+							<div class="lesson-rail">
+								{lessonAnimations.length > 0 && (
+									<LessonAnimationsMenu animations={lessonAnimations} locale="es" />
+								)}
+								{lessonActivities.length > 0 && (
+									<LessonActivitiesAccess
+										course={courseSlug}
+										lesson={lessonSlug}
+										count={lessonActivities.length}
+										locale="es"
+									/>
+								)}
+							</div>
+						)}
 						<p class="meta">
 							{`${t('courses.lesson')} ${entry.data.order}${entry.data.description ? ` · ${entry.data.description}` : ''}`}
 						</p>
@@ -212,7 +205,6 @@ const schema = buildCourseBreadcrumbSchema({
 					<div class="article-body">
 						<Content />
 					</div>
-					<LessonPresentations presentations={lessonPresentations} locale="es" />
 					<LessonAnimations animations={lessonAnimations} locale="es" />
 					<footer class="lesson-footer">
 						<nav class="pager" aria-label="Navegación de lecciones">
@@ -387,15 +379,6 @@ const schema = buildCourseBreadcrumbSchema({
 	/* Main content */
 	.lesson-main {
 		min-width: 0;
-	}
-
-	.lesson-title-row {
-		display: flex;
-		align-items: center;
-		justify-content: space-between;
-		gap: var(--space-3);
-		flex-wrap: wrap;
-		margin-bottom: var(--space-2);
 	}
 
 	.meta {

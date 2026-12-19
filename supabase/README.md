@@ -50,3 +50,32 @@ Supabase pauses Free projects after a week without activity.
 database function every three days. GitHub disables scheduled workflows in a
 public repository after 60 days without commits; if that happens, re-enable it
 from the Actions tab.
+
+## Trivia stats and ranking
+
+Course trivia ("Preguntados") lives entirely in the repository
+(`src/data/trivia/`): the database never stores questions or course content.
+Migration `migrations/20261219000000_trivia_stats.sql` adds only counters:
+
+- **`public.trivia_stats`**: one row per learner and course (games, answered,
+  correct, points, best streak, best game, medals). Row-level security lets a
+  learner read their own rows; nobody has insert, update or delete grants.
+- **`public.record_trivia_game(...)`**: the only write path (`security
+  definer`, signed-in users only). It rejects impossible numbers (answered
+  1..120, correct <= answered, points <= answered x 600 + medals x 250, streak
+  <= correct, medals 0..6) and any second game recorded within 10 seconds.
+- **`public.get_trivia_ranking(p_limit)`**: public ranking (`anon` and
+  `authenticated` may call it, limit clamped to 1..100). It returns only
+  position, GitHub username, avatar, scores and an `is_me` flag, never user
+  ids or emails, and skips users without a GitHub username.
+
+The score is `round(1000 x (trivia accuracy + quiz average) / 2)` with trivia
+accuracy `correct / max(answered, 50)` and quiz average = average graded
+lesson-quiz score / 10. `src/data/trivia/score.ts` holds the same formula for
+Mi progreso; `tests/trivia-score.test.mjs` checks the SQL uses the same
+constants.
+
+Applying it is the owner's step: review it with
+`npx supabase db push --remote --dry-run`, then `npx supabase db push --yes --remote`.
+Until it is applied the game still works; saving, Mi progreso stats and the
+ranking show their error or empty states.

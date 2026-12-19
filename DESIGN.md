@@ -124,6 +124,18 @@ ad-hoc `box-shadow`.
 
 Owned by `src/styles/global.css`, not by Organic. It backs `.container`.
 
+### 3.7 Glass tokens
+
+```
+--glass-blur  --glass-saturate          backdrop blur and saturation
+--glass-tint-light  --glass-tint-dark   color-mix() tints of the neutral ramp / paper
+--glass-tint-dark-strong                dense tint for the open mobile menu
+--glass-edge                            1px light edge
+--glass-noise                           static data-URI noise image (frosted texture)
+```
+
+Site-layer tokens used only by `.glass`; see the §8 row for where it applies.
+
 ## 4) Component classes
 
 Build with these classes. Do not invent parallel ones.
@@ -150,11 +162,15 @@ Site-layer scaffolding (`src/styles/global.css`, not in Organic):
 | `.section-title` / `.section-subtitle` | Fluid section heading pair |
 | `.accent-word` | Accent-colored word inside a heading |
 | `.badge` + `.badge-dot` | Second-accent (violet) status pill |
+| `.btn-block` | Full-width button (ported from Organic) |
+| `.quiz-bar` + `.quiz-bar-fill` | Pill progress / timer bar; fill is driven by `--fill` (0..1) via `transform: scaleX`; `.is-urgent` switches to the second accent |
+| `.trivia-*` | The course trivia game ("Preguntados"): wheel (`.trivia-wheel`, `.trivia-sector-0..5` alternate accent / accent-2 / neutral ramps), HUD (`.trivia-hud`, `.trivia-heart`, `.trivia-pip`, `.trivia-medal`), question card (`.trivia-card`, `.trivia-option` with `.is-correct` = accent and `.is-wrong` = accent-2, never color alone: icon + text), feedback, burst, end screen, `.trivia-cta` entry card. Motion tokens `--motion-fast/-base/-spin/-spin-ease`; everything is disabled under `prefers-reduced-motion`. No new palette: correct = accent, wrong = accent-2 |
+| `.visually-hidden` | Screen-reader-only text |
 
 Classes documented in Organic but **not yet implemented** in the site layer —
 port them from `Organic/styles.css` before use, do not reimplement from scratch:
 `.field`, `.radio` + `.dot`, `.seg` + `.seg-opt`, `.table`, `.dialog-backdrop` +
-`.dialog`, `.btn-block`, `.hr`.
+`.dialog`, `.hr`.
 
 ## 5) Interaction states
 
@@ -201,10 +217,9 @@ Article, project and course images (`public/img/articles/`,
 `public/img/projects/`, `public/img/courses/`) follow the same palette and
 rounded language, placeholders included.
 
-### 6.5 Open Graph cards and presentation slides
+### 6.5 Open Graph cards
 
-Generated OG images (`src/pages/og/*.svg.ts`) and presentation components
-(`src/components/presentaciones/`) use the same palette and the same type
+Generated OG images (`src/pages/og/*.svg.ts`) use the same palette and the same type
 pairing — Caprasimo display over Figtree body. They render outside the CSS
 custom-property context, so they carry literal hex values; those literals must
 match §3.1/§3.2.
@@ -254,6 +269,7 @@ These are deliberate. Do not "fix" them back toward Organic.
 | Added | — | `.card-icon`, `.card-hover`, `.container`, `.section`, `.kicker`, `.section-title`, `.section-subtitle`, `.accent-word`, `.badge` | Site scaffolding Organic does not cover |
 | Lesson films (`src/components/animaciones/viaje-excepcion-java.astro` and films built from it) | Organic palette on the paper ground | Own `--xj-*` tokens inside the film's player: near-black blue ground, deep blue `#00203a`, light blue, magenta `#f7038a`, violet, white | Cinematic dark canvas requested by the owner for lesson films. Scoped by `data-slug`; fonts, icons, the player chrome and the card thumbnail stay Organic. Not a license to use these colors anywhere else |
 | Home hero (`src/components/Hero.astro`) | Light paper ground, dark ink | `.theme-hero` scope in `src/styles/global.css`: near-black ground `--hx-ground`, the logo blue `--hx-blue` and violet `--hx-violet`, plus oil-film hues (cyan, magenta, gold) drawn by a WebGL canvas that follows the pointer. The scope remaps `--color-text`, `--color-neutral-800`, `--color-accent-700` and `--color-divider` so system classes work on the dark ground; the header uses the same scope while it floats over the hero (`overlayHeader` on the home pages), with a dark blurred veil once the hero scrolls under it; on scroll the hero logo flies into the header brand slot, which stays empty on the home page until it lands | Owner asked for an iridescent, holographic first screen about AI-assisted development, matching the new logo. Fonts stay Organic; the hero has rounded bottom corners; the rest of the page stays Organic. Not a license to use the `--hx-*` colors anywhere else |
+| Immersive animation pages and textured glass (`.glass`, `--glass-*` in `src/styles/global.css`) | Opaque surfaces, `--shadow-*` elevation, no translucency | `.glass`: a translucent tint of existing tokens (`--glass-tint-light` / `--glass-tint-dark`), `backdrop-filter` blur and saturation (`--glass-blur`, `--glass-saturate`), a 1px light edge (`--glass-edge`) and a frosted texture (`--glass-noise`, a small static data-URI SVG with feTurbulence used as a `background-image`; it is a still image, not an SVG filter on any element). Used by the site header on animation pages (`glassHeader` on both animation routes, `data-glass="true"`) and by the player controls. Over a film (`.xj-canvas`, detected with `:has()`, no JS) both use the shared `.on-dark` role remap and the dark tint; the open mobile menu uses `--glass-tint-dark-strong`. Without `backdrop-filter` the tints become near-opaque. Animation pages are full-bleed: the player starts under the header, fills the viewport and paints the animation's ground across the whole page | Owner asked for animations to use the whole screen, with the header and controls as textured glass over the animation ground. Not a license for glass on other surfaces |
 
 ## 9) Verification
 
@@ -270,10 +286,6 @@ done:
 
 Raw hex values still present in the codebase, measured with the command above:
 
-- `src/components/presentaciones/**` — ~600 hits across 24 slide components.
-  This module predates the design system and carries its own self-contained
-  palettes. **New presentation components must use tokens**; migrating the
-  existing ones is separate, tracked work.
 - `src/components/Welcome.astro` (8), `src/components/CourseCard.astro` (1),
   `src/components/LessonsList.astro` (1) — small residual violations, should be
   tokenized when those files are next touched.

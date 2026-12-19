@@ -1,9 +1,13 @@
-import type { LessonReference } from './presentations';
+/** Course lesson an animation is bound to. */
+export interface LessonReference {
+	course: string;
+	slug: string;
+}
 
 export type AnimationTag = 'Java' | 'Git' | 'C';
 
 /**
- * A step-by-step explanatory animation. Unlike presentations, every animation
+ * A step-by-step explanatory animation. Every animation
  * is bound to exactly one course lesson: the lesson page links to it and the
  * animation page links back to the lesson. The actual steps live in
  * `src/data/animations/<slug>.ts` and the scenes in
@@ -1204,7 +1208,7 @@ export const animations: Animation[] = [
 
 /**
  * Animations bound to one lesson, in catalog order. Returns `[]` when the
- * lesson has none, mirroring `getPresentationsForLesson`.
+ * lesson has none.
  */
 export function getAnimationsForLesson(course: string, slug: string): Animation[] {
 	return animations.filter((animation) => animation.lesson.course === course && animation.lesson.slug === slug);
@@ -1212,7 +1216,7 @@ export function getAnimationsForLesson(course: string, slug: string): Animation[
 
 /**
  * Lesson slug -> animation count for one course. Lessons without animations are
- * absent from the map, mirroring `getPresentationCountsForCourse`.
+ * absent from the map.
  */
 export function getAnimationCountsForCourse(course: string): Record<string, number> {
 	const counts: Record<string, number> = {};

@@ -1,0 +1,182 @@
+---
+// Public ranking of the players with the best score, on the courses page. The
+// score averages trivia accuracy and the lesson-quiz average (see
+// src/data/trivia/score.ts). The data comes from a Supabase function that
+// returns only GitHub usernames, avatars and scores. Without Supabase the
+// whole section stays hidden.
+import { useTranslations } from '../../i18n/utils';
+
+type Props = { locale: 'es' | 'en' };
+const { locale } = Astro.props;
+const t = useTranslations(locale);
+---
+
+<section
+	class="section trivia-ranking"
+	data-trivia-ranking
+	data-state="loading"
+	data-locale={locale}
+	data-label-score={t('triviaRanking.score')}
+	data-label-meta={t('triviaRanking.meta')}
+	data-label-me={t('triviaRanking.me')}
+>
+	<div class="container">
+		<span class="kicker">{t('triviaRanking.kicker')}</span>
+		<h2 class="section-title">{t('triviaRanking.title')}</h2>
+		<p class="section-subtitle">{t('triviaRanking.subtitle')}</p>
+
+		<p class="ranking-message" data-panel="loading" role="status">{t('triviaRanking.loading')}</p>
+		<p class="ranking-message" data-panel="empty">{t('triviaRanking.empty')}</p>
+		<p class="ranking-message" data-panel="error" role="alert">{t('triviaRanking.error')}</p>
+
+		<div data-panel="ready">
+			<ol class="leader-list" data-ranking-list></ol>
+			<p class="ranking-note">{t('triviaRanking.note')}</p>
+		</div>
+	</div>
+</section>
+
+<script>
+	import { getSupabase } from '../../utils/supabase';
+	import { getTriviaRanking, type RankingRow } from '../../utils/triviaSync';
+
+	type State = 'loading' | 'unavailable' | 'empty' | 'error' | 'ready';
+
+	function fill(template: string | undefined, values: Record<string, string | number>): string {
+		return Object.entries(values).reduce(
+			(text, [name, value]) => text.replaceAll(`{${name}}`, () => String(value)),
+			template ?? '',
+		);
+	}
+
+	const percent = (share: number): number => Math.round(share * 100);
+
+	async function setupRanking(): Promise<void> {
+		const root = document.querySelector<HTMLElement>('[data-trivia-ranking]');
+		if (!root || root.dataset.bound === 'true') return;
+		root.dataset.bound = 'true';
+		const list = root.querySelector<HTMLElement>('[data-ranking-list]');
+		if (!list) return;
+
+		const setState = (state: State): void => {
+			root.dataset.state = state;
+		};
+
+		const supabase = await getSupabase().catch(() => null);
+		if (!supabase) {
+			setState('unavailable');
+			return;
+		}
+
+		let rows: RankingRow[];
+		try {
+			rows = await getTriviaRanking(supabase, 20);
+		} catch {
+			setState('error');
+			return;
+		}
+		if (rows.length === 0) {
+			setState('empty');
+			return;
+		}
+
+		const labels = root.dataset;
+		const renderRow = (row: RankingRow): HTMLLIElement => {
+			const item = document.createElement('li');
+			item.className = row.isMe ? 'leader-row is-me' : 'leader-row';
+
+			const position = document.createElement('span');
+			position.className = 'leader-pos';
+			if (row.position <= 3) {
+				position.className = 'leader-pos badge';
+				position.textContent = String(row.position);
+			} else {
+				position.textContent = String(row.position);
+			}
+
+			let avatar: HTMLElement;
+			if (row.avatarUrl) {
+				const img = document.createElement('img');
+				img.className = 'leader-avatar';
+				img.src = row.avatarUrl;
+				img.alt = '';
+				img.width = 40;
+				img.height = 40;
+				img.loading = 'lazy';
+				img.referrerPolicy = 'no-referrer';
+				avatar = img;
+			} else {
+				avatar = document.createElement('span');
+				avatar.className = 'leader-avatar leader-avatar-fallback';
+				avatar.setAttribute('aria-hidden', 'true');
+				avatar.textContent = row.username.slice(0, 1);
+			}
+
+			const who = document.createElement('span');
+			who.className = 'leader-who';
+			const link = document.createElement('a');
+			link.className = 'leader-name';
+			link.href = `https://github.com/${encodeURIComponent(row.username)}`;
+			link.rel = 'noopener nofollow ugc';
+			link.textContent = `@${row.username}${row.isMe ? ` ${labels.labelMe ?? ''}` : ''}`.trimEnd();
+			const meta = document.createElement('span');
+			meta.className = 'leader-meta';
+			meta.textContent = fill(labels.labelMeta, {
+				trivia: percent(row.triviaPct),
+				quiz: percent(row.quizPct),
+				points: row.points.toLocaleString(labels.locale === 'es' ? 'es' : 'en'),
+			});
+			who.append(link, meta);
+
+			const score = document.createElement('span');
+			score.className = 'leader-score';
+			score.textContent = String(row.score);
+			const caption = document.createElement('small');
+			caption.textContent = labels.labelScore ?? '';
+			score.append(caption);
+
+			item.append(position, avatar, who, score);
+			return item;
+		};
+
+		list.replaceChildren(...rows.map(renderRow));
+		setState('ready');
+	}
+
+	void setupRanking();
+	document.addEventListener('astro:page-load', () => void setupRanking());
+</script>
+
+<style>
+	/* Unavailable (no Supabase): the whole section disappears. */
+	.trivia-ranking[data-state='unavailable'] {
+		display: none;
+	}
+
+	[data-panel] {
+		display: none;
+	}
+
+	.trivia-ranking[data-state='loading'] [data-panel='loading'],
+	.trivia-ranking[data-state='empty'] [data-panel='empty'],
+	.trivia-ranking[data-state='error'] [data-panel='error'],
+	.trivia-ranking[data-state='ready'] [data-panel='ready'] {
+		display: block;
+	}
+
+	.ranking-message {
+		color: color-mix(in srgb, var(--color-text) 70%, transparent);
+	}
+
+	.trivia-ranking [data-ranking-list] {
+		max-width: 44rem;
+		margin-top: var(--space-4);
+	}
+
+	.ranking-note {
+		max-width: 44rem;
+		margin-top: var(--space-3);
+		font-size: 0.9rem;
+		color: color-mix(in srgb, var(--color-text) 70%, transparent);
+	}
+</style>

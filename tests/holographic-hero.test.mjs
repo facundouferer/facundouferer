@@ -37,8 +37,10 @@ test('the dark hero scope remaps Organic roles and holds the only holographic co
 	assert.ok(block, 'theme-hero block missing');
 	assert.match(block[0], /--hx-blue: #008cfb;/);
 	assert.match(block[0], /--hx-violet: #5307f9;/);
-	assert.match(block[0], /--color-text: var\(--color-neutral-100\);/);
-	assert.match(block[0], /--color-accent-700: var\(--color-accent-300\);/);
+	const remap = css.match(/\n\.on-dark,\n\.theme-hero,\n\.site-header\[data-over-hero='true'\],[^{]*\{[\s\S]*?\n\}/);
+	assert.ok(remap, 'shared on-dark remap block missing');
+	assert.match(remap[0], /--color-text: var\(--color-neutral-100\);/);
+	assert.match(remap[0], /--color-accent-700: var\(--color-accent-300\);/);
 });
 
 test('header uses the new logo and hides over the home hero until it is needed', async () => {
@@ -54,7 +56,7 @@ test('header uses the new logo and hides over the home hero until it is needed',
 test('only the home pages ask for the overlay header', async () => {
 	const layout = await read('src/layouts/BaseLayout.astro');
 	assert.match(layout, /overlayHeader = false,/);
-	assert.match(layout, /<SiteHeader locale=\{locale\} esPath=\{esPath\} enPath=\{enPath\} overlay=\{overlayHeader\} \/>/);
+	assert.match(layout, /<SiteHeader locale=\{locale\} esPath=\{esPath\} enPath=\{enPath\} overlay=\{overlayHeader\} glass=\{glassHeader\} \/>/);
 	for (const page of ['src/pages/index.astro', 'src/pages/en/index.astro']) {
 		assert.match(await read(page), /\n\toverlayHeader\n/, page);
 	}

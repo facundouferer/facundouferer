@@ -1,0 +1,53 @@
+---
+import { getCollection } from 'astro:content';
+import { getLangFromUrl, useTranslations } from '../../../../i18n/utils';
+import { getCourseSlugsForLocale, getCoursesForLocale } from '../../../../utils/courses';
+import { getTriviaBank } from '../../../../data/trivia/index';
+import { withBase } from '../../../../utils/withBase';
+import BaseLayout from '../../../../layouts/BaseLayout.astro';
+import TriviaGame from '../../../../components/trivia/TriviaGame.astro';
+import TriviaSync from '../../../../components/trivia/TriviaSync.astro';
+import { buildTriviaPayload } from '../../../../components/trivia/payload';
+
+const lang = getLangFromUrl(Astro.url);
+const t = useTranslations(lang);
+
+export async function getStaticPaths() {
+	const entries = await getCollection('courses');
+	return getCourseSlugsForLocale(entries, 'en')
+		.filter((slug) => (getTriviaBank(slug)?.questions.length ?? 0) > 0)
+		.map((slug) => ({ params: { course: slug } }));
+}
+
+const courseSlug = Astro.params.course;
+const bank = courseSlug ? getTriviaBank(courseSlug) : undefined;
+const allCourses = await getCollection('courses');
+const course = getCoursesForLocale(allCourses, 'en').find((c) => c.data.slug === courseSlug);
+if (!courseSlug || !bank || !course) {
+	return Astro.redirect('/en/courses');
+}
+
+const payload = buildTriviaPayload(bank, 'en');
+const title = `${t('trivia.pageTitle')} · ${course.data.title_en}`;
+---
+
+<BaseLayout
+	title={title}
+	description={t('trivia.metaDescription').replace('{course}', course.data.title_en)}
+	locale={lang}
+	esPath={`/cursos/${courseSlug}/preguntados`}
+	enPath={`/en/courses/${courseSlug}/trivia`}
+	canonicalPath={`/en/courses/${courseSlug}/trivia`}
+	noindex
+>
+	<div class="container">
+		<TriviaGame
+			course={courseSlug}
+			courseTitle={course.data.title_en}
+			locale="en"
+			backHref={withBase(`/en/courses/${courseSlug}`)}
+			payload={payload}
+		/>
+		<TriviaSync locale="en" />
+	</div>
+</BaseLayout>
