@@ -8,7 +8,7 @@ import { resolveScript, validateScript, cueEnd } from '../src/utils/animations.t
 
 const SLUG = 'macros-genericos-c';
 const LESSON = 'preprocesador-y-programacion-generica';
-const FILE = '41-preprocesador-y-programacion-generica';
+const FILE = '51-preprocesador-y-programacion-generica';
 const COMPONENT = `src/components/animaciones/${SLUG}.astro`;
 
 test(`catalog binds ${SLUG} to c/${LESSON}`, () => {

@@ -9,7 +9,7 @@ import { resolveScript, validateScript, cueEnd } from '../src/utils/animations.t
 const SLUG = 'metodos-composicion-c';
 const LESSON = 'objetos-metodos-y-diseno-basado-en-struct';
 // The lesson frontmatter slug (LESSON) differs from the file name (FILE).
-const FILE = '45-objetos-metodos-y-diseno-basado-en-struct';
+const FILE = '55-objetos-metodos-y-diseno-basado-en-struct';
 const COMPONENT = `src/components/animaciones/${SLUG}.astro`;
 
 const cuesOf = (...ids) => script.steps.filter((step) => ids.includes(step.id)).flatMap((step) => step.motion.cues);

@@ -9,7 +9,7 @@ import { resolveScript, validateScript, cueEnd } from '../src/utils/animations.t
 const SLUG = 'archivos-persistencia-c';
 const LESSON = 'archivos';
 // The lesson frontmatter slug (LESSON) differs from the file name (FILE).
-const FILE = '37-archivos';
+const FILE = '44-archivos';
 const COMPONENT = `src/components/animaciones/${SLUG}.astro`;
 
 const cuesOf = (...ids) => script.steps.filter((step) => ids.includes(step.id)).flatMap((step) => step.motion.cues);

@@ -9,7 +9,7 @@ import { resolveScript, validateScript, cueEnd } from '../src/utils/animations.t
 const SLUG = 'biblioteca-errores-c';
 const LESSON = 'biblioteca-estandar-y-errores';
 // The lesson frontmatter slug (LESSON) differs from the file name (FILE).
-const FILE = '36-biblioteca-estandar-y-errores';
+const FILE = '43-biblioteca-estandar-y-errores';
 const COMPONENT = `src/components/animaciones/${SLUG}.astro`;
 
 const cuesOf = (...ids) => script.steps.filter((step) => ids.includes(step.id)).flatMap((step) => step.motion.cues);

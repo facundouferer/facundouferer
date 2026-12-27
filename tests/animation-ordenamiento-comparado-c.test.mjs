@@ -9,7 +9,7 @@ import { resolveScript, validateScript, cueEnd } from '../src/utils/animations.t
 const SLUG = 'ordenamiento-comparado-c';
 const LESSON = 'ordenacion-de-arreglos';
 // The lesson frontmatter slug (LESSON) differs from the file name (FILE).
-const FILE = '26-ordenacion-de-arreglos';
+const FILE = '27-ordenacion-de-arreglos';
 const COMPONENT = `src/components/animaciones/${SLUG}.astro`;
 
 const cuesOf = (...ids) => script.steps.filter((step) => ids.includes(step.id)).flatMap((step) => step.motion.cues);

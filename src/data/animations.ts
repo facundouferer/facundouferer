@@ -830,6 +830,21 @@ export const animations: Animation[] = [
 		lesson: { course: 'c', slug: 'operaciones-con-arreglos' },
 	},
 	{
+		slug: 'matrices-tablas-c',
+		image: '/img/animations/matrices-tablas-c.svg',
+		tag: { es: 'C', en: 'C' },
+		title: {
+			es: 'De una lista a una tabla',
+			en: 'From a list to a table',
+		},
+		description: {
+			es: 'Un corto de dos minutos que convierte una lista de inscripciones en una tabla de doble entrada: el dato como índice, la validación, los totales y los porcentajes.',
+			en: 'A two-minute short that turns a list of enrolments into a two-way table: the datum as an index, validation, totals and percentages.',
+		},
+		minutes: 2,
+		lesson: { course: 'c', slug: 'matrices-y-tablas-estadisticas' },
+	},
+	{
 		slug: 'cadenas-terminador-c',
 		image: '/img/animations/cadenas-terminador-c.svg',
 		tag: { es: 'C', en: 'C' },
@@ -890,6 +905,51 @@ export const animations: Animation[] = [
 		lesson: { course: 'c', slug: 'ordenacion-de-arreglos' },
 	},
 	{
+		slug: 'corte-control-c',
+		image: '/img/animations/corte-control-c.svg',
+		tag: { es: 'C', en: 'C' },
+		title: {
+			es: 'El corte de control',
+			en: 'The control break',
+		},
+		description: {
+			es: 'Un corto de dos minutos sobre datos agrupados: la clave que forma cada grupo, los dos ciclos que comparten el índice, el subtotal que se cierra en cada corte y el último grupo.',
+			en: 'A two-minute short on grouped data: the key that forms each group, the two loops that share the index, the subtotal closed at each break, and the last group.',
+		},
+		minutes: 2,
+		lesson: { course: 'c', slug: 'corte-de-control' },
+	},
+	{
+		slug: 'apareo-mezcla-c',
+		image: '/img/animations/apareo-mezcla-c.svg',
+		tag: { es: 'C', en: 'C' },
+		title: {
+			es: 'Dos listas ordenadas a la vez',
+			en: 'Two sorted lists at once',
+		},
+		description: {
+			es: 'Un corto de dos minutos que mezcla dos arreglos ordenados: un índice en cada uno, se copia siempre el menor, qué pasa en un empate y qué hacer con lo que sobra.',
+			en: 'A two-minute short that merges two sorted arrays: one index in each, always copy the smaller, what happens on a tie, and what to do with the rest.',
+		},
+		minutes: 2,
+		lesson: { course: 'c', slug: 'apareo-y-mezcla' },
+	},
+	{
+		slug: 'merge-sort-c',
+		image: '/img/animations/merge-sort-c.svg',
+		tag: { es: 'C', en: 'C' },
+		title: {
+			es: 'Dividir, ordenar, mezclar',
+			en: 'Divide, sort, merge',
+		},
+		description: {
+			es: 'Un corto de dos minutos sobre merge sort: dividir hasta tramos de un elemento, mezclar al volver, el arreglo auxiliar y de dónde sale O(n log n).',
+			en: 'A two-minute short on merge sort: divide down to one-element ranges, merge on the way back, the auxiliary array and where O(n log n) comes from.',
+		},
+		minutes: 2,
+		lesson: { course: 'c', slug: 'ordenamiento-eficiente' },
+	},
+	{
 		slug: 'listas-enlazadas-c',
 		image: '/img/animations/listas-enlazadas-c.svg',
 		tag: { es: 'C', en: 'C' },
@@ -903,6 +963,21 @@ export const animations: Animation[] = [
 		},
 		minutes: 2,
 		lesson: { course: 'c', slug: 'estructuras-dinamicas-listas' },
+	},
+	{
+		slug: 'lista-circular-c',
+		image: '/img/animations/lista-circular-c.svg',
+		tag: { es: 'C', en: 'C' },
+		title: {
+			es: 'La ronda que no termina',
+			en: 'The ring that never ends',
+		},
+		description: {
+			es: 'Sigue una lista circular en la que cada dos personas sale una, hasta que queda la última.',
+			en: 'Follow a circular list where every second person leaves, until only one remains.',
+		},
+		minutes: 2,
+		lesson: { course: 'c', slug: 'listas-circulares-y-dobles' },
 	},
 	{
 		slug: 'pilas-lifo-c',
@@ -950,6 +1025,36 @@ export const animations: Animation[] = [
 		lesson: { course: 'c', slug: 'arboles-binarios' },
 	},
 	{
+		slug: 'notacion-postfija-c',
+		image: '/img/animations/notacion-postfija-c.svg',
+		tag: { es: 'C', en: 'C' },
+		title: {
+			es: 'Operadores que esperan',
+			en: 'Operators that wait',
+		},
+		description: {
+			es: 'Mira cómo una pila de operadores convierte una expresión a postfija y otra pila la calcula.',
+			en: 'Watch a stack of operators turn an expression into postfix and another stack compute it.',
+		},
+		minutes: 2,
+		lesson: { course: 'c', slug: 'expresiones-y-notacion-postfija' },
+	},
+	{
+		slug: 'arbol-avl-c',
+		image: '/img/animations/arbol-avl-c.svg',
+		tag: { es: 'C', en: 'C' },
+		title: {
+			es: 'El árbol que se endereza',
+			en: 'The tree that straightens itself',
+		},
+		description: {
+			es: 'Inserta datos en un AVL y observa cómo cada rotación lo mantiene bajo.',
+			en: 'Insert data into an AVL tree and watch each rotation keep it short.',
+		},
+		minutes: 2,
+		lesson: { course: 'c', slug: 'arboles-balanceados-avl' },
+	},
+	{
 		slug: 'biblioteca-errores-c',
 		image: '/img/animations/biblioteca-errores-c.svg',
 		tag: { es: 'C', en: 'C' },
@@ -978,6 +1083,51 @@ export const animations: Animation[] = [
 		},
 		minutes: 2,
 		lesson: { course: 'c', slug: 'archivos' },
+	},
+	{
+		slug: 'archivos-secuenciales-c',
+		image: '/img/animations/archivos-secuenciales-c.svg',
+		tag: { es: 'C', en: 'C' },
+		title: {
+			es: 'Un registro por vez',
+			en: 'One record at a time',
+		},
+		description: {
+			es: 'Un corto de dos minutos sobre archivos que no caben en la memoria: lectura anticipada, corte de control por sucursal, por qué no se usa feof y cómo se detecta un error.',
+			en: 'A two-minute short on files that do not fit in memory: reading ahead, a control break by branch, why feof is not the condition and how an error is detected.',
+		},
+		minutes: 2,
+		lesson: { course: 'c', slug: 'procesamiento-secuencial-de-archivos' },
+	},
+	{
+		slug: 'archivo-maestro-c',
+		image: '/img/animations/archivo-maestro-c.svg',
+		tag: { es: 'C', en: 'C' },
+		title: {
+			es: 'Maestro y novedades',
+			en: 'Master and transactions',
+		},
+		description: {
+			es: 'Un corto de dos minutos que actualiza un archivo maestro: la menor de las dos claves, altas, bajas y modificaciones, una novedad inválida y el reemplazo seguro.',
+			en: 'A two-minute short that updates a master file: the smaller of the two keys, additions, deletions and changes, an invalid transaction and the safe replacement.',
+		},
+		minutes: 2,
+		lesson: { course: 'c', slug: 'actualizacion-de-archivos-maestros' },
+	},
+	{
+		slug: 'archivos-indexados-c',
+		image: '/img/animations/archivos-indexados-c.svg',
+		tag: { es: 'C', en: 'C' },
+		title: {
+			es: 'De la clave al registro',
+			en: 'From the key to the record',
+		},
+		description: {
+			es: 'Un corto de dos minutos sobre índices: una tabla ordenada en memoria, la búsqueda binaria que da la posición, el salto con fseek y cómo se mantiene al día.',
+			en: 'A two-minute short on indexes: a sorted table in memory, the binary search that gives the position, the jump with fseek and how it is kept up to date.',
+		},
+		minutes: 2,
+		lesson: { course: 'c', slug: 'archivos-indexados' },
 	},
 	{
 		slug: 'c23-novedades-c',

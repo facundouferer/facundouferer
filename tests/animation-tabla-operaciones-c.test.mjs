@@ -9,7 +9,7 @@ import { resolveScript, validateScript, cueEnd } from '../src/utils/animations.t
 const SLUG = 'tabla-operaciones-c';
 const LESSON = 'polimorfismo-y-herencia-simulados-en-c';
 // The lesson frontmatter slug (LESSON) differs from the file name (FILE).
-const FILE = '46-polimorfismo-y-herencia-simulados-en-c';
+const FILE = '56-polimorfismo-y-herencia-simulados-en-c';
 const COMPONENT = `src/components/animaciones/${SLUG}.astro`;
 
 // The instructions that have a module, per program (the editor lines they sit on).
