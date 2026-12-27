@@ -8,7 +8,7 @@ lang: 'en'
 published: true
 ---
 
-> **Optional deepening path.** This lesson belongs to the advanced module *Modern C and C23*. It is not a requirement for the rest of the course; take it when you want to write code that is reusable across types or understand the macros you find in real libraries.
+This lesson continues the *Modern C and C23* module. It helps you write code that is reusable across types and understand the macros you find in real libraries.
 
 In `compilacion-y-enlazado` you saw that the **preprocessor** runs before the compiler: it copies `#include` files, replaces macros and chooses which parts of the code get compiled. So far you used it for constants and include guards. Here you learn to use it well, to recognize its traps and to combine it with other language tools to write **generic** code: code that works for several types without copying it by hand.
 

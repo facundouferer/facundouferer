@@ -49,6 +49,7 @@ const names = {
 	neg: t('negativo', 'negative'),
 	zero: t('cero', 'zero'),
 	file: t('ternario.c', 'ternary.c'),
+	ship: t('conEnvio', 'withShipping'),
 };
 
 const program = [
@@ -68,6 +69,10 @@ const program = [
 	`    printf("%d %d %.1f\\n", r, ${names.sign}, ${names.price});`,
 	`    printf("%s\\n", ${names.num} > 0 ? "${names.pos}"`,
 	`           : ${names.num} < 0 ? "${names.neg}" : "${names.zero}");`,
+	`    int base = 1000, ${names.ship} = 1;`,
+	`    int mal = base + ${names.ship} ? 500 : 0;`,
+	`    int total = base + (${names.ship} ? 500 : 0);`,
+	'    printf("%d %d\\n", mal, total);',
 	'    return 0;',
 	'}',
 ].join('\n');
@@ -84,6 +89,7 @@ const outputs = [
 	{ id: 'o-7', row: 1, text: `${names.maxText}: 12` },
 	{ id: 'o-14', row: 2, text: '0 -1 90.0' },
 	{ id: 'o-15', row: 3, text: names.neg },
+	{ id: 'o-18', row: 4, text: '500 1500' },
 ];
 
 // ── Editor geometry (canvas units, outside the camera) ────────────────────
@@ -91,18 +97,19 @@ const ED = { x: 20, y: 20, w: 580, h: 680 };
 const CODE_X = 72;
 const GUTTER_X = 59;
 const CODE_TOP = 70;
-const LINE_H = 22;
+const LINE_H = 19;
 const BAR = { x: 28, w: 564 };
 const BAR_CX = BAR.x + BAR.w / 2;
 const lineTop = (n: number) => CODE_TOP + (n - 1) * LINE_H;
 const lineMid = (n: number) => lineTop(n) + LINE_H / 2;
 const lineBase = (n: number) => lineMid(n) + 4.5;
-const CONSOLE_TOP = 482;
-const outY = (row: number) => 534 + row * 26;
+const CONSOLE_TOP = 500;
+const outY = (row: number) => 548 + row * 24;
 // Marked lines: the branch that must never run, and the nested chain (two lines).
 const WARN_LINES = [
 	{ id: 'warn-9', from: 9, to: 9 },
 	{ id: 'warn-15', from: 15, to: 16 },
+	{ id: 'warn-18', from: 18, to: 18 },
 ];
 
 // ── Isometric world (camera space) ────────────────────────────────────────
@@ -229,6 +236,8 @@ const forks: Fork[] = [
 	{ line: 13, g: cube(270, 570), cond: names.disc, verdict: `true: ${isTrue}`, verdictAt: { x: 270, y: 720 }, t: { text: '90', sub: 'int' }, f: { text: '99.5', sub: 'double' }, pick: 'true' },
 	{ line: 15, g: cube(640, 560), cond: `${names.num} > 0`, verdict: `-4 > 0: ${isFalse}`, verdictAt: { x: 545, y: 522 }, t: { text: `"${names.pos}"`, sub: yes }, pick: 'false', next: 16 },
 	{ line: 16, g: cube(760, 620), cond: `${names.num} < 0`, verdict: `-4 < 0: ${isTrue}`, verdictAt: { x: 760, y: 778 }, t: { text: `"${names.neg}"`, sub: yes }, f: { text: `"${names.zero}"`, sub: no }, pick: 'true' },
+	{ line: 18, g: cube(260, 1020), cond: `base + ${names.ship}`, verdict: `1001: ${isTrue}`, verdictAt: { x: 260, y: 1170 }, t: { text: '500', sub: yes }, f: { text: '0', sub: no }, pick: 'true' },
+	{ line: 19, g: cube(580, 1020), cond: names.ship, verdict: `1: ${isTrue}`, verdictAt: { x: 580, y: 1170 }, t: { text: '500', sub: yes }, f: { text: '0', sub: no }, pick: 'true' },
 ];
 const PLATE_DX = 62;
 const PLATE_DY = 80;
@@ -254,6 +263,10 @@ const B = {
 	sign: box(790, 330),
 	disc: box(80, 600),
 	price: box(400, 570),
+	base: box(250, 832),
+	ship: box(520, 832),
+	wrong: box(240, 1207),
+	total: box(560, 1207),
 };
 // Declarations whose box is the module of their line.
 const declarations: { line: number; boxes: BoxSpec[] }[] = [
@@ -267,6 +280,13 @@ const declarations: { line: number; boxes: BoxSpec[] }[] = [
 	{ line: 8, boxes: [{ id: 'x', g: B.x, name: 'x', type: 'int', value: '0' }] },
 	{ line: 10, boxes: [{ id: 'num', g: B.num, name: names.num, type: 'int', value: '-4' }] },
 	{ line: 12, boxes: [{ id: 'disc', g: B.disc, name: names.disc, type: 'bool', value: 'true' }] },
+	{
+		line: 17,
+		boxes: [
+			{ id: 'base', g: B.base, name: 'base', type: 'int', value: '1000' },
+			{ id: 'ship', g: B.ship, name: names.ship, type: 'int', value: '1' },
+		],
+	},
 ];
 // Boxes a fork fills: they belong to the module of the fork's line.
 const targets: Record<number, BoxSpec> = {
@@ -274,6 +294,8 @@ const targets: Record<number, BoxSpec> = {
 	9: { id: 'r', g: B.r, name: 'r', type: 'int' },
 	11: { id: 'sign', g: B.sign, name: names.sign, type: 'const int' },
 	13: { id: 'price', g: B.price, name: names.price, type: 'double' },
+	18: { id: 'mal', g: B.wrong, name: 'mal', type: 'int' },
+	19: { id: 'total', g: B.total, name: 'total', type: 'int' },
 };
 // printf (and return) machines. Lines 7 and 15 own theirs inside the fork module.
 type Machine = { line: number; g: Cube; label: string; own: boolean };
@@ -282,7 +304,8 @@ const machines: Machine[] = [
 	{ line: 7, g: cube(800, 110), label: 'printf', own: false },
 	{ line: 14, g: cube(490, 690), label: 'printf', own: true },
 	{ line: 15, g: cube(850, 520), label: 'printf', own: false },
-	{ line: 17, g: cube(130, 515), label: 'return 0', own: true },
+	{ line: 20, g: cube(770, 1040), label: 'printf', own: true },
+	{ line: 21, g: cube(130, 515), label: 'return 0', own: true },
 ];
 const machineOf = (line: number) => machines.find((machine) => machine.line === line);
 
@@ -292,6 +315,10 @@ const anchors = [
 	{ id: 'a-m8', ...lift(B.x.topCenter, 46) },
 	{ id: 'a-m10', ...lift(B.num.topCenter, 46) },
 	{ id: 'a-m12', ...lift(B.disc.topCenter, 46) },
+	{ id: 'a-m18', ...lift(B.base.topCenter, 46) },
+	{ id: 'a-mal', ...B.wrong.topCenter },
+	{ id: 'a-sum', x: 660, y: 1215 },
+	{ id: 'a-total', ...B.total.topCenter },
 	...forks.map((fork) => ({ id: `a-m${fork.line}`, ...lift(fork.g.center, 60) })),
 	...machines.filter((machine) => machine.own).map((machine) => ({ id: `a-m${machine.line}`, ...lift(machine.g.center, 46) })),
 	...forkParts.filter((part) => part.picked).map((part) => ({ id: `a-k${part.fork.line}`, ...part.picked!.center })),
@@ -306,7 +333,8 @@ const at = (id: string) => anchors.find((anchor) => anchor.id === id) ?? { x: 0,
 
 // Camera shots: a rectangle the size of the canvas at zoom `s`, centered on a point.
 const shots = [
-	{ id: 'shot-all', cx: 480, cy: 400, s: 0.78 },
+	{ id: 'shot-all', cx: 470, cy: 690, s: 0.5 },
+	{ id: 'shot-prec', cx: 430, cy: 1060, s: 1.05 },
 	{ id: 'shot-parts', cx: 300, cy: 150, s: 1.35 },
 	{ id: 'shot-arg', cx: 600, cy: 150, s: 1.2 },
 	{ id: 'shot-lazy', cx: 270, cy: 380, s: 1.4 },
@@ -335,6 +363,9 @@ const tokens: Token[] = [
 	{ id: 't-c14b', text: '-1', from: 'a-signo', tone: 'flow' },
 	{ id: 't-c14c', text: '90.0', from: 'a-precio', tone: 'violet' },
 	{ id: 't-r16', text: `"${names.neg}"`, from: 'a-k16', tone: 'flow' },
+	{ id: 't-r19', text: '500', from: 'a-k19', tone: 'flow' },
+	{ id: 't-r20', text: '500', from: 'a-k20', tone: 'flow' },
+	{ id: 't-1500', text: '1500', from: 'a-sum', tone: 'violet' },
 ];
 const tokenWidth = (token: Token) => Math.round(token.text.length * 7.9 + 22);
 
@@ -344,6 +375,8 @@ const values = [
 	{ id: 'v-r', text: '0', at: B.r.valueAt },
 	{ id: 'v-signo', text: '-1', at: B.sign.valueAt },
 	{ id: 'v-precio', text: '90.0', at: B.price.valueAt },
+	{ id: 'v-mal', text: '500', at: B.wrong.valueAt },
+	{ id: 'v-total', text: '1500', at: B.total.valueAt },
 ];
 
 // Floating notes. `x` is the left edge, the right edge or the middle, as `align` says.
@@ -357,6 +390,9 @@ const chips: Chip[] = [
 	{ id: 'lb-type', text: 'int, double → double', x: 410, y: 520, align: 'middle', tone: 'violet', mono: true },
 	{ id: 'lb-chain', text: 'a ? b : (c ? d : e)', x: 720, y: 470, align: 'middle', tone: 'flow', mono: true },
 	{ id: 'lb-elseif', text: t('más niveles → else if', 'more levels → else if'), x: 540, y: 760, align: 'middle', tone: 'magenta' },
+	{ id: 'gr-18', text: `(base + ${names.ship}) ? 500 : 0`, x: 260, y: 925, align: 'middle', tone: 'magenta', mono: true },
+	{ id: 'gr-19', text: `base + (${names.ship} ? 500 : 0)`, x: 580, y: 925, align: 'middle', tone: 'violet', mono: true },
+	{ id: 'lb-sum', text: '1000 + 500', x: 660, y: 1215, align: 'middle', tone: 'violet', mono: true },
 	{ id: 'lb-ok', text: t('dos valores simples → ?:', 'two simple values → ?:'), x: 480, y: 10, align: 'middle', tone: 'violet' },
 ];
 const chipWidth = (chip: Chip) => Math.round(chip.text.length * (chip.mono ? 7.9 : 6.7) + 24);

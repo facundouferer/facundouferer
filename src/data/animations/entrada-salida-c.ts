@@ -97,12 +97,12 @@ const typeTiles = (at: number, kb: string, ids: string[], gap = 450): MotionCue[
 // ─── Captions ───────────────────────────────────────────────────────────────
 const read = timed(
 	say(
-		'El teclado llena el búfer de entrada, una fila de caracteres que `scanf` consume.',
-		'The keyboard fills the input buffer, a queue of characters that `scanf` consumes.',
+		'El teclado llena el búfer de entrada, la fila que `scanf` consume.',
+		'The keyboard fills the input buffer, the queue `scanf` consumes.',
 	),
 	say(
-		'En la línea 7, `scanf` toma los dígitos `2` y `5` y los guarda en `edad`.',
-		'At line 7, `scanf` takes the digits `2` and `5` and stores them in `age`.',
+		'En la línea 7, `scanf` toma `2` y `5` y los guarda en `edad`.',
+		'At line 7, `scanf` takes `2` and `5` and stores them in `age`.',
 	),
 	say(
 		'`scanf` devuelve `1`, la cantidad de valores que cargó. El `\\n` queda en el búfer.',
@@ -119,8 +119,8 @@ const invalid = timed(
 		'`scanf` returns `0` and `age` is still 0: that is why it is compared with `!= 1`.',
 	),
 	say(
-		'Falla sin consumir nada: `abc` y el `\\n` siguen en el búfer.',
-		'It fails without consuming anything: `abc` and the `\\n` are still in the buffer.',
+		'No consume nada: `abc` y el `\\n` siguen en el búfer.',
+		'It consumes nothing: `abc` and the `\\n` are still in the buffer.',
 	),
 );
 const discard = timed(
@@ -178,17 +178,23 @@ const dbl = timed(
 	),
 	say(
 		'`printf`, en cambio, lo muestra con `%f`: `%.2f` da `1.75`.',
-		'`printf`, on the other hand, shows it with `%f`: `%.2f` gives `1.75`.',
+		'`printf`, however, shows it with `%f`: `%.2f` gives `1.75`.',
+	),
+);
+const charRead = timed(
+	say(
+		'`%c` no salta espacios: toma el `\\n` que dejó el Enter, sin esperar.',
+		'`%c` does not skip spaces: it takes the `\\n` left by Enter, without waiting.',
+	),
+	say(
+		'Con `" %c"`, el espacio descarta ese `\\n` y `scanf` lee la letra.',
+		'With `" %c"`, the space discards that `\\n` and reads the letter.',
 	),
 );
 const close = timed(
 	say(
-		'Revisa siempre lo que devuelve `scanf` y descarta la entrada inválida.',
-		'Always check what `scanf` returns and discard invalid input.',
-	),
-	say(
-		'Y que cada especificador coincida con su tipo.',
-		'And make every specifier match its type.',
+		'Revisa siempre lo que devuelve `scanf` y que coincidan especificador y tipo.',
+		'Always check what `scanf` returns and match specifier and type.',
 	),
 );
 
@@ -430,6 +436,62 @@ export const script: AnimationScript = {
 			},
 		},
 
+		// ─── Scene 5b. %c takes the pending newline ─────────────────────────
+		{
+			id: 'char',
+			chapter: 'leftover',
+			scene: 'journey',
+			title: { es: 'El espacio antes de %c', en: 'The space before %c' },
+			subtitles: charRead.list,
+			motion: {
+				cues: seq(
+					nextRun('g', ['on-d12', 'out-d1', 'out-d2', 'r-d7', 'q-d7', 'left-d', 'skip-d8'], ['a', 'g']),
+					{ at: 2300, do: 'enter', el: 'v-g0' },
+					{ at: 2300, do: 'enter', el: 'v-gi0' },
+					typeTiles(2300, 'kb-g', ['t-g1', 't-g2'], 250),
+					{ at: 2600, do: 'exit', el: 'on-g4', dur: 300 },
+					travel(2600, { to: 'a-g8', line: 8, dur: 500, run: 'run-g-1' }),
+					{ at: 3100, do: 'enter', el: 'on-g8', dur: 300 },
+					{ at: 2900, do: 'type', el: 'out-g1', dur: 400 },
+					consume(3200, 't-g1', 'k-g-cell', 500),
+					{ at: 3600, do: 'exit', el: 'v-g0', dur: 200 },
+					{ at: 3800, do: 'enter', el: 'v-g4', dur: 300 },
+					{ at: 3800, do: 'exit', el: 'on-g8', dur: 300 },
+					travel(3800, { to: 'a-g13', line: 13, dur: 500, run: 'run-g-2' }),
+					{ at: 4300, do: 'enter', el: 'on-g13', dur: 300 },
+					{ at: 3900, do: 'type', el: 'out-g2', dur: 400 },
+					// Nobody types anything: the pending newline is already there.
+					consume(4400, 't-g2', 'k-gi-cell', 600),
+					{ at: 4900, do: 'exit', el: 'v-gi0', dur: 200 },
+					{ at: 5000, do: 'enter', el: 'v-gin', dur: 300 },
+					{ at: 5000, do: 'enter', el: 'took-g' },
+					{ at: 5100, do: 'exit', el: 'on-g13', dur: 300 },
+					travel(5100, { to: 'a-g17', line: 17, dur: 600, run: 'run-g-3' }),
+					{ at: 5400, do: 'type', el: 'out-g3', dur: 700 },
+					// Same input, with the space before the specifier.
+					{ at: charRead.start(1) + 500, do: 'exit', el: 'took-g', dur: 300 },
+					{ at: charRead.start(1) + 500, do: 'exit', el: 'v-gin', dur: 300 },
+					{ at: charRead.start(1) + 500, do: 'exit', el: 'pg-g', dur: 300 },
+					{ at: charRead.start(1) + 600, do: 'move', el: 't-g2', to: 's-g-2', dur: 1 },
+					{ at: charRead.start(1) + 800, do: 'enter', el: 'pg-h', dur: 400 },
+					{ at: charRead.start(1) + 800, do: 'enter', el: 'v-gi0', dur: 300 },
+					{ at: charRead.start(1) + 800, do: 'enter', el: 't-g2', dur: 300 },
+					travel(charRead.start(1) + 700, { to: 'a-g13', line: 13, dur: 600 }),
+					{ at: charRead.start(1) + 1300, do: 'enter', el: 'on-g13', dur: 300 },
+					typeTiles(charRead.start(1) + 1300, 'kb-g', ['t-g3', 't-g4'], 250),
+					{ at: charRead.start(1) + 2100, do: 'enter', el: 'skip-g' },
+					{ at: charRead.start(1) + 2500, do: 'exit', el: 't-g2', dur: 300 },
+					consume(charRead.start(1) + 2900, 't-g3', 'k-gi-cell', 500),
+					{ at: charRead.start(1) + 3300, do: 'exit', el: 'v-gi0', dur: 200 },
+					{ at: charRead.start(1) + 3500, do: 'enter', el: 'v-gim', dur: 300 },
+					{ at: charRead.start(1) + 3700, do: 'exit', el: 'on-g13', dur: 300 },
+					travel(charRead.start(1) + 3700, { to: 'a-g17', line: 17, dur: 600 }),
+					{ at: charRead.start(1) + 4000, do: 'type', el: 'out-h1', dur: 800 },
+					{ at: charRead.start(1) + 4400, do: 'enter', el: 'on-g17', dur: 300 },
+				),
+			},
+		},
+
 		// ─── Scene 6. printf and its specifiers ─────────────────────────────
 		{
 			id: 'format',
@@ -439,7 +501,7 @@ export const script: AnimationScript = {
 			subtitles: format.list,
 			motion: {
 				cues: seq(
-					nextRun('e', ['on-d12', 'out-d1', 'out-d2', 'r-d7', 'q-d7', 'left-d', 'skip-d8'], ['a', 'e']),
+					nextRun('e', ['on-g17', 'out-g1', 'out-g2', 'out-g3', 'out-h1', 'skip-g', 'dist-g'], ['h', 'e']),
 					{ at: 2500, do: 'enter', el: 'sp-e4' },
 					{ at: 3200, do: 'type', el: 'out-e1', dur: 700 },
 					{ at: 3300, do: 'enter', el: 'o-e4' },
@@ -539,9 +601,9 @@ export const script: AnimationScript = {
 					{ at: 3800, do: 'pulse', el: 'm-c8' },
 					{ at: 4000, do: 'pulse', el: 'm-d7' },
 					{ at: 4200, do: 'pulse', el: 'm-f7' },
-					{ at: close.start(1) + 1000, do: 'pulse', el: 'zone-b' },
-					{ at: close.start(1) + 1600, do: 'exit', el: 'hl', dur: 400 },
-					{ at: close.start(1) + 2200, do: 'exit', el: 'p', dur: 600 },
+					{ at: 4400, do: 'pulse', el: 'zone-b' },
+					{ at: 4600, do: 'exit', el: 'hl', dur: 400 },
+					{ at: 4900, do: 'exit', el: 'p', dur: 600 },
 				),
 			},
 		},

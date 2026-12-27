@@ -3,12 +3,12 @@ course: 'c'
 lesson: 'estructuras-dinamicas-listas'
 slug: 'autoevaluacion-estructuras-dinamicas-listas'
 title: 'Autoevaluación: Listas'
-description: 'Once preguntas sobre nodos y enlaces, el puntero doble a la cabeza, inserción y eliminación, propiedad de los nodos, errores de liberación y el costo de una lista frente a un arreglo.'
+description: 'Trece preguntas sobre nodos y enlaces, el puntero doble a la cabeza, inserción y eliminación, propiedad de los nodos, errores de liberación y el costo de una lista frente a un arreglo.'
 kind: 'quiz'
 order: 1
 lang: 'es'
 published: true
-estimatedMinutes: 20
+estimatedMinutes: 22
 questions:
   - kind: 'single-choice'
     id: 'q1'
@@ -282,4 +282,37 @@ questions:
       cabeza describe una lista vacía válida, así que `imprimir_lista` no
       recorre nada y solo muestra `NULL`. Si no dejara la cabeza en `NULL`,
       imprimir leería nodos liberados.
+  - kind: 'single-choice'
+    id: 'q12'
+    prompt: 'En `bool eliminar(Nodo **cabeza, int dato)`, ¿qué cambia cuando el nodo a eliminar es el primero?'
+    options:
+      - id: 'a'
+        text: 'No se puede eliminar: hay que destruir la lista.'
+      - id: 'b'
+        text: 'Se copia el dato del segundo en el primero y se libera la cabeza.'
+      - id: 'c'
+        text: 'Hay que hacer que `*cabeza` apunte al segundo nodo antes de liberar el primero.'
+      - id: 'd'
+        text: 'No cambia nada: se modifica el `siguiente` del anterior.'
+    correctOptionId: 'c'
+    explanation: >-
+      El primer nodo no tiene anterior. Quien lo señala es la cabeza,
+      que se modifica a través de `Nodo **cabeza`.
+  - kind: 'single-choice'
+    id: 'q13'
+    prompt: 'Se llama a `eliminar(&cabeza, 42)` y 42 no está en la lista. ¿Qué debe ocurrir?'
+    options:
+      - id: 'a'
+        text: 'Se elimina el último nodo.'
+      - id: 'b'
+        text: 'La función devuelve `false` y la lista queda igual.'
+      - id: 'c'
+        text: 'Se desreferencia `NULL` y el programa termina.'
+      - id: 'd'
+        text: 'Se inserta un nodo con 42.'
+    correctOptionId: 'b'
+    explanation: >-
+      El recorrido llega a `NULL` sin encontrar el valor. La función lo
+      comprueba antes de tocar ningún nodo e informa que no eliminó
+      nada.
 ---

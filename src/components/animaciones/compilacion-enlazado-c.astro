@@ -42,6 +42,7 @@ const names = {
 	macro: t('SALUDO', 'GREETING'),
 	greeting: t('Hola, C', 'Hello, C'),
 	hello: t('Hola', 'Hello'),
+	unused: t('sin_usar', 'unused'),
 };
 
 const sourceA = [
@@ -66,6 +67,10 @@ const svgLines = (source: string) =>
 
 const pageA = svgLines(sourceA);
 const pageB = svgLines(sourceB);
+
+// The lesson's program that compiles with two warnings.
+const sourceC = ['#include <stdio.h>', '', 'int main(void) {', `    int ${names.unused} = 0;`, '    printf("%d\\n", 3.5);', '    return 0;', '}'].join('\n');
+const pageC = svgLines(sourceC);
 
 // ── Editor geometry (canvas units, outside the camera) ────────────────────
 const ED = { x: 20, y: 20, w: 580, h: 680 };
@@ -116,8 +121,15 @@ const term: { id: string; row: number; kind: Kind; text: string }[] = [
 	{ id: 'td-3', row: 3, kind: 'err', text: "    'prinft'; did you mean 'printf'?" },
 	{ id: 'td-4', row: 4, kind: 'out', text: `    4 |     prinft("${names.hello}\\n");` },
 	{ id: 'td-5', row: 5, kind: 'err', text: '      |     ^~~~~~' },
-	{ id: 'td-6', row: 6, kind: 'cmt', text: t("# con -std=c89: undefined reference to 'prinft'", "# with -std=c89: undefined reference to 'prinft'") },
-	{ id: 'td-7', row: 7, kind: 'note', text: t('# -Wall -Wextra -Wpedantic: advertencias activadas', '# -Wall -Wextra -Wpedantic: warnings turned on') },
+	{ id: 'td-6', row: 6, kind: 'cmt', text: t("# C89: solo advertencia; ld: undefined reference to 'prinft'", "# C89: only a warning; ld: undefined reference to 'prinft'") },
+	{ id: 'tc-8', row: 8, kind: 'cmd', text: '$ echo $?' },
+	{ id: 'tc-9', row: 9, kind: 'out', text: '0' },
+	{ id: 'te-0', row: 0, kind: 'cmd', text: `$ gcc -std=c23 -Wall -Wextra -Wpedantic -g ${names.file} -o ${names.exe}` },
+	{ id: 'te-1', row: 1, kind: 'note', text: `${names.file}:5:14: warning: format '%d' expects argument of type` },
+	{ id: 'te-2', row: 2, kind: 'note', text: "    'int', but argument 2 has type 'double' [-Wformat=]" },
+	{ id: 'te-3', row: 3, kind: 'note', text: `${names.file}:4:9: warning: unused variable '${names.unused}'` },
+	{ id: 'te-4', row: 4, kind: 'note', text: '    [-Wunused-variable]' },
+	{ id: 'te-5', row: 6, kind: 'cmt', text: t('# corrige: %f para el double y borra la variable', '# fix: %f for the double and delete the variable') },
 ];
 
 // ── Isometric world (camera space) ────────────────────────────────────────
@@ -270,7 +282,7 @@ const shots = [
 	{ id: 'shot-ld', cx: 752, cy: 360, s: 1.35 },
 	{ id: 'shot-run', cx: 800, cy: 420, s: 1.45 },
 	{ id: 'shot-err', cx: 655, cy: 330, s: 1.15 },
-	{ id: 'shot-lamp', cx: 640, cy: 275, s: 1.35 },
+	{ id: 'shot-lamp', cx: 662, cy: 285, s: 1.22 },
 ].map((item) => ({
 	id: item.id,
 	x: round(item.cx - 640 / item.s),
@@ -680,6 +692,33 @@ const LIB_LABEL = t('biblioteca estándar', 'standard library');
 				<g data-el="eb" class="xj-code">
 					{
 						pageB.map((line) => (
+							<>
+								<text class="xj-gutter" x={GUTTER_X} y={lineBase(line.n)} text-anchor="end">
+									{line.n}
+								</text>
+								<text class="xj-mono" x={CODE_X} y={lineBase(line.n)} xml:space="preserve" set:html={line.html} />
+							</>
+						))
+					}
+				</g>
+
+				<!-- Third program: it compiles, with one bar per warning on the line that causes it -->
+				{
+					[
+						{ n: 5, col: '5:14' },
+						{ n: 4, col: '4:9' },
+					].map((mark) => (
+						<g data-el={`hx-c${mark.n}`}>
+							<rect class="xj-bar xj-bar--violet" x={BAR.x} y={lineTop(mark.n)} width={BAR.w} height={LINE_H} rx="6" />
+							<text class="xj-term xj-term--note" x={BAR.x + BAR.w - 12} y={lineBase(mark.n)} text-anchor="end">
+								warning {mark.col}
+							</text>
+						</g>
+					))
+				}
+				<g data-el="ec" class="xj-code">
+					{
+						pageC.map((line) => (
 							<>
 								<text class="xj-gutter" x={GUTTER_X} y={lineBase(line.n)} text-anchor="end">
 									{line.n}
@@ -1328,6 +1367,13 @@ const LIB_LABEL = t('biblioteca estándar', 'standard library');
 
 	.xj-hl path {
 		fill: var(--xj-flow);
+	}
+
+	.xj-bar--violet {
+		fill: var(--xj-violet);
+		fill-opacity: 0.24;
+		stroke: var(--xj-violet);
+		stroke-width: 1.2;
 	}
 
 	.xj-bar--magenta {

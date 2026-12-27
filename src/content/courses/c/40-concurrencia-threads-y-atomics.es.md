@@ -8,7 +8,7 @@ lang: 'es'
 published: true
 ---
 
-> **Ruta opcional de profundización.** Esta lección cierra el módulo avanzado *C moderno y C23* y es una especialización: no hace falta para el resto del curso. La concurrencia es uno de los temas más difíciles de la programación; tómala cuando domines punteros, memoria y depuración.
+Esta lección cierra el módulo *C moderno y C23*. La concurrencia es uno de los temas más difíciles de la programación: antes de empezar, repasa punteros, memoria y depuración.
 
 Hasta ahora, cada programa hacía una cosa por vez: una instrucción después de otra. Un programa **concurrente** tiene varios hilos de ejecución que avanzan al mismo tiempo y **comparten la memoria**. Eso permite aprovechar varios núcleos del procesador, pero abre una clase de errores nueva: errores que aparecen una vez de cada mil, cambian de una ejecución a otra y desaparecen cuando intentas observarlos. En esta lección aprendes las herramientas de C para trabajar con hilos y, sobre todo, a evitar esos errores.
 

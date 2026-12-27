@@ -106,8 +106,9 @@ test('narration answers the six questions of the brief in neutral Spanish', () =
 		'`feof` es el fin; `ferror`, un error',
 		// 5. text versus binary
 		'archivo binario',
-		'cuatro caracteres',
-		'bytes del `int`',
+		'8 bytes del `double`',
+		'siete caracteres',
+		'con menos, se informa: incompleto',
 		// 6. close on every path
 		'`fclose`',
 		'todos pasan por `fclose`',
@@ -134,7 +135,9 @@ test('narration covers the same questions in English', () => {
 		'does not predict the future',
 		'returns 0, not 1',
 		'a binary file',
-		'four characters',
+		'seven characters',
+		'8 bytes of the `double`',
+		'reported incomplete',
 		'go through `fclose`',
 		'no longer valid',
 	]) {
@@ -149,7 +152,7 @@ test('the fourth read is the one that fails, and only then are feof and ferror a
 	assert.ok(at('enter', 'cr-0') < at('move', 'p'), 'the failed count shows before the checks run');
 	assert.deepEqual(
 		stopsOf(eofCues, 'p'),
-		['a-m15', 'a-m16'],
+		['a-m16', 'a-m17'],
 	);
 	// feof lights only once the read has failed.
 	assert.ok(at('enter', 'lp-feof-on') > at('enter', 'cr-0'));
@@ -162,8 +165,23 @@ test('the film closes on every path: three routes converge on the fclose module'
 	const closeCues = cuesOf('close');
 	const drawn = closeCues.filter((cue) => cue.do === 'draw').map((cue) => cue.el);
 	assert.deepEqual(drawn, ['cv-1', 'cv-2', 'cv-3']);
-	assert.ok(closeCues.some((cue) => cue.do === 'enter' && cue.el === 'm-17'));
+	assert.ok(closeCues.some((cue) => cue.do === 'enter' && cue.el === 'm-20'));
 	assert.ok(closeCues.some((cue) => cue.do === 'exit' && cue.el === 'fl-chan'), 'the channel is released');
+});
+
+test('records are counted against the header, and a short file is reported', () => {
+	const read = cuesOf('read');
+	for (const n of [1, 2, 3]) assert.ok(read.some((cue) => cue.do === 'enter' && cue.el === `ct-${n}`), `count ${n} is shown`);
+	const closeCues = cuesOf('close');
+	for (const id of ['lb-count', 'lb-short']) assert.ok(closeCues.some((cue) => cue.do === 'enter' && cue.el === id), `close shows ${id}`);
+	assert.ok(stopsOf(closeCues, 'hl').includes('ln-19'), 'the bar points at the incomplete branch');
+	// The last shot frames memory and disk inside the viewport.
+	assert.deepEqual(cuesOf('whole').find((cue) => cue.do === 'camera').to, ['shot-all']);
+});
+
+test('the price is drawn with the real bytes of a double', async () => {
+	const component = await readFile(COMPONENT, 'utf8');
+	assert.ok(component.includes("bin: ['00', '00', '00', '00', '00', '58', 'AB', '40']"));
 });
 
 test('every scene and cue target exists in the component', async () => {
@@ -202,8 +220,11 @@ test('the code in the canvas is the program the narration describes', async () =
 		'${F} = fopen(${R}, "rb");',
 		'ok = fread(&n, sizeof n, 1, ${F}) == 1;',
 		'while (ok && fread(&p, sizeof p, 1, ${F}) == 1) {',
+		'${names.type} p; uint32_t ${names.count} = 0;',
+		'    ${names.count}++;',
 		'if (ferror(${F})) { perror(${R}); }',
-		'else if (feof(${F})) { puts("${names.end}"); }',
+		'else if (ok && ${names.count} == n && feof(${F}))',
+		'else { puts("${names.short}"); }',
 		'fclose(${F});',
 		"t('Yerba', 'Tea')",
 		"t('Fin del archivo', 'End of file')",

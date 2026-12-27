@@ -48,6 +48,8 @@ const names = {
 	name: t('nombre', 'name'),
 	price: t('precio', 'price'),
 	end: t('Fin del archivo', 'End of file'),
+	count: t('leidos', 'count'),
+	short: t('Archivo incompleto', 'Incomplete file'),
 };
 const records = [
 	{ n: 1, name: t('Yerba', 'Tea'), price: '3500.00' },
@@ -69,14 +71,17 @@ const program: { id: string; n: number; src: string }[] = [
 	{ id: 'ed-7', n: 7, src: `       && fwrite(${names.list}, sizeof *${names.list}, n, ${F}) == n;` },
 	{ id: 'ed-8', n: 8, src: `if (fclose(${F}) == EOF || !ok) { return EXIT_FAILURE; }` },
 	{ id: 'ed-9', n: 9, src: `${F} = fopen(${R}, "rb");` },
-	{ id: 'ed-10', n: 10, src: `${names.type} p;` },
+	{ id: 'ed-10', n: 10, src: `${names.type} p; uint32_t ${names.count} = 0;` },
 	{ id: 'ed-11', n: 11, src: `ok = fread(&n, sizeof n, 1, ${F}) == 1;` },
 	{ id: 'ed-12', n: 12, src: `while (ok && fread(&p, sizeof p, 1, ${F}) == 1) {` },
 	{ id: 'ed-13', n: 13, src: `    printf("%d  %-10s %10.2f\\n", p.${names.code}, p.${names.name}, p.${names.price});` },
-	{ id: 'ed-14', n: 14, src: '}' },
-	{ id: 'ed-15', n: 15, src: `if (ferror(${F})) { perror(${R}); }` },
-	{ id: 'ed-16', n: 16, src: `else if (feof(${F})) { puts("${names.end}"); }` },
-	{ id: 'ed-17', n: 17, src: `fclose(${F});` },
+	{ id: 'ed-14', n: 14, src: `    ${names.count}++;` },
+	{ id: 'ed-15', n: 15, src: '}' },
+	{ id: 'ed-16', n: 16, src: `if (ferror(${F})) { perror(${R}); }` },
+	{ id: 'ed-17', n: 17, src: `else if (ok && ${names.count} == n && feof(${F}))` },
+	{ id: 'ed-18', n: 18, src: `    puts("${names.end}");` },
+	{ id: 'ed-19', n: 19, src: `else { puts("${names.short}"); }` },
+	{ id: 'ed-20', n: 20, src: `fclose(${F});` },
 ];
 
 /** The tokenizer renders HTML spans; inside an SVG <text> they must be tspans. */
@@ -84,7 +89,7 @@ const lines = program.map((line) => ({
 	...line,
 	html: highlightCode(line.src, 'c')[0].replaceAll('<span', '<tspan').replaceAll('</span>', '</tspan>'),
 }));
-const gutterLines = Array.from({ length: 17 }, (_, index) => index + 1);
+const gutterLines = Array.from({ length: 20 }, (_, index) => index + 1);
 
 // What the program prints, byte for byte as the terminal does (%-10s pads bytes).
 const padBytes = (text: string, width: number) => text + ' '.repeat(Math.max(0, width - new TextEncoder().encode(text).length));
@@ -98,15 +103,15 @@ const runRows = [
 const ED = { x: 20, y: 20, w: 580, h: 680 };
 const CODE_X = 72;
 const GUTTER_X = 59;
-const CODE_TOP = 74;
-const LINE_H = 21;
+const CODE_TOP = 70;
+const LINE_H = 19;
 const BAR = { x: 28, w: 564 };
 const BAR_CX = BAR.x + BAR.w / 2;
 const lineTop = (n: number) => CODE_TOP + (n - 1) * LINE_H;
 const lineMid = (n: number) => lineTop(n) + LINE_H / 2;
 const lineBase = (n: number) => lineMid(n) + 5;
-const CONSOLE_TOP = 450;
-const outY = (row: number) => 496 + row * 21;
+const CONSOLE_TOP = 458;
+const outY = (row: number) => 504 + row * 21;
 
 // ── Isometric world (camera space) ────────────────────────────────────────
 // Grid axes: +u runs down-right, +v down-left, z is up. The program's memory and the
@@ -190,9 +195,9 @@ const specsA: [number, Tone, boolean?][] = [
 const specsB: [number, Tone, boolean?][] = [
 	[11, 'flow'],
 	[12, 'flow', true],
-	[15, 'violet'],
 	[16, 'violet'],
 	[17, 'violet'],
+	[20, 'violet'],
 ];
 const modules: Module[] = [
 	...specsA.map(([line, tone, bad], index) => ({ line, tone, bad, g: block(COLS_A[index], ROW_A) })),
@@ -247,10 +252,10 @@ const CUT = { x: 440, y: 167 };
 const converge = [
 	{ id: 'cv-1', from: 11, depth: 132 },
 	{ id: 'cv-2', from: 12, depth: 112 },
-	{ id: 'cv-3', from: 15, depth: 92 },
+	{ id: 'cv-3', from: 16, depth: 92 },
 ].map((route) => {
 	const a = mod(route.from).g.center;
-	const b = mod(17).g.center;
+	const b = mod(20).g.center;
 	return {
 		id: route.id,
 		d: `M${a.x} ${a.y + 34} Q${round((a.x + b.x) / 2)} ${a.y + 34 + route.depth} ${b.x} ${b.y + 34}`,
@@ -271,6 +276,9 @@ type Chip = {
 const CHK = { x: 440, y: 112 };
 const asked = (returned: number, wanted: number) => t(`devolvió ${returned} · pedido ${wanted}`, `returned ${returned} · asked ${wanted}`);
 const chips: Chip[] = [
+	...records.map((r): Chip => ({ id: `ct-${r.n}`, text: `${names.count} = ${r.n}`, x: MEM.x, y: 130, align: 'middle', tone: 'violet', mono: true })),
+	{ id: 'lb-count', text: `${names.count} = 3 · n = 3`, x: CHK.x, y: CHK.y, align: 'middle', tone: 'violet', mono: true, icon: 'check' },
+	{ id: 'lb-short', text: `${names.count} < n → ${names.short}`, x: CHK.x, y: CHK.y, align: 'middle', tone: 'magenta', mono: true, icon: 'alert' },
 	{ id: 'lb-names', text: records.map((r) => r.name).join(' · '), x: MEM.x, y: 160, align: 'middle', tone: 'plain' },
 	{ id: 'lb-nodir', text: t('la carpeta no existe', 'the folder does not exist'), x: DISK.x, y: 160, align: 'middle', tone: 'magenta', icon: 'alert' },
 	{ id: 'lb-file', text: names.file, x: DISK.x, y: 160, align: 'middle', tone: 'violet', mono: true },
@@ -298,17 +306,21 @@ const chipLeft = (chip: Chip) =>
 	chip.align === 'end' ? chip.x - chipWidth(chip) : chip.align === 'middle' ? chip.x - chipWidth(chip) / 2 : chip.x;
 
 // The bytes panel: the same number, as text and as binary.
-const BP = { x: 540, y: 26, w: 290, h: 128 };
+const BP = { x: 540, y: 14, w: 356, h: 128 };
 const bytes = {
 	text: [
 		{ ch: '3', hex: '33' },
 		{ ch: '5', hex: '35' },
 		{ ch: '0', hex: '30' },
 		{ ch: '0', hex: '30' },
+		{ ch: '.', hex: '2E' },
+		{ ch: '0', hex: '30' },
+		{ ch: '0', hex: '30' },
 	],
-	bin: ['AC', '0D', '00', '00'],
+	// The 8 bytes of the double 3500.00 on a little-endian machine.
+	bin: ['00', '00', '00', '00', '00', '58', 'AB', '40'],
 };
-const CELL = { x0: BP.x + 74, w: 48, step: 54 };
+const CELL = { x0: BP.x + 74, w: 30, step: 34 };
 
 const LEGEND_Y = VP.y + VP.h - 22;
 ---
@@ -514,7 +526,7 @@ const LEGEND_Y = VP.y + VP.h - 22;
 						<!-- The same number, as text and as binary -->
 						<g data-el="bp-card">
 							<rect class="xj-bp-card" x={BP.x} y={BP.y} width={BP.w} height={BP.h} rx="16" />
-							<text class="xj-bp-title" x={BP.x + 16} y={BP.y + 26}>{t('3500 en el archivo', '3500 in the file')}</text>
+							<text class="xj-bp-title" x={BP.x + 16} y={BP.y + 26}>{t('double precio = 3500.00', 'double price = 3500.00')}</text>
 						</g>
 						<g data-el="bp-text">
 							<text class="xj-bp-label" x={BP.x + 16} y={BP.y + 68}>{t('texto', 'text')}</text>

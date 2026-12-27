@@ -193,7 +193,9 @@ const MAX_AT = wrapLaps.end - Math.round(2050 * 0.5) + Math.round(1150 * 0.5);
 
 const fixLoop = enterLoop(1100, L4, '3');
 const fixLaps = laps(fixLoop.end, L4, ['3', '2', '1', '0'], { speed: 0.5, inCondition: true });
-const PULLBACK_AT = Math.max(close.start(2), fixLaps.end + 2200);
+// The last check is false, but `i--` still runs: `i` wraps around before it dies.
+const FIX_EXIT = fixLaps.end + 1300;
+const PULLBACK_AT = Math.max(close.start(2), FIX_EXIT + 2200);
 
 export const script: AnimationScript = {
 	chapters: [
@@ -469,12 +471,15 @@ export const script: AnimationScript = {
 					fixLaps.cues,
 					{ at: fixLoop.end, do: 'type', el: 'out-4', dur: fixLaps.end - fixLoop.end },
 					{ at: fixLaps.end, do: 'pulse', el: 'mc-18' },
-					...death(fixLaps.end + 200, '0'),
-					...runTo(fixLaps.end + 300, 'a-exit', 21, 700),
-					{ at: fixLaps.end + 1000, do: 'pulse', el: 'mx-21' },
-					...runTo(fixLaps.end + 1200, 'a-ret', 22, 700),
-					{ at: fixLaps.end + 1900, do: 'enter', el: 'o-22', dur: 300 },
-					{ at: fixLaps.end + 1900, do: 'pulse', el: 'm-22' },
+					...setValue(fixLaps.end, '0', 'max'),
+					{ at: fixLaps.end + 300, do: 'enter', el: 'lb-max', dur: 300 },
+					{ at: FIX_EXIT, do: 'exit', el: 'lb-max', dur: 300 },
+					...death(FIX_EXIT + 200, 'max'),
+					...runTo(FIX_EXIT + 300, 'a-exit', 21, 700),
+					{ at: FIX_EXIT + 1000, do: 'pulse', el: 'mx-21' },
+					...runTo(FIX_EXIT + 1200, 'a-ret', 22, 700),
+					{ at: FIX_EXIT + 1900, do: 'enter', el: 'o-22', dur: 300 },
+					{ at: FIX_EXIT + 1900, do: 'pulse', el: 'm-22' },
 					// The camera pulls back to reveal the whole track and its three stations.
 					{ at: PULLBACK_AT, do: 'camera', to: 'all', dur: 3000 },
 					{ at: PULLBACK_AT + 600, do: 'enter', el: 'r-init' },

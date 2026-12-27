@@ -3,12 +3,12 @@ course: 'c'
 lesson: 'cadenas-de-caracteres-y-operaciones'
 slug: 'autoevaluacion-cadenas-de-caracteres-y-operaciones'
 title: 'Autoevaluación: Cadenas de Caracteres'
-description: 'Doce preguntas sobre el terminador, capacidad y longitud, lectura con scanf y fgets, copia y concatenación sin desbordar, comparación con strcmp y conversión entre números y texto.'
+description: 'Catorce preguntas sobre el terminador, capacidad y longitud, lectura con scanf y fgets, copia y concatenación sin desbordar, comparación con strcmp y conversión entre números y texto.'
 kind: 'quiz'
 order: 1
 lang: 'es'
 published: true
-estimatedMinutes: 20
+estimatedMinutes: 22
 questions:
   - kind: 'single-choice'
     id: 'q1'
@@ -270,4 +270,72 @@ questions:
     explanation: >-
       Ese es el lugar libre: la capacidad menos lo que ya está ocupado y menos un
       lugar para el `'\0'`, que `strncat` siempre agrega.
+  - kind: 'single-choice'
+    id: 'q13'
+    prompt: '¿Qué muestra este programa?'
+    code: |-
+      #include <stdio.h>
+
+      int main(void) {
+          char s[] = "  ana   paz ";
+          int palabras = 0;
+          bool dentro = false;
+
+          for (size_t i = 0; s[i] != '\0'; i++) {
+              if (s[i] == ' ') {
+                  dentro = false;
+              } else if (!dentro) {
+                  dentro = true;
+                  palabras++;
+              }
+          }
+          printf("%d\n", palabras);
+          return 0;
+      }
+    codeLanguage: 'c'
+    options:
+      - id: 'a'
+        text: '`6`, porque cuenta los espacios.'
+      - id: 'b'
+        text: '`2`'
+      - id: 'c'
+        text: '`3`'
+      - id: 'd'
+        text: '`8`'
+    correctOptionId: 'b'
+    explanation: >-
+      Se cuenta una palabra solo al pasar de fuera a dentro. Los
+      espacios repetidos o al borde no agregan palabras: quedan `ana` y
+      `paz`.
+  - kind: 'single-choice'
+    id: 'q14'
+    prompt: '¿Qué muestra este programa?'
+    code: |-
+      #include <stdio.h>
+
+      int main(void) {
+          char s[] = "ana";
+          size_t i = 0;
+
+          while (s[i] != '\0' && s[i] != 'z') {
+              i++;
+          }
+          printf("%zu\n", i);
+          return 0;
+      }
+    codeLanguage: 'c'
+    options:
+      - id: 'a'
+        text: '`-1`'
+      - id: 'b'
+        text: '`0`'
+      - id: 'c'
+        text: '`2`'
+      - id: 'd'
+        text: '`3`'
+    correctOptionId: 'd'
+    explanation: >-
+      El ciclo se detiene al encontrar el carácter o el terminador. Como
+      no hay `z`, `i` termina en la longitud de la cadena, 3, donde está
+      `\0`. Así se reconoce que no se encontró.
 ---

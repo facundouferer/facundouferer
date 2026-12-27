@@ -20,6 +20,7 @@ requirements:
   - 'pila_destruir, cola_destruir y abb_destruir liberan todos los nodos (el árbol, en postorden) y dejan la estructura vacía y reutilizable.'
   - 'cola_desencolar mantiene el invariante: cuando la cola queda vacía, frente y final valen NULL, y se puede volver a encolar.'
   - 'abb_insertar no agrega valores repetidos (abb_cantidad no cambia) y abb_inorden copia los valores en orden ascendente en un arreglo del llamador, sin pasarse de su capacidad.'
+  - 'abb_preorden copia los valores en preorden, con el mismo contrato que abb_inorden; abb_minimo y abb_maximo entregan el menor y el mayor por un puntero de salida, sin recorrer todo el árbol, y devuelven false si está vacío.'
   - 'pruebas.c incluye solo los .h de la biblioteca, prueba al menos el caso vacío, el caso normal y un caso límite de cada estructura con assert, y muestra pila: OK, cola: OK, abb: OK y Todas las pruebas pasaron.'
   - 'Los cuatro .c compilan sin advertencias por separado con gcc -std=c23 -Wall -Wextra -Wpedantic -c y se enlazan en el ejecutable pruebas; la versión compilada con -g -fsanitize=address termina sin ningún informe.'
 exampleOutput: |
@@ -87,14 +88,14 @@ assert(ok);                         // solo la comprobación, dentro
    ```
 
    - `cola.h`: `NodoCola` y `Cola` (con `frente`, `final` y `cantidad`, y el invariante escrito en un comentario), y `cola_iniciar`, `cola_encolar`, `cola_desencolar`, `cola_ver_frente`, `cola_cantidad` y `cola_destruir`.
-   - `abb.h`: `NodoAbb` y `Abb` (con `raiz` y `cantidad`), y `abb_iniciar`, `bool abb_insertar(Abb *arbol, int dato)`, `bool abb_contiene(const Abb *arbol, int dato)`, `size_t abb_cantidad(const Abb *arbol)`, `size_t abb_altura(const Abb *arbol)` (vacío: 0; un nodo: 1), `size_t abb_inorden(const Abb *arbol, int destino[], size_t capacidad)` y `abb_destruir`. Las funciones recursivas auxiliares que reciben un `NodoAbb *` quedan en `abb.c` como `static`: no son parte de la interfaz.
+   - `abb.h`: `NodoAbb` y `Abb` (con `raiz` y `cantidad`), y `abb_iniciar`, `bool abb_insertar(Abb *arbol, int dato)`, `bool abb_contiene(const Abb *arbol, int dato)`, `size_t abb_cantidad(const Abb *arbol)`, `size_t abb_altura(const Abb *arbol)` (vacío: 0; un nodo: 1), `size_t abb_inorden(const Abb *arbol, int destino[], size_t capacidad)`, `size_t abb_preorden(const Abb *arbol, int destino[], size_t capacidad)`, `bool abb_minimo(const Abb *arbol, int *dato)`, `bool abb_maximo(const Abb *arbol, int *dato)` y `abb_destruir`. Las funciones recursivas auxiliares que reciben un `NodoAbb *` quedan en `abb.c` como `static`: no son parte de la interfaz.
 
 2. Implementa `pila.c`, `cola.c` y `abb.c` con el código de las lecciones adaptado a estas interfaces.
 
 3. Escribe `pruebas.c`, que incluye solo los tres `.h` y `<assert.h>`, con una función de prueba por estructura. Como mínimo:
    - **pila:** desapilar una pila vacía devuelve `false` y no toca el dato; después de apilar 10, 20 y 30, el tope es 30 y salen 30 y 20 en ese orden; destruir deja la cantidad en 0.
    - **cola:** desencolar una cola vacía devuelve `false`; salen 1 y 2 en el orden en que entraron; al vaciarse, `frente` y `final` son `NULL`; encolar después de vaciarla funciona.
-   - **abb:** insertar 50, 30, 70, 20, 40, 60, 80 y otra vez 40 deja 7 valores y altura 3; contiene 60 y no contiene 65; el inorden tiene 7 valores en orden ascendente; destruir deja la raíz en `NULL`.
+   - **abb:** insertar 50, 30, 70, 20, 40, 60, 80 y otra vez 40 deja 7 valores y altura 3; contiene 60 y no contiene 65; el inorden tiene 7 valores en orden ascendente; el preorden es 50, 30, 20, 40, 70, 60, 80; el mínimo es 20 y el máximo, 80; pedir el mínimo de un árbol vacío devuelve `false`; destruir deja la raíz en `NULL`.
 
 4. Compila cada módulo por separado y enlázalos. Todo debe **compilar sin advertencias**:
 

@@ -3,12 +3,12 @@ course: 'c'
 lesson: 'variables-parametros-y-pasaje'
 slug: 'autoevaluacion-variables-parametros-y-pasaje'
 title: 'Autoevaluación: Variables, parámetros y pasaje'
-description: 'Doce preguntas sobre variables locales y globales, alcance de bloque y de archivo, ocultamiento de nombres, duración automática y estática, variables locales static y el pasaje de argumentos siempre por valor.'
+description: 'Trece preguntas sobre variables locales y globales, alcance de bloque y de archivo, ocultamiento de nombres, duración automática y estática, variables locales static y el pasaje de argumentos siempre por valor.'
 kind: 'quiz'
 order: 1
 lang: 'es'
 published: true
-estimatedMinutes: 20
+estimatedMinutes: 21
 questions:
   - kind: 'true-false'
     id: 'q1'
@@ -281,4 +281,37 @@ questions:
       `ajustar(1)` trabaja con una copia: `(1 + 10) * 2` es 22, y `a` no cambia
       por la llamada. Después, `main` decide asignar: `a = ajustar(22)`, que es
       `(22 + 10) * 2 = 64`. `b` sigue en 22.
+  - kind: 'single-choice'
+    id: 'q13'
+    prompt: '¿Qué muestra este programa?'
+    code: |-
+      #include <stdio.h>
+
+      int total = 0;
+
+      void sumar(int n) {
+          total += n;
+      }
+
+      int main(void) {
+          sumar(5);
+          sumar(3);
+          printf("%d\n", total);
+          return 0;
+      }
+    codeLanguage: 'c'
+    options:
+      - id: 'a'
+        text: '`0`'
+      - id: 'b'
+        text: '`3`'
+      - id: 'c'
+        text: '`5`'
+      - id: 'd'
+        text: '`8`'
+    correctOptionId: 'd'
+    explanation: >-
+      `total` es global: hay un solo objeto y las dos llamadas lo
+      modifican, 0 + 5 + 3 = 8. Esa dependencia oculta es la razón para
+      preferir parámetros y valores de retorno.
 ---

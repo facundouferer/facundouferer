@@ -165,7 +165,8 @@ test('i is born at the entrance of every loop and gone at its exit', () => {
 	assert.deepEqual(values('count'), ['5', '4', '3', '2', '1', '0', '0', '5', '10', '15', '20', '25']);
 	assert.deepEqual(values('offbyone'), ['0', '1', '2', '3', '4', '5', '6']);
 	assert.deepEqual(values('wrap'), ['3', '2', '1', '0', 'max']);
-	assert.deepEqual(values('close'), ['3', '2', '1', '0']);
+	// The failed check `0 > 0` still decrements: i leaves the loop as SIZE_MAX.
+	assert.deepEqual(values('close'), ['3', '2', '1', '0', 'max']);
 	// The cell is born with each loop and leaves with it: never at line 8 or after.
 	assert.ok(has('laps', { do: 'enter', el: 'c-i' }));
 	assert.ok(has('scope', { do: 'exit', el: 'c-i' }));

@@ -3,12 +3,12 @@ course: 'c'
 lesson: 'ordenacion-de-arreglos'
 slug: 'autoevaluacion-ordenacion-de-arreglos'
 title: 'Autoevaluación: Ordenación de arreglos'
-description: 'Doce preguntas sobre el intercambio con variable auxiliar, burbuja con corte temprano, selección e inserción, su complejidad y cantidad de intercambios, estabilidad y ordenamiento de registros por un campo.'
+description: 'Trece preguntas sobre el intercambio con variable auxiliar, burbuja con corte temprano, selección e inserción, su complejidad y cantidad de intercambios, estabilidad y ordenamiento de registros por un campo.'
 kind: 'quiz'
 order: 1
 lang: 'es'
 published: true
-estimatedMinutes: 15
+estimatedMinutes: 16
 questions:
   - kind: 'single-choice'
     id: 'q1'
@@ -285,4 +285,21 @@ questions:
       El estándar no garantiza estabilidad para `qsort`: dos elementos que la
       comparación considera iguales pueden quedar en cualquier orden. Si la
       estabilidad importa, hay que asegurarla de otra forma.
+  - kind: 'single-choice'
+    id: 'q13'
+    prompt: 'Para ordenar un arreglo de `n` elementos en el mismo lugar, ¿cuál de los métodos de la lección (burbuja, selección, inserción) necesita memoria extra que crece con `n`?'
+    options:
+      - id: 'a'
+        text: 'Burbuja.'
+      - id: 'b'
+        text: 'Selección.'
+      - id: 'c'
+        text: 'Inserción.'
+      - id: 'd'
+        text: 'Ninguno: los tres usan unas pocas variables auxiliares, O(1).'
+    correctOptionId: 'd'
+    explanation: >-
+      Los tres mueven los elementos dentro del mismo arreglo. Su
+      complejidad espacial es constante, aunque su tiempo crezca con el
+      cuadrado de `n`.
 ---

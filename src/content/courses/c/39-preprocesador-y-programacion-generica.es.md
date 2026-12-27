@@ -8,7 +8,7 @@ lang: 'es'
 published: true
 ---
 
-> **Ruta opcional de profundización.** Esta lección pertenece al módulo avanzado *C moderno y C23*. No es un requisito para el resto del curso; tómala cuando quieras escribir código reutilizable para varios tipos o entender las macros que encuentras en bibliotecas reales.
+Esta lección continúa el módulo *C moderno y C23*. Te sirve para escribir código reutilizable para varios tipos y para entender las macros que encuentras en bibliotecas reales.
 
 En `compilacion-y-enlazado` viste que el **preprocesador** trabaja antes que el compilador: copia los `#include`, reemplaza las macros y elige qué partes del código se compilan. Hasta ahora lo usaste para constantes y guardas de inclusión. Aquí aprendes a usarlo bien, a reconocer sus trampas y a combinarlo con otras herramientas del lenguaje para escribir código **genérico**: código que sirve para varios tipos sin copiarlo a mano.
 

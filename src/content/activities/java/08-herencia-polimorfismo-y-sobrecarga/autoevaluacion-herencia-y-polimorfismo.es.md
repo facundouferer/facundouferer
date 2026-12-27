@@ -59,6 +59,76 @@ questions:
     explanation: >-
       Verdadero. Si cometemos un error en el nombre o en los tipos de parámetros sin usar `@Override`, el compilador tratará el método como uno nuevo sobrecargado, y la sobrescritura fallará silenciosamente.
   - kind: 'single-choice'
+    id: 'q5'
+    prompt: '¿Qué muestra este programa?'
+    code: |
+      class Vehiculo {
+          void arrancar() { System.out.println("Vehículo en marcha"); }
+      }
+      class Auto extends Vehiculo {
+          @Override
+          void arrancar() {
+              super.arrancar();
+              System.out.println("Auto listo");
+          }
+      }
+      // En main:
+      Vehiculo v = new Auto();
+      v.arrancar();
+    options:
+      - id: 'a'
+        text: 'Solo `Vehículo en marcha`, porque la variable es de tipo `Vehiculo`.'
+      - id: 'b'
+        text: 'Solo `Auto listo`, porque `Auto` sobrescribe el método.'
+      - id: 'c'
+        text: '`Vehículo en marcha` y, en la línea siguiente, `Auto listo`.'
+      - id: 'd'
+        text: 'No compila: un `Auto` no se puede guardar en una variable `Vehiculo`.'
+    correctOptionId: 'c'
+    explanation: >-
+      El objeto real es un `Auto`, así que el despacho dinámico elige `Auto.arrancar()`. Su primera línea, `super.arrancar()`, ejecuta la versión de `Vehiculo`; después se imprime `Auto listo`.
+  - kind: 'single-choice'
+    id: 'q6'
+    prompt: 'La clase `Impresora` declara estos dos métodos. ¿Qué muestra la llamada?'
+    code: |
+      class Impresora {
+          void mostrar(Object o) { System.out.println("Object"); }
+          void mostrar(String s) { System.out.println("String"); }
+      }
+      // En main:
+      Object dato = "hola";
+      new Impresora().mostrar(dato);
+    options:
+      - id: 'a'
+        text: '`String`, porque el objeto guardado es un `String`.'
+      - id: 'b'
+        text: '`Object`, porque la sobrecarga se elige al compilar según el tipo declarado de `dato`.'
+      - id: 'c'
+        text: '`Object` y después `String`.'
+      - id: 'd'
+        text: 'No compila, porque los dos métodos se llaman igual.'
+    correctOptionId: 'b'
+    explanation: >-
+      Son métodos sobrecargados: el compilador elige la firma con el tipo declarado de la variable, que es `Object`. El tipo real del objeto solo interviene en la sobrescritura.
+  - kind: 'single-choice'
+    id: 'q7'
+    prompt: '`Auto` y `Moto` son subclases de `Vehiculo`. ¿Qué ocurre con este código?'
+    code: |
+      Vehiculo v = new Moto();
+      Auto a = (Auto) v;
+    options:
+      - id: 'a'
+        text: 'No compila.'
+      - id: 'b'
+        text: 'Compila y lanza `ClassCastException` al ejecutarse.'
+      - id: 'c'
+        text: 'Compila y `a` queda en `null`.'
+      - id: 'd'
+        text: 'Compila y la moto se convierte en un auto.'
+    correctOptionId: 'b'
+    explanation: >-
+      El compilador acepta el casteo porque un `Vehiculo` podría ser un `Auto`. Al ejecutar, el objeto es una `Moto` y la conversión falla. Por eso se comprueba antes con `if (v instanceof Auto auto)`.
+  - kind: 'single-choice'
     id: 'q8'
     prompt: 'Si tenemos la referencia `Vehiculo v = new Camion();`, y la clase `Camion` declara un método propio `descargarCarga()` que no existe en `Vehiculo`, ¿qué ocurre al escribir `v.descargarCarga();`?'
     options:

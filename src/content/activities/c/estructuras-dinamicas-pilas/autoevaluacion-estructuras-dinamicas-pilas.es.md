@@ -3,12 +3,12 @@ course: 'c'
 lesson: 'estructuras-dinamicas-pilas'
 slug: 'autoevaluacion-estructuras-dinamicas-pilas'
 title: 'Autoevaluación: Pilas'
-description: 'Once preguntas sobre la regla LIFO, la pila enlazada y la pila sobre arreglo dinámico, el error de desapilar una pila vacía, realloc seguro, paréntesis balanceados y el costo de cada operación.'
+description: 'Doce preguntas sobre la regla LIFO, la pila enlazada y la pila sobre arreglo dinámico, el error de desapilar una pila vacía, realloc seguro, paréntesis balanceados y el costo de cada operación.'
 kind: 'quiz'
 order: 1
 lang: 'es'
 published: true
-estimatedMinutes: 20
+estimatedMinutes: 21
 questions:
   - kind: 'single-choice'
     id: 'q1'
@@ -292,4 +292,21 @@ questions:
       Los dos desapilar quitan 9 y después 7, que queda en `x`. Se apila 14
       sobre el 5: el tope es 14 y hay dos elementos. `pila_ver_tope` no quita
       nada.
+  - kind: 'single-choice'
+    id: 'q12'
+    prompt: 'Una pila sobre arreglo duplica su capacidad con `realloc` cuando se llena. ¿Cuánto cuesta apilar?'
+    options:
+      - id: 'a'
+        text: 'Siempre O(n).'
+      - id: 'b'
+        text: 'Siempre O(1), también cuando crece.'
+      - id: 'c'
+        text: 'O(1) en promedio, pero O(n) en la operación que la hace crecer.'
+      - id: 'd'
+        text: 'O(log n).'
+    correctOptionId: 'c'
+    explanation: >-
+      Casi siempre alcanza con escribir en la posición libre. Cuando
+      está llena, puede ser necesario copiar los `n` elementos; al
+      duplicar, eso ocurre cada vez menos y el promedio es constante.
 ---

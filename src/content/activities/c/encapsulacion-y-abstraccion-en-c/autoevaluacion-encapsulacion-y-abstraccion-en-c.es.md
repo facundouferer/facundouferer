@@ -3,12 +3,12 @@ course: 'c'
 lesson: 'encapsulacion-y-abstraccion-en-c'
 slug: 'autoevaluacion-encapsulacion-y-abstraccion-en-c'
 title: 'Autoevaluación: Encapsulación y tipos opacos'
-description: 'Once preguntas sobre tipos incompletos y opacos, funciones de creación y destrucción, propiedad y punteros prestados, invariantes, funciones static y la compilación de un módulo en varios archivos.'
+description: 'Doce preguntas sobre tipos incompletos y opacos, funciones de creación y destrucción, propiedad y punteros prestados, invariantes, funciones static y la compilación de un módulo en varios archivos.'
 kind: 'quiz'
 order: 1
 lang: 'es'
 published: true
-estimatedMinutes: 20
+estimatedMinutes: 21
 questions:
   - kind: 'single-choice'
     id: 'q1'
@@ -219,4 +219,22 @@ questions:
       cuenta exista. Después de `cuenta_destruir`, `nombre` apunta a memoria
       liberada; AddressSanitizer informa `heap-use-after-free`. La corrección es
       usar `nombre` antes de destruir la cuenta.
+  - kind: 'single-choice'
+    id: 'q12'
+    prompt: '¿Qué par de definiciones es correcto?'
+    options:
+      - id: 'a'
+        text: 'Encapsulación: pensar en qué hace el tipo. Abstracción: ocultar sus campos.'
+      - id: 'b'
+        text: 'Encapsulación: solo las operaciones del módulo modifican los datos. Abstracción: usar el tipo pensando en qué hace, no en cómo está hecho.'
+      - id: 'c'
+        text: 'Son dos nombres de lo mismo.'
+      - id: 'd'
+        text: 'Encapsulación: usar `malloc`. Abstracción: usar macros.'
+    correctOptionId: 'b'
+    explanation: >-
+      La encapsulación protege los datos detrás de sus operaciones; la
+      abstracción le da a quien usa el tipo una idea simple de lo que
+      ofrece. En C, las dos se apoyan en separar la interfaz (`.h`) de
+      la implementación (`.c`).
 ---

@@ -3,12 +3,12 @@ course: 'c'
 lesson: 'arreglos-unidimensionales-y-multidimensionales'
 slug: 'autoevaluacion-arreglos-unidimensionales-y-multidimensionales'
 title: 'Autoevaluación: Arreglos'
-description: 'Doce preguntas sobre índices de 0 a n − 1, inicialización parcial y designada, el límite del arreglo, sizeof v / sizeof v[0], arreglos como parámetros con const y matrices en orden por filas.'
+description: 'Trece preguntas sobre índices de 0 a n − 1, inicialización parcial y designada, el límite del arreglo, sizeof v / sizeof v[0], arreglos como parámetros con const y matrices en orden por filas.'
 kind: 'quiz'
 order: 1
 lang: 'es'
 published: true
-estimatedMinutes: 20
+estimatedMinutes: 21
 questions:
   - kind: 'single-choice'
     id: 'q1'
@@ -239,4 +239,20 @@ questions:
       `const` promete que la función solo lee el arreglo. Asignar a un elemento
       rompe esa promesa y es un error de compilación. Usa `const` siempre que la
       función no deba modificar el arreglo.
+  - kind: 'single-choice'
+    id: 'q13'
+    prompt: 'El usuario ingresa una posición `int pos` para el arreglo `int v[5]`. ¿Qué condición la acepta solo si es válida?'
+    options:
+      - id: 'a'
+        text: '`pos <= 5`'
+      - id: 'b'
+        text: '`pos < 5`'
+      - id: 'c'
+        text: '`pos >= 0 && pos < 5`'
+      - id: 'd'
+        text: '`pos > 0 && pos <= 5`'
+    correctOptionId: 'c'
+    explanation: >-
+      Los índices válidos van de 0 a 4. Comprobar solo `pos < 5` deja
+      pasar los negativos, y C no verifica los límites por su cuenta.
 ---

@@ -113,7 +113,7 @@ deliveryTips:
 
 ## Contexto
 
-Es el **proyecto final** de la parte central del curso: una pequeña aplicación de consola para llevar el inventario de un comercio. Reúne todo lo que aprendiste: estructuras, memoria dinámica, cadenas, archivos, validación de entradas, modularización, depuración con sanitizers y pruebas automatizadas.
+Es el **proyecto integrador** de los módulos vistos hasta aquí: una pequeña aplicación de consola para llevar el inventario de un comercio. Reúne todo lo que aprendiste: estructuras, memoria dinámica, cadenas, archivos, validación de entradas, modularización, depuración con sanitizers y pruebas automatizadas.
 
 El enunciado fija lo que se espera; las decisiones de diseño (nombres de funciones, cómo dividir el trabajo entre `main` y el módulo, cómo leer las entradas) son tuyas y forman parte de la evaluación.
 

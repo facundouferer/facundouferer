@@ -3,12 +3,12 @@ course: 'c'
 lesson: 'archivos'
 slug: 'autoevaluacion-archivos'
 title: 'Autoevaluación: Archivos'
-description: 'Once preguntas sobre los modos de fopen, la comprobación de NULL, fclose en todos los caminos, el ciclo de lectura correcto, feof y ferror, fscanf, fread y fwrite, fseek y ftell y la portabilidad de los archivos binarios.'
+description: 'Trece preguntas sobre los modos de fopen, la comprobación de NULL, fclose en todos los caminos, el ciclo de lectura correcto, feof y ferror, fscanf, fread y fwrite, fseek y ftell y la portabilidad de los archivos binarios.'
 kind: 'quiz'
 order: 1
 lang: 'es'
 published: true
-estimatedMinutes: 20
+estimatedMinutes: 22
 questions:
   - kind: 'single-choice'
     id: 'q1'
@@ -296,4 +296,38 @@ questions:
       los finales de línea al escribir y al leer. Con `b` los bytes se leen y
       escriben exactamente como están, así que el programa es correcto en todas
       las plataformas.
+  - kind: 'single-choice'
+    id: 'q12'
+    prompt: 'Un archivo binario empieza con la cantidad `n` de productos. ¿Por qué hay que comprobar `n > MAX_PRODUCTOS` antes de reservar memoria?'
+    options:
+      - id: 'a'
+        text: 'Porque `fread` no puede leer más de `MAX_PRODUCTOS`.'
+      - id: 'b'
+        text: 'Porque `malloc` no acepta variables.'
+      - id: 'c'
+        text: 'Porque el archivo puede estar dañado y `n` tener cualquier valor: no hay que confiar en él.'
+      - id: 'd'
+        text: 'Para que el archivo ocupe menos espacio.'
+    correctOptionId: 'c'
+    explanation: >-
+      Lo que viene de un archivo es una entrada más y se valida. Un `n`
+      absurdo provocaría una reserva enorme o un desborde al
+      multiplicar.
+  - kind: 'single-choice'
+    id: 'q13'
+    prompt: 'La cabecera del archivo dice que hay 3 productos, pero `fread(productos, sizeof *productos, 3, f)` devuelve 2. ¿Qué significa?'
+    options:
+      - id: 'a'
+        text: 'Que todo salió bien: se llegó al final.'
+      - id: 'b'
+        text: 'Que el archivo está incompleto o hubo un error, y la carga debe informarlo.'
+      - id: 'c'
+        text: 'Que cada producto ocupa 2 bytes.'
+      - id: 'd'
+        text: 'Que hay que volver a llamar a `fread` hasta que devuelva 3.'
+    correctOptionId: 'b'
+    explanation: >-
+      `fread` devuelve cuántos elementos completos leyó. Si son menos
+      que los anunciados, los datos no están completos y no se deben
+      aceptar como válidos.
 ---

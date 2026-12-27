@@ -3,12 +3,12 @@ course: 'c'
 lesson: 'operador-ternario'
 slug: 'autoevaluacion-operador-ternario'
 title: 'Autoevaluación: Operador ternario'
-description: 'Once preguntas sobre la sintaxis del operador ternario, su equivalencia con if-else, el valor que produce, cuándo conviene usarlo y cómo detectar errores en expresiones ternarias.'
+description: 'Trece preguntas sobre la sintaxis del operador ternario, su equivalencia con if-else, el valor que produce, cuándo conviene usarlo y cómo detectar errores en expresiones ternarias.'
 kind: 'quiz'
 order: 1
 lang: 'es'
 published: true
-estimatedMinutes: 12
+estimatedMinutes: 14
 questions:
   - kind: 'single-choice'
     id: 'q1'
@@ -217,4 +217,57 @@ questions:
       `cantidad == 1` es verdadero, así que se elige `"artículo"`. Es un uso
       típico del ternario: elegir entre dos valores simples dentro de una
       expresión.
+  - kind: 'single-choice'
+    id: 'q12'
+    prompt: '¿Qué muestra este programa?'
+    code: |-
+      #include <stdio.h>
+
+      int main(void) {
+          int n = 3;
+          printf("%.1f\n", n > 0 ? n : 2.5);
+          return 0;
+      }
+    codeLanguage: 'c'
+    options:
+      - id: 'a'
+        text: '`3`'
+      - id: 'b'
+        text: '`3.0`'
+      - id: 'c'
+        text: '`2.5`'
+      - id: 'd'
+        text: 'No compila, porque los tipos son distintos.'
+    correctOptionId: 'b'
+    explanation: >-
+      Las dos ramas se convierten a un tipo común. Con `int` y `double`,
+      el resultado es `double`: el `3` se convierte en `3.0`.
+  - kind: 'single-choice'
+    id: 'q13'
+    prompt: 'Se quería sumar 500 a `base` solo si hay envío. ¿Qué valor queda en `total`?'
+    code: |-
+      #include <stdio.h>
+
+      int main(void) {
+          int base = 100;
+          int envio = 0;
+          int total = base + envio ? 500 : 0;
+          printf("%d\n", total);
+          return 0;
+      }
+    codeLanguage: 'c'
+    options:
+      - id: 'a'
+        text: '`100`'
+      - id: 'b'
+        text: '`600`'
+      - id: 'c'
+        text: '`0`'
+      - id: 'd'
+        text: '`500`'
+    correctOptionId: 'd'
+    explanation: >-
+      El ternario tiene menos precedencia que `+`: se lee `(base +
+      envio) ? 500 : 0`. Como `100` es distinto de cero, da `500`. La
+      forma correcta es `base + (envio ? 500 : 0)`, que da `100`.
 ---

@@ -3,12 +3,12 @@ course: 'c'
 lesson: 'propiedad-y-errores-de-memoria'
 slug: 'autoevaluacion-propiedad-y-errores-de-memoria'
 title: 'Autoevaluación: Propiedad de la memoria y errores frecuentes'
-description: 'Doce preguntas sobre propiedad y préstamo de memoria, pares crear y destruir, transferencia de propiedad, fugas, doble liberación, uso después de liberar y lectura de informes de AddressSanitizer.'
+description: 'Quince preguntas sobre propiedad y préstamo de memoria, pares crear y destruir, transferencia de propiedad, fugas, doble liberación, uso después de liberar y lectura de informes de AddressSanitizer.'
 kind: 'quiz'
 order: 1
 lang: 'es'
 published: true
-estimatedMinutes: 18
+estimatedMinutes: 21
 questions:
   - kind: 'single-choice'
     id: 'q1'
@@ -271,4 +271,68 @@ questions:
       Una función `destruir_...` que acepta `NULL` simplifica los caminos de
       error: puedes llamarla aunque la creación haya fallado, sin preguntar
       antes.
+  - kind: 'single-choice'
+    id: 'q13'
+    prompt: '¿Qué ocurre con este fragmento?'
+    code: |-
+      int x = 5;
+      free(&x);
+    codeLanguage: 'c'
+    options:
+      - id: 'a'
+        text: 'Libera `x` antes de tiempo, pero es válido.'
+      - id: 'b'
+        text: 'Es comportamiento indefinido: `x` no se reservó con `malloc`, `calloc` ni `realloc`.'
+      - id: 'c'
+        text: '`free` detecta que no es memoria dinámica y no hace nada.'
+      - id: 'd'
+        text: '`x` pasa a valer 0.'
+    correctOptionId: 'b'
+    explanation: >-
+      Solo se puede liberar el puntero que devolvió una función de
+      reserva. Las variables automáticas terminan solas al salir del
+      bloque.
+  - kind: 'single-choice'
+    id: 'q14'
+    prompt: '`p = realloc(p, nuevo);` puede perder memoria. ¿Cuál es la versión correcta?'
+    options:
+      - id: 'a'
+        text: 'Llamar a `free(p)` antes de `realloc`.'
+      - id: 'b'
+        text: 'Guardar el resultado en un puntero temporal y asignarlo a `p` solo si no es `NULL`.'
+      - id: 'c'
+        text: 'Llamar a `realloc` dos veces.'
+      - id: 'd'
+        text: 'Poner `p = NULL` antes de `realloc`.'
+    correctOptionId: 'b'
+    explanation: >-
+      Si `realloc` falla, devuelve `NULL` y el bloque original sigue
+      reservado. Al asignar directamente a `p`, se pierde su única
+      dirección.
+  - kind: 'single-choice'
+    id: 'q15'
+    prompt: 'AddressSanitizer muestra este informe resumido. ¿En qué línea se liberó el bloque?'
+    code: |-
+      ERROR: AddressSanitizer: heap-use-after-free
+      READ of size 4
+          #0 in main notas.c:12
+      freed by thread T0 here:
+          #1 in main notas.c:11
+      previously allocated by thread T0 here:
+          #1 in main notas.c:7
+    codeLanguage: 'bash'
+    options:
+      - id: 'a'
+        text: 'En la 7.'
+      - id: 'b'
+        text: 'En la 12.'
+      - id: 'c'
+        text: 'En la 11.'
+      - id: 'd'
+        text: 'El informe no lo dice.'
+    correctOptionId: 'c'
+    explanation: >-
+      La primera pila muestra el acceso inválido (línea 12); `freed by`,
+      dónde se liberó (línea 11); `previously allocated by`, dónde se
+      reservó (línea 7).
 ---

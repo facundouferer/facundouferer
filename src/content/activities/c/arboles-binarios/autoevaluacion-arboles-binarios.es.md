@@ -3,12 +3,12 @@ course: 'c'
 lesson: 'arboles-binarios'
 slug: 'autoevaluacion-arboles-binarios'
 title: 'Autoevaluación: Árboles Binarios'
-description: 'Doce preguntas sobre la regla del árbol binario de búsqueda, inserción con puntero doble, recorridos, liberación en postorden, altura, eliminación y el costo en árboles balanceados y degenerados.'
+description: 'Quince preguntas sobre la regla del árbol binario de búsqueda, inserción con puntero doble, recorridos, liberación en postorden, altura, eliminación y el costo en árboles balanceados y degenerados.'
 kind: 'quiz'
 order: 1
 lang: 'es'
 published: true
-estimatedMinutes: 25
+estimatedMinutes: 28
 questions:
   - kind: 'single-choice'
     id: 'q1'
@@ -321,4 +321,54 @@ questions:
     explanation: >-
       Cuando el valor es igual al del nodo, `insertar` devuelve `true` sin
       reservar nada: el árbol no cambia. La lección no guarda repetidos.
+  - kind: 'single-choice'
+    id: 'q13'
+    prompt: 'En el árbol que resulta de insertar 50, 30, 70, 20, 40, 60 y 80, ¿qué nodos se visitan al buscar 65?'
+    options:
+      - id: 'a'
+        text: 'Los siete.'
+      - id: 'b'
+        text: '50, 30, 40'
+      - id: 'c'
+        text: '50, 70, 60'
+      - id: 'd'
+        text: '20, 30, 40, 50, 60'
+    correctOptionId: 'c'
+    explanation: >-
+      65 es mayor que 50 (derecha), menor que 70 (izquierda) y mayor que
+      60 (derecha), donde hay `NULL`. Con tres comparaciones se sabe que
+      no está.
+  - kind: 'single-choice'
+    id: 'q14'
+    prompt: '¿Dónde está el mínimo de un árbol binario de búsqueda no vacío?'
+    options:
+      - id: 'a'
+        text: 'Siempre en la raíz.'
+      - id: 'b'
+        text: 'En el nodo al que se llega bajando siempre por la izquierda.'
+      - id: 'c'
+        text: 'En la última hoja insertada.'
+      - id: 'd'
+        text: 'En el nodo al que se llega bajando siempre por la derecha.'
+    correctOptionId: 'b'
+    explanation: >-
+      Los menores están siempre a la izquierda, así que se baja por ahí
+      hasta que no haya hijo izquierdo. El máximo es el caso simétrico,
+      por la derecha.
+  - kind: 'single-choice'
+    id: 'q15'
+    prompt: 'Se insertan 50, 30, 70 y 20, en ese orden. ¿Cuáles son las hojas del árbol?'
+    options:
+      - id: 'a'
+        text: '50 y 30'
+      - id: 'b'
+        text: '30 y 70'
+      - id: 'c'
+        text: 'Solo 20'
+      - id: 'd'
+        text: '20 y 70'
+    correctOptionId: 'd'
+    explanation: >-
+      Una hoja es un nodo sin hijos. 50 es la raíz y tiene dos hijos; 30
+      tiene como hijo a 20; 70 y 20 no tienen ninguno.
 ---

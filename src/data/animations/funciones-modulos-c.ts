@@ -8,7 +8,7 @@ import type { AnimationScript, MotionCue, Subtitle } from './types';
 // real output; the isometric system on the right is the project. The sources stand on the
 // back row, the object files (`.o`) below them and the executable at the bottom. A light blue
 // particle is the build flow, the light blue card is a declaration (the prototype) that is
-// copied into another file, magenta marks what is unresolved and violet what defines,
+// copied into another file, the round tokens are the values of the call that runs, magenta marks what is unresolved and violet what defines,
 // guards or resolves.
 
 const say = (es: string, en: string): Subtitle => ({ text: { es, en } });
@@ -44,9 +44,11 @@ function typeLines(prefix: string, from: number, to: number, at: number, gap: nu
 	return cues;
 }
 
+/** The header is shown first; the prototype is picked out once it is typed. */
+const DECLARE_AT = 2800;
+
 // ─── Captions ───────────────────────────────────────────────────────────────
 const header = timed(
-	say('Tres archivos: `calculadora.h`, `calculadora.c` y `main.c`.', 'Three files: `calculator.h`, `calculator.c` and `main.c`.'),
 	say('El `.h` declara `int sumar(int a, int b);`: un prototipo.', 'The `.h` declares `int add(int a, int b);`: a prototype.'),
 	say('Da el nombre, los tipos de los parámetros y el tipo de retorno.', 'It gives the name, the parameter types and the return type.'),
 );
@@ -56,7 +58,7 @@ const include = timed(
 	say('Con él, el compilador comprueba argumentos y retorno.', 'With it, the compiler checks the arguments and the return type.'),
 );
 const guard = timed(
-	say('Un encabezado puede llegar dos veces a un mismo archivo.', 'A header can reach the same file twice.'),
+	say('Un encabezado puede llegar dos veces.', 'A header can arrive twice.'),
 	say('La primera vez, `#ifndef` ve que el nombre no existe y lo define.', 'The first time, `#ifndef` sees the name is new and defines it.'),
 	say('La segunda, `CALCULADORA_H` ya existe: se salta hasta `#endif`.', 'The second time, `CALCULATOR_H` exists: it skips to `#endif`.'),
 );
@@ -68,7 +70,11 @@ const compile = timed(
 const link = timed(
 	say('El enlazador une los `.o` y busca lo que `main.o` necesita.', 'The linker joins the `.o` files and looks for what `main.o` needs.'),
 	say('Halla `sumar` en `calculadora.o` y resuelve la referencia.', 'It finds `add` in `calculator.o` and resolves the reference.'),
-	say('Resultado: un ejecutable que imprime `5 + 3 = 8`.', 'Result: an executable that prints `5 + 3 = 8`.'),
+);
+const call = timed(
+	say('`main` llama a `sumar`: los argumentos 5 y 3 se copian en `a` y `b`.', '`main` calls `add`: the arguments 5 and 3 are copied into `a` and `b`.'),
+	say('El cuerpo calcula `a + b` y `return` devuelve 8 a quien la llamó.', 'The body computes `a + b` and `return` hands 8 back to the caller.'),
+	say('Vuelve a `main`, que imprime `5 + 3 = 8`.', 'Back in `main`, it prints `5 + 3 = 8`.'),
 );
 const missing = timed(
 	say('Si olvidas `calculadora.o`, `main.o` ya compiló bien.', 'If you leave out `calculator.o`, `main.o` already compiled fine.'),
@@ -78,11 +84,11 @@ const missing = timed(
 const contract = timed(
 	say('El `.h` es la interfaz: lo que el módulo ofrece.', 'The `.h` is the interface: what the module offers.'),
 	say('El `.c` es la implementación: cómo se cumple.', 'The `.c` is the implementation: how it is fulfilled.'),
-	say('Si solo cambia el `.c`, `main.c` no cambia: se recompila `calculadora.c`.', 'If only the `.c` changes, `main.c` does not: `calculator.c` is rebuilt.'),
+	say('Si solo cambia el `.c`, `main.c` queda igual.', 'If only the `.c` changes, `main.c` stays as it is.'),
 );
 const hidden = timed(
 	say('`cuadrado` es `static`: solo se ve dentro de `calculadora.c`.', '`square` is `static`: it is visible only inside `calculator.c`.'),
-	say('No está en el `.h` y el enlazador no se la ofrece a `main.o`.', 'It is not in the `.h` and the linker does not offer it to `main.o`.'),
+	say('El enlazador no se la ofrece a `main.o`.', 'The linker does not offer it to `main.o`.'),
 	say('Regla: lo que no figura en el `.h` debería ser `static`.', 'Rule of thumb: whatever is not in the `.h` should be `static`.'),
 );
 
@@ -111,17 +117,17 @@ export const script: AnimationScript = {
 					{ at: 700, do: 'enter', el: 'z-m' },
 					{ at: 900, do: 'enter', el: 'fh' },
 					...typeLines('eh-', 1, 7, 1000, 330, 320),
-					{ at: header.start(1), do: 'camera', to: ['shot-h'], dur: 2600, pad: 0 },
-					{ at: header.start(1) + 300, do: 'enter', el: 'hl' },
-					{ at: header.start(1) + 700, do: 'move', el: 'hl', to: 'lh-4', dur: 800 },
-					{ at: header.start(1) + 1500, do: 'enter', el: 'm-h4' },
-					{ at: header.start(1) + 1600, do: 'enter', el: 'pk-proto' },
-					{ at: header.start(1) + 2300, do: 'move', el: 'hl', to: 'lh-5', dur: 600 },
-					{ at: header.start(1) + 2800, do: 'enter', el: 'm-h5' },
-					{ at: header.start(2) + 100, do: 'pulse', el: 'pk-proto' },
-					{ at: header.start(2) + 300, do: 'enter', el: 'lb-sig' },
-					{ at: header.start(2) + 1400, do: 'enter', el: 'lb-nobody' },
-					{ at: header.start(2) + 2400, do: 'pulse', el: 'pk-proto' },
+					{ at: DECLARE_AT, do: 'camera', to: ['shot-h'], dur: 2600, pad: 0 },
+					{ at: DECLARE_AT + 300, do: 'enter', el: 'hl' },
+					{ at: DECLARE_AT + 700, do: 'move', el: 'hl', to: 'lh-4', dur: 800 },
+					{ at: DECLARE_AT + 1500, do: 'enter', el: 'm-h4' },
+					{ at: DECLARE_AT + 1600, do: 'enter', el: 'pk-proto' },
+					{ at: DECLARE_AT + 2300, do: 'move', el: 'hl', to: 'lh-5', dur: 600 },
+					{ at: DECLARE_AT + 2800, do: 'enter', el: 'm-h5' },
+					{ at: header.start(1) + 100, do: 'pulse', el: 'pk-proto' },
+					{ at: header.start(1) + 300, do: 'enter', el: 'lb-sig' },
+					{ at: header.start(1) + 1400, do: 'enter', el: 'lb-nobody' },
+					{ at: header.start(1) + 2400, do: 'pulse', el: 'pk-proto' },
 				),
 			},
 		},
@@ -263,17 +269,64 @@ export const script: AnimationScript = {
 					{ at: link.start(1) + 1500, do: 'exit', el: 'ch-ref' },
 					{ at: link.start(1) + 1700, do: 'enter', el: 'ch-res' },
 					{ at: link.start(1) + 2200, do: 'pulse', el: 'ch-res' },
-					{ at: link.start(2), do: 'move', el: 'p', to: 'a-x', dur: 1000 },
-					{ at: link.start(2) + 200, do: 'type', el: 'rb-1', dur: 700 },
-					{ at: link.start(2) + 1000, do: 'type', el: 'rb-2', dur: 800 },
-					{ at: link.start(2) + 1800, do: 'type', el: 'rb-3', dur: 900 },
-					{ at: link.start(2) + 1900, do: 'enter', el: 'ch-run' },
-					{ at: link.start(2) + 2000, do: 'flow', el: 'rt-oc-x' },
-					{ at: link.start(2) + 2000, do: 'flow', el: 'rt-om-x' },
-					{ at: link.start(2) + 2200, do: 'pulse', el: 'z-x' },
+					{ at: link.start(1) + 2400, do: 'move', el: 'p', to: 'a-x', dur: 1000 },
+					{ at: link.start(1) + 2600, do: 'flow', el: 'rt-oc-x' },
+					{ at: link.start(1) + 2600, do: 'flow', el: 'rt-om-x' },
+					{ at: link.start(1) + 3200, do: 'pulse', el: 'z-x' },
 				),
 			},
 		},
+		// ─── The call the executable makes: arguments in, result back ──────
+		{
+			id: 'call',
+			chapter: 'linker',
+			scene: 'project',
+			title: { es: 'La llamada: copiar, calcular, devolver', en: 'The call: copy, compute, return' },
+			subtitles: call.list,
+			motion: {
+				cues: seq(
+					shot(0, 'shot-call', 1800),
+					{ at: 0, do: 'exit', el: 'pk-proto' },
+					{ at: 0, do: 'exit', el: 'pk-copy' },
+					{ at: 0, do: 'exit', el: 'rt-inc' },
+					{ at: 200, do: 'type', el: 'rb-1', dur: 700 },
+					{ at: 300, do: 'enter', el: 'hl' },
+					{ at: 300, do: 'move', el: 'hl', to: 'lm-5', dur: 500 },
+					{ at: 600, do: 'enter', el: 'vars-main' },
+					{ at: 700, do: 'enter', el: 'lb-main' },
+					{ at: 900, do: 'enter', el: 'vars-add' },
+					{ at: 1000, do: 'enter', el: 'lb-param' },
+					{ at: 1100, do: 'move', el: 'p', to: 'a-m8', dur: 800 },
+					{ at: 1200, do: 'move', el: 'hl', to: 'lm-8', dur: 600 },
+					{ at: 1800, do: 'enter', el: 'on-m8' },
+					// The copies leave; the values in main stay where they are.
+					{ at: 2200, do: 'enter', el: 'tv-a' },
+					{ at: 2400, do: 'enter', el: 'tv-b' },
+					{ at: 2500, do: 'draw', el: 'rt-args', dur: 900 },
+					{ at: 2700, do: 'move', el: 'tv-a', to: 'a-pa', dur: 1600 },
+					{ at: 3100, do: 'move', el: 'tv-b', to: 'a-pb', dur: 1600 },
+					{ at: 3200, do: 'exit', el: 'fm' },
+					{ at: 3200, do: 'move', el: 'tabs', to: 'tb-c', dur: 700 },
+					{ at: 3500, do: 'enter', el: 'fc' },
+					{ at: 3800, do: 'move', el: 'hl', to: 'lc-7', dur: 600 },
+					{ at: 4000, do: 'move', el: 'p', to: 'a-c7', dur: 1100 },
+					{ at: call.start(1), do: 'move', el: 'hl', to: 'lc-8', dur: 600 },
+					{ at: call.start(1) + 500, do: 'enter', el: 'ch-expr' },
+					{ at: call.start(1) + 1800, do: 'enter', el: 'tv-r' },
+					{ at: call.start(1) + 2200, do: 'draw', el: 'rt-ret', dur: 1000 },
+					{ at: call.start(1) + 2300, do: 'move', el: 'tv-r', to: 'a-ret', dur: 1800 },
+					{ at: call.start(2), do: 'exit', el: 'fc' },
+					{ at: call.start(2), do: 'move', el: 'tabs', to: 'tb-m', dur: 700 },
+					{ at: call.start(2) + 300, do: 'enter', el: 'fm' },
+					{ at: call.start(2) + 400, do: 'move', el: 'hl', to: 'lm-8', dur: 600 },
+					{ at: call.start(2) + 500, do: 'move', el: 'p', to: 'a-m8', dur: 900 },
+					{ at: call.start(2) + 1400, do: 'type', el: 'rb-2', dur: 700 },
+					{ at: call.start(2) + 1900, do: 'enter', el: 'ch-run' },
+					{ at: call.start(2) + 2100, do: 'type', el: 'rb-3', dur: 800 },
+				),
+			},
+		},
+
 		// ─── Scene 5. An undefined symbol ───────────────────────────────────
 		{
 			id: 'missing',
@@ -284,8 +337,7 @@ export const script: AnimationScript = {
 			motion: {
 				cues: seq(
 					shot(0, 'shot-obj', 2000),
-					{ at: 0, do: 'exit', el: 'co-b' },
-					{ at: 0, do: 'exit', el: 'ch-run' },
+					...['co-b', 'ch-run', 'hl', 'on-m8', 'vars-main', 'vars-add', 'lb-main', 'lb-param', 'tv-a', 'tv-b', 'tv-r', 'ch-expr', 'rt-args', 'rt-ret'].map((el): MotionCue => ({ at: 0, do: 'exit', el })),
 					{ at: 0, do: 'exit', el: 'rt-res' },
 					{ at: 0, do: 'exit', el: 'ch-res' },
 					{ at: 0, do: 'exit', el: 'rt-oc-x' },
@@ -336,6 +388,9 @@ export const script: AnimationScript = {
 					{ at: 1000, do: 'draw', el: 'rt-oc-x', dur: 800 },
 					{ at: 1000, do: 'draw', el: 'rt-om-x', dur: 800 },
 					{ at: 900, do: 'enter', el: 'hl' },
+					{ at: 1000, do: 'enter', el: 'pk-proto' },
+					{ at: 1000, do: 'enter', el: 'pk-copy' },
+					{ at: 1000, do: 'enter', el: 'rt-inc' },
 					{ at: 1000, do: 'move', el: 'hl', to: 'lh-4', dur: 800 },
 					{ at: contract.start(0) + 1700, do: 'enter', el: 'lb-iface' },
 					{ at: contract.start(0) + 1900, do: 'pulse', el: 'z-h' },
@@ -378,8 +433,8 @@ export const script: AnimationScript = {
 					{ at: hidden.start(2) + 500, do: 'move', el: 'p', to: 'a-c11', dur: 1200 },
 					{ at: hidden.start(2) + 1700, do: 'move', el: 'p', to: 'a-c3', dur: 1000 },
 					{ at: hidden.start(2) + 2200, do: 'move', el: 'hl', to: 'lc-3', dur: 600 },
-					{ at: hidden.start(2) + 2900, do: 'camera', to: ['shot-all'], dur: 3200, pad: 0 },
-					{ at: hidden.start(2) + 3000, do: 'pulse', el: 'z-c' },
+					{ at: hidden.start(2) + 2000, do: 'camera', to: ['shot-all'], dur: 2200, pad: 0 },
+					{ at: hidden.start(2) + 2100, do: 'pulse', el: 'z-c' },
 				),
 			},
 		},

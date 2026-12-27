@@ -3,12 +3,12 @@ course: 'c'
 lesson: 'procesos-y-estados'
 slug: 'autoevaluacion-procesos-y-estados'
 title: 'Autoevaluación: Secuencia de Acciones'
-description: 'Once preguntas sobre procesos, acciones y estados, composición secuencial, seguimiento del estado de las variables paso a paso y refinamiento sucesivo.'
+description: 'Catorce preguntas sobre procesos, acciones y estados, composición secuencial, seguimiento del estado de las variables paso a paso y refinamiento sucesivo.'
 kind: 'quiz'
 order: 1
 lang: 'es'
 published: true
-estimatedMinutes: 15
+estimatedMinutes: 18
 questions:
   - kind: 'single-choice'
     id: 'q1'
@@ -211,4 +211,66 @@ questions:
       Entre el estado inicial y el final, cada acción deja al programa en un
       estado intermedio. Saber en qué estado está el programa en cada paso es lo
       que te permite entender qué está pasando.
+  - kind: 'single-choice'
+    id: 'q12'
+    prompt: '¿Cuál de estas descripciones es un algoritmo?'
+    options:
+      - id: 'a'
+        text: '«Calcular el promedio de la mejor manera posible».'
+      - id: 'b'
+        text: '«1. Leer dos notas. 2. Sumarlas. 3. Dividir la suma por 2. 4. Mostrar el resultado».'
+      - id: 'c'
+        text: '«Sumar notas para siempre».'
+      - id: 'd'
+        text: '«Tener un buen promedio».'
+    correctOptionId: 'b'
+    explanation: >-
+      Un algoritmo es una secuencia finita y ordenada de acciones
+      precisas. Las otras opciones son un objetivo, una indicación
+      ambigua o un proceso que nunca termina.
+  - kind: 'single-choice'
+    id: 'q13'
+    prompt: 'Un programa pide la base y la altura de un rectángulo y muestra su área. ¿Cómo se reparten entrada, proceso y salida?'
+    options:
+      - id: 'a'
+        text: 'Entrada: base y altura. Proceso: multiplicarlas. Salida: el área.'
+      - id: 'b'
+        text: 'Entrada: el área. Proceso: dividirla. Salida: base y altura.'
+      - id: 'c'
+        text: 'Entrada: base. Proceso: leer la altura. Salida: la multiplicación escrita.'
+      - id: 'd'
+        text: 'Entrada: el programa. Proceso: compilarlo. Salida: el ejecutable.'
+    correctOptionId: 'a'
+    explanation: >-
+      La entrada son los datos que el programa necesita; el proceso, las
+      acciones que los transforman; la salida, el resultado que se
+      muestra.
+  - kind: 'single-choice'
+    id: 'q14'
+    prompt: '¿Cuáles son los valores de `a` y `b` en el estado final, justo antes de `return 0;`?'
+    code: |-
+      #include <stdio.h>
+
+      int main(void) {
+          int a = 3;
+          int b = 5;
+          a = a + b;
+          b = a - b;
+          printf("%d %d\n", a, b);
+          return 0;
+      }
+    codeLanguage: 'c'
+    options:
+      - id: 'a'
+        text: '`a = 3`, `b = 5`'
+      - id: 'b'
+        text: '`a = 8`, `b = 5`'
+      - id: 'c'
+        text: '`a = 8`, `b = 3`'
+      - id: 'd'
+        text: '`a = 3`, `b = 8`'
+    correctOptionId: 'c'
+    explanation: >-
+      La traza: `a = 3, b = 5` al inicio; `a = 3 + 5 = 8`; por último `b
+      = 8 - 5 = 3`. El estado final es `a = 8, b = 3`.
 ---

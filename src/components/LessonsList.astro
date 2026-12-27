@@ -19,9 +19,11 @@ type Props = {
 	currentSlug?: string;
 	variant?: 'cards' | 'list';
 	roadmap?: ResolvedRoadmapNode[];
+	/** Heading tag of the card titles: `h4` when the cards sit under a module heading. */
+	cardHeading?: 'h3' | 'h4';
 };
 
-const { lessons, courseSlug, locale, currentSlug, variant = 'cards', roadmap } = Astro.props;
+const { lessons, courseSlug, locale, currentSlug, variant = 'cards', roadmap, cardHeading: CardHeading = 'h3' } = Astro.props;
 const t = useTranslations(locale);
 
 /** Accessible label for the animation-count badge, e.g. "1 animación". */
@@ -77,7 +79,7 @@ function nodeContainsSlug(node: ResolvedRoadmapNode, slug: string | undefined): 
 								</span>
 								<span class="tag tag-accent">{lesson.order}</span>
 							</div>
-							<h3 class="card-title">{lesson.title}</h3>
+							<CardHeading class="card-title">{lesson.title}</CardHeading>
 							{lesson.description && <p class="card-body">{lesson.description}</p>}
 							<div
 								class:list={[
@@ -458,20 +460,9 @@ function nodeContainsSlug(node: ResolvedRoadmapNode, slug: string | undefined): 
 		padding: 0;
 		margin: 0;
 		display: grid;
-		grid-template-columns: 1fr;
+		/* As many columns as fit: the grid also lives next to the course sidebar. */
+		grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr));
 		gap: var(--space-4);
-	}
-
-	@media (min-width: 640px) {
-		.lessons-cards-grid {
-			grid-template-columns: repeat(2, 1fr);
-		}
-	}
-
-	@media (min-width: 900px) {
-		.lessons-cards-grid {
-			grid-template-columns: repeat(3, 1fr);
-		}
 	}
 
 	.lesson-card-item {

@@ -3,12 +3,12 @@ course: 'c'
 lesson: 'sentencia-switch-y-bloques-de-codigo'
 slug: 'autoevaluacion-sentencia-switch-y-bloques-de-codigo'
 title: 'Autoevaluación: Switch y Bloques'
-description: 'Once preguntas sobre switch, case, break y default, la caída al caso siguiente, casos agrupados, bloques de código y las instrucciones que alteran el flujo.'
+description: 'Quince preguntas sobre switch, case, break y default, la caída al caso siguiente, casos agrupados, bloques de código y las instrucciones que alteran el flujo.'
 kind: 'quiz'
 order: 1
 lang: 'es'
 published: true
-estimatedMinutes: 15
+estimatedMinutes: 19
 questions:
   - kind: 'single-choice'
     id: 'q1'
@@ -250,4 +250,85 @@ questions:
     explanation: >-
       `return` finaliza la función actual; en `main`, eso termina el programa.
       `break` solo sale del `switch` y `continue` pertenece a los ciclos.
+  - kind: 'single-choice'
+    id: 'q12'
+    prompt: 'Si `limite` es una variable `int`, ¿qué etiqueta **no** es válida en un `switch`?'
+    options:
+      - id: 'a'
+        text: '`case 3:`'
+      - id: 'b'
+        text: '`case ''a'':`'
+      - id: 'c'
+        text: '`case limite:`'
+      - id: 'd'
+        text: '`case 2 + 1:`'
+    correctOptionId: 'c'
+    explanation: >-
+      Cada `case` necesita una expresión constante entera, conocida al
+      compilar. Una variable común no lo es; `3`, `'a'` y `2 + 1` sí.
+  - kind: 'single-choice'
+    id: 'q13'
+    prompt: '¿Qué indica `[[fallthrough]];` al final de un `case`?'
+    options:
+      - id: 'a'
+        text: 'Que el `switch` termina ahí.'
+      - id: 'b'
+        text: 'Que la caída al siguiente `case` es intencional.'
+      - id: 'c'
+        text: 'Que se vuelve al primer `case`.'
+      - id: 'd'
+        text: 'Que el `case` está vacío y se ignora.'
+    correctOptionId: 'b'
+    explanation: >-
+      No cambia lo que hace el programa: le dice al compilador y a quien
+      lee que la falta de `break` es a propósito, y así no aparece la
+      advertencia. Es estándar desde C23.
+  - kind: 'single-choice'
+    id: 'q14'
+    prompt: '¿Qué muestra este programa?'
+    code: |-
+      #include <stdio.h>
+
+      int main(void) {
+          int x = 10;
+
+          {
+              int x = 20;
+              printf("%d ", x);
+          }
+          printf("%d\n", x);
+          return 0;
+      }
+    codeLanguage: 'c'
+    options:
+      - id: 'a'
+        text: '`20 20`'
+      - id: 'b'
+        text: '`10 10`'
+      - id: 'c'
+        text: '`20 10`'
+      - id: 'd'
+        text: 'No compila: `x` está declarada dos veces.'
+    correctOptionId: 'c'
+    explanation: >-
+      El bloque interno declara otra variable `x` que oculta a la
+      externa mientras dura el bloque. Al salir, esa variable desaparece
+      y vuelve a verse la externa, que nunca cambió.
+  - kind: 'single-choice'
+    id: 'q15'
+    prompt: '¿Por qué conviene encerrar entre llaves el código de un `case` que declara una variable?'
+    options:
+      - id: 'a'
+        text: 'Porque sin llaves el `break` no funciona.'
+      - id: 'b'
+        text: 'Porque todo el `switch` es un único bloque y, sin llaves, el alcance de esa variable llega a los `case` siguientes.'
+      - id: 'c'
+        text: 'Porque las llaves reemplazan al `break`.'
+      - id: 'd'
+        text: 'Porque `case` solo acepta una instrucción.'
+    correctOptionId: 'b'
+    explanation: >-
+      Las etiquetas `case` no crean un bloque. Con llaves propias, la
+      variable existe solo en su caso y no queda visible, sin
+      inicializar, en los demás.
 ---

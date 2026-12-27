@@ -169,7 +169,7 @@ C también se asocia fuertemente con este paradigma. Lo vas a notar mejor cuando
 
 En este paradigma, los programas se organizan alrededor de **objetos** que combinan datos y comportamiento.
 
-Lenguajes como Java o C# son muy conocidos por usar este enfoque. C **no** es un lenguaje orientado a objetos; en el módulo complementario del curso verás cómo se pueden aplicar algunas de esas ideas de diseño en C, y cuáles son sus límites.
+Lenguajes como Java o C# son muy conocidos por usar este enfoque. C **no** es un lenguaje orientado a objetos; en el último módulo del curso verás cómo se pueden aplicar algunas de esas ideas de diseño en C, y cuáles son sus límites.
 
 ### 4. Paradigma funcional
 
@@ -222,9 +222,9 @@ El curso avanza en tres niveles:
 
 1. **Aprender a programar** (módulos 1 y 2): lógica, algoritmos, datos y control de flujo.
 2. **Dominar C** (módulos 3 a 8): funciones, tipos derivados, punteros, memoria, biblioteca estándar y organización modular.
-3. **Práctica profesional** (módulos 9 a 11): depuración, pruebas, portabilidad, herramientas y C moderno.
+3. **Práctica profesional** (módulos 9 a 11): depuración, pruebas, portabilidad, herramientas, C moderno y diseño de software en C.
 
-Los dos últimos módulos, **C moderno y C23** y **Diseño de software en C**, son **opcionales**: profundizan para quien quiere ir más allá, pero no son requisito para completar el curso.
+Los dos últimos módulos, **C moderno y C23** y **Diseño de software en C**, son **parte del curso**: retoman lo aprendido en los módulos anteriores para escribir C actual y organizar programas grandes.
 
 Cada lección empieza con sus objetivos y requisitos previos y termina con ejercicios prácticos resueltos. Además, cada lección tiene una autoevaluación y un proyecto para practicar.
 
@@ -361,7 +361,7 @@ En C, las sentencias terminan con `;`. Ese punto y coma no es decorativo: forma 
 
 `return 0;` indica que `main` terminó y devolvió el valor `0`.
 
-Ese valor se entrega al sistema operativo, y `0` es la convención para decir "todo salió bien". `return` no muestra nada en pantalla. Por eso `main` termina con `return 0;`.
+Ese valor se entrega al sistema operativo, y `0` es la convención para decir "todo salió bien". Se llama **estado de salida**: en la terminal, después de ejecutar el programa, puedes verlo con `echo $?`. `return` no muestra nada en pantalla. Por eso `main` termina con `return 0;`.
 
 ## Comentarios en C
 

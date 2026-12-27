@@ -31,7 +31,7 @@ test('script is valid: six scenes played as motion steps on one canvas', () => {
 	);
 	assert.deepEqual(
 		script.steps.map((step) => step.id),
-		['read', 'invalid', 'discard', 'retry', 'leftover', 'format', 'double', 'close'],
+		['read', 'invalid', 'discard', 'retry', 'leftover', 'char', 'format', 'double', 'close'],
 	);
 	for (const step of script.steps) {
 		assert.equal(step.scene, 'journey', `${step.id} plays on the single canvas`);
@@ -104,6 +104,9 @@ test('narration answers the six questions of the film in neutral Spanish', () =>
 		'un ciclo de `getchar`',
 		'un carácter por vuelta',
 		'descartar la línea es la receta',
+		// Why the space before `%c`?
+		'`%c` no salta espacios',
+		'descarta ese `\\n`',
 		// What does a specifier do?
 		'según cada especificador',
 		'rellenando con espacios',
@@ -134,6 +137,8 @@ test('the English narration answers the same questions', () => {
 		'a `getchar` loop',
 		'one character per turn',
 		'discarding the line is the recipe',
+		'`%c` does not skip spaces',
+		'discards that `\\n`',
 		'according to each specifier',
 		'padding with spaces',
 		'2 decimals',
@@ -191,6 +196,15 @@ test('each run does what the program does with its input', () => {
 	assert.ok(has('leftover', { do: 'enter', el: 'v-d12' }) && has('leftover', { do: 'enter', el: 'zone-d' }));
 	assert.ok(visited('leftover').includes('a-d12') && !visited('leftover').includes('a-d8'));
 
+	// %c takes the newline %d left; with " %c" the same newline is skipped and the letter is read.
+	assert.deepEqual(moved('char', 't-g1'), ['k-g-cell']);
+	assert.deepEqual(moved('char', 't-g2'), ['k-gi-cell', 's-g-2'], 'the newline goes into the cell, then the run is replayed');
+	assert.deepEqual(moved('char', 't-g3'), ['k-gi-cell']);
+	assert.deepEqual(moved('char', 't-g4'), [], 'the last newline stays');
+	const order = cues.char.filter((cue) => cue.do === 'enter' && ['v-gin', 'pg-h', 'skip-g', 'v-gim'].includes(cue.el)).map((cue) => cue.el);
+	assert.deepEqual(order, ['v-gin', 'pg-h', 'skip-g', 'v-gim']);
+	assert.deepEqual(cues.char.filter((cue) => cue.do === 'type').map((cue) => cue.el), ['out-g1', 'out-g2', 'out-g3', 'out-h1']);
+
 	// printf: the six lines in order, each one types its row of the output, then the return.
 	assert.deepEqual(visited('format'), ['a-e5', 'a-e6', 'a-e7', 'a-e8', 'a-e9', 'a-e10']);
 	const typed = cues.format.filter((cue) => cue.do === 'type').map((cue) => cue.el);
@@ -223,8 +237,9 @@ test('every scene and cue target exists in the component', async () => {
 		d: { keys: read, tiles: 6, slots: 6 },
 		e: { keys: ['4', '5', '6', '7', '8', '9', '10'], tiles: 0, slots: 0 },
 		f: { keys: read, tiles: 5, slots: 5 },
+		g: { keys: ['4', '8', '13', '17'], tiles: 4, slots: 4 },
 	};
-	const generated = new Set(['hl', 'p', 'pg-a', 'pg-c', 'pg-e', 'pg-f', 'k-c-cc']);
+	const generated = new Set(['hl', 'p', 'pg-a', 'pg-c', 'pg-e', 'pg-f', 'pg-g', 'pg-h', 'k-c-cc', 'k-gi-cell', 'run-g-1', 'run-g-2', 'run-g-3']);
 	for (const [d, spec] of Object.entries(districts)) {
 		generated.add(`dist-${d}`).add(`shot-${d}`).add(`tag-${d}`).add(`k-${d}-cell`);
 		for (const key of spec.keys) for (const prefix of ['m-', 'on-', 'a-']) generated.add(`${prefix}${d}${key}`);
@@ -289,6 +304,10 @@ test('the code in the canvas is the lesson programs and their real output', asyn
 		"text: '[    3.14]'",
 		"text: '[8]'",
 		"t('Altura en metros: 1.75 m', 'Height in meters: 1.75 m')",
+		"charProgram('%c',",
+		"charProgram(' %c',",
+		'`    if (scanf("${spec}", &${names.initial}) != 1) {   // ${note}`',
+		"t('Cantidad de ruedas: Inicial de la marca: Ruedas: 4, inicial: M', 'Number of wheels: Brand initial: Wheels: 4, initial: M')",
 	]) {
 		assert.ok(component.includes(fragment), `missing code fragment: ${fragment}`);
 	}

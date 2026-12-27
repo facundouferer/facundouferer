@@ -137,3 +137,29 @@ test('resolveRoadmap throws when a node declares neither lessons nor children', 
 		/must declare either/i,
 	);
 });
+
+test('getLessonModules flattens nested modules in order and keeps every lesson once', () => {
+	const lessons = [fakeLesson('a', 1), fakeLesson('b', 2), fakeLesson('c', 3)];
+	const roadmap = [
+		{ title: 'Uno', title_en: 'One', description: 'D', description_en: 'D', lessons: ['a'] },
+		{
+			title: 'Dos',
+			title_en: 'Two',
+			children: [
+				{ title: 'Dos A', title_en: 'Two A', lessons: ['b'] },
+				{ title: 'Dos B', title_en: 'Two B', lessons: ['c'] },
+			],
+		},
+	];
+	const modules = roadmapModule.getLessonModules(roadmapModule.resolveRoadmap(roadmap, lessons, 'es', 'demo'));
+	assert.deepEqual(
+		modules.map(({ step, title, parentTitle, slugs }) => [step, title, parentTitle, slugs]),
+		[
+			['1', 'Uno', undefined, ['a']],
+			['2.1', 'Dos A', 'Dos', ['b']],
+			['2.2', 'Dos B', 'Dos', ['c']],
+		],
+	);
+	assert.equal(modules[0].description, 'D');
+	assert.deepEqual(roadmapModule.getLessonModules(undefined), []);
+});

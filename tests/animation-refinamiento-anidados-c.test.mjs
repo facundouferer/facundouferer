@@ -165,6 +165,8 @@ test('the trace follows the lesson: i waits for the inner loop, j restarts, the 
 	// The flag turns true before break, and the outer condition is read after it.
 	const at = (el) => cues.found.find((cue) => cue.do === 'enter' && cue.el === el).at;
 	assert.ok(at('fv-1') < at('hx-15'));
+	assert.ok(at('hx-15') < at('iv-7'), 'the outer i++ runs after break');
+	assert.ok(at('iv-7') < at('on-f9'), 'and before the outer condition is checked');
 	assert.ok(at('hx-15') < at('lb-gate'));
 	assert.ok(at('lb-gate') < cues.found.find((cue) => cue.do === 'type' && cue.el === 'out-f1').at);
 });

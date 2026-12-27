@@ -3,12 +3,12 @@ course: 'c'
 lesson: 'pruebas-estilo-y-portabilidad'
 slug: 'autoevaluacion-pruebas-estilo-y-portabilidad'
 title: 'Autoevaluación: Pruebas, estilo y portabilidad'
-description: 'Doce preguntas sobre pruebas unitarias con assert, ejecutores de pruebas, casos límite, estilo, enteros de ancho fijo, orden de bytes, Makefile y control de versiones, con código para leer y errores para detectar.'
+description: 'Quince preguntas sobre pruebas unitarias con assert, ejecutores de pruebas, casos límite, estilo, enteros de ancho fijo, orden de bytes, Makefile y control de versiones, con código para leer y errores para detectar.'
 kind: 'quiz'
 order: 1
 lang: 'es'
 published: true
-estimatedMinutes: 20
+estimatedMinutes: 23
 questions:
   - kind: 'single-choice'
     id: 'q1'
@@ -244,4 +244,55 @@ questions:
       Casi siempre el tiempo se va en un lugar distinto del que se imagina.
       Medir antes de optimizar evita complicar código que no es el cuello de
       botella.
+  - kind: 'single-choice'
+    id: 'q13'
+    prompt: '¿Qué comprueba una prueba de integración como la del script de la lección?'
+    options:
+      - id: 'a'
+        text: 'Una sola función, aislada del resto.'
+      - id: 'b'
+        text: 'El programa entero: le da una entrada y compara su salida con la esperada.'
+      - id: 'c'
+        text: 'Que el código siga las convenciones de estilo.'
+      - id: 'd'
+        text: 'Que el programa compile en otro sistema.'
+    correctOptionId: 'b'
+    explanation: >-
+      La prueba unitaria se concentra en una función; la de integración
+      usa el programa como lo haría una persona. Si `diff` encuentra
+      diferencias, la prueba falla.
+  - kind: 'single-choice'
+    id: 'q14'
+    prompt: 'Según las convenciones del curso, ¿qué grupo de nombres es correcto para una constante, un tipo y una función de un módulo de listas?'
+    options:
+      - id: 'a'
+        text: '`capacidadMaxima`, `nodo`, `InsertarLista`'
+      - id: 'b'
+        text: '`capacidad_maxima`, `NODO`, `insertar`'
+      - id: 'c'
+        text: '`CAPACIDAD_MAXIMA`, `Nodo`, `lista_insertar`'
+      - id: 'd'
+        text: '`Capacidad_Maxima`, `nodo_t`, `LISTA_INSERTAR`'
+    correctOptionId: 'c'
+    explanation: >-
+      Constantes y macros en mayúsculas, tipos con inicial mayúscula y
+      funciones en minúsculas con el prefijo del módulo. Lo importante
+      es aplicar siempre la misma convención.
+  - kind: 'single-choice'
+    id: 'q15'
+    prompt: '¿Qué debería decir el comentario de una función en su archivo `.h`?'
+    options:
+      - id: 'a'
+        text: 'Cómo está escrita por dentro, línea por línea.'
+      - id: 'b'
+        text: 'La fecha del último cambio.'
+      - id: 'c'
+        text: 'Qué requiere, qué devuelve, cómo informa los errores y quién es dueño de la memoria.'
+      - id: 'd'
+        text: 'Solo su nombre en otras palabras.'
+    correctOptionId: 'c'
+    explanation: >-
+      Ese comentario es el contrato de la función: permite usarla sin
+      leer su implementación y dice exactamente qué deben comprobar las
+      pruebas.
 ---

@@ -84,7 +84,7 @@ test('narration answers the five questions of the film in neutral Spanish', () =
 	for (const concept of [
 		// 1. When is an automatic variable born and when does it die?
 		'duración automática',
-		'nace en su declaración',
+		'nace al entrar al bloque',
 		'en la llave de cierre, `local` muere',
 		'marco',
 		'pila',
@@ -121,7 +121,7 @@ test('the English narration answers the same questions', () => {
 	const all = narration('en');
 	for (const concept of [
 		'automatic storage duration',
-		'born at its declaration',
+		'born on entering the block',
 		'at the closing brace, `local` dies',
 		'static storage',
 		'static storage duration',
@@ -150,11 +150,11 @@ test('frames are pushed on a call and popped on return; static lasts the whole p
 	assert.ok(idsOf(map, 'enter').includes('c-veces'));
 	assert.ok(!idsOf(map, 'enter').includes('fr-main'), 'main has not started yet');
 
-	// One call: a frame above main; local is born at line 5 and dies at the brace of line 9.
+	// One call: a frame above main; local is born with the block, gets 0 at line 5 and dies at the brace of line 9.
 	const call = cuesOf('call');
 	assert.ok(firstAt(call, 'enter', 'fr-call') > firstAt(call, 'enter', 'fr-main'));
 	assert.ok(firstAt(call, 'enter', 'c-local') > firstAt(call, 'enter', 'fr-call'));
-	assert.ok(idsOf(call, 'enter').includes('v-local-0'));
+	assert.ok(firstAt(call, 'enter', 'v-local-0') > firstAt(call, 'enter', 'c-local'), 'the object exists before it gets its value');
 	const atNine = call.find((cue) => cue.do === 'move' && cue.el === 'hl' && cue.to === 'ln-9').at;
 	assert.ok(firstAt(call, 'exit', 'c-local') > atNine, 'local dies at the closing brace');
 	assert.ok(firstAt(call, 'exit', 'fr-call') >= firstAt(call, 'exit', 'c-local'));

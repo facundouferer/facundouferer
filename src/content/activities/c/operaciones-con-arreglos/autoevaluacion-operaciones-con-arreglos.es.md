@@ -3,12 +3,12 @@ course: 'c'
 lesson: 'operaciones-con-arreglos'
 slug: 'autoevaluacion-operaciones-con-arreglos'
 title: 'Autoevaluación: Operaciones con Arreglos'
-description: 'Doce preguntas sobre recorrer hacia atrás con size_t, máximo y mínimo, búsqueda, inversión, inserción y eliminación corriendo elementos, capacidad y cantidad usada, y recorridos de matrices.'
+description: 'Catorce preguntas sobre recorrer hacia atrás con size_t, máximo y mínimo, búsqueda, inversión, inserción y eliminación corriendo elementos, capacidad y cantidad usada, y recorridos de matrices.'
 kind: 'quiz'
 order: 1
 lang: 'es'
 published: true
-estimatedMinutes: 20
+estimatedMinutes: 22
 questions:
   - kind: 'single-choice'
     id: 'q1'
@@ -263,7 +263,7 @@ questions:
     correctOptionId: 'b'
     explanation: >-
       La columna queda fija en 2 (la tercera) y avanza la fila: 8 + 1 + 3 = 12.
-      La suma de la fila 2 sería 18.
+      La suma de la fila 2 sería 17.
   - kind: 'true-false'
     id: 'q10'
     prompt: 'Si el ciclo de `invertir` llegara hasta `n` en lugar de `n / 2`, el arreglo terminaría igual que al principio.'
@@ -316,4 +316,36 @@ questions:
       Sin el caso especial, un arreglo vacío provocaría una división por cero.
       Sin `(double)`, `suma / n` sería una división entera y perdería los
       decimales.
+  - kind: 'single-choice'
+    id: 'q13'
+    prompt: '`a` y `b` son dos `int[4]`. ¿Cómo se copia el contenido de `a` en `b`?'
+    options:
+      - id: 'a'
+        text: '`b = a;`'
+      - id: 'b'
+        text: '`b[4] = a[4];`'
+      - id: 'c'
+        text: 'Con un ciclo que asigna `b[i] = a[i]` para `i` de 0 a 3.'
+      - id: 'd'
+        text: '`b == a;`'
+    correctOptionId: 'c'
+    explanation: >-
+      Un arreglo no se puede asignar completo: `b = a;` no compila, y
+      `a[4]` está fuera de los límites. Se copia elemento por elemento.
+  - kind: 'single-choice'
+    id: 'q14'
+    prompt: 'En `void copiar(const int origen[], int destino[], size_t n)`, ¿por qué solo `origen` es `const`?'
+    options:
+      - id: 'a'
+        text: 'Porque la función solo lee `origen`, pero tiene que escribir en `destino`.'
+      - id: 'b'
+        text: 'Porque `origen` es una copia y `destino` no.'
+      - id: 'c'
+        text: 'Porque `const` hace más rápida la lectura.'
+      - id: 'd'
+        text: 'Porque solo el primer parámetro puede ser `const`.'
+    correctOptionId: 'a'
+    explanation: >-
+      `const` promete que la función no modificará los elementos de ese
+      arreglo. `destino` debe modificarse, así que no puede llevarlo.
 ---

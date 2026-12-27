@@ -55,11 +55,11 @@ const ORDER = [
 	// 9. Calidad, depuración y buenas prácticas
 	['depuracion-y-sanitizers', 3],
 	['pruebas-estilo-y-portabilidad', 3],
-	// 10. C moderno y C23 (avanzado)
+	// 10. C moderno y C23
 	['c23-moderno', 4],
 	['preprocesador-y-programacion-generica', 4],
 	['concurrencia-threads-y-atomics', 4],
-	// 11. Complementario: diseño de software en C (avanzado)
+	// 11. Diseño de software en C
 	['introduccion-a-poo-en-c', 2],
 	['encapsulacion-y-abstraccion-en-c', 2],
 	['objetos-metodos-y-diseno-basado-en-struct', 2],

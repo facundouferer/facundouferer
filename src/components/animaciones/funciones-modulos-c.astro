@@ -239,6 +239,21 @@ const GATE = { x: round((H.x + M.x) / 2), y: 125 };
 const DUP0 = { x: round(H.x - 80), y: GATE.y };
 const GATE_STOP = { x: GATE.x - 62, y: GATE.y };
 
+// The call at run time: main's variables, the parameters that receive copies and the
+// value that `return` hands back.
+const VAR_Y = 180;
+const RET_Y = 92;
+const boxes = (x: number, values: (number | '')[]) => ['a', 'b'].map((name, index) => ({ name, value: values[index], x: round(x - 34 + index * 68) }));
+const variables = [
+	{ id: 'vars-main', items: boxes(M.x, [5, 3]) },
+	{ id: 'vars-add', items: boxes(C.x, ['', '']) },
+];
+const values = [
+	{ id: 'tv-a', text: '5', tone: 'flow', restAt: 'a-ma' },
+	{ id: 'tv-b', text: '3', tone: 'flow', restAt: 'a-mb' },
+	{ id: 'tv-r', text: '8', tone: 'violet', restAt: 'a-res' },
+];
+
 // Where the particle stops (just above a module or a plate) and where cards rest.
 const anchors = [
 	...modules.map((module) => ({ id: `a-${module.id}`, ...lift(module.g.center, 16) })),
@@ -250,6 +265,12 @@ const anchors = [
 	{ id: 'a-oc', ...lift(OC, 34) },
 	{ id: 'a-om', ...lift(OM, 34) },
 	{ id: 'a-x', ...lift(X, 34) },
+	{ id: 'a-ma', x: round(M.x - 34), y: VAR_Y + 6 },
+	{ id: 'a-mb', x: round(M.x + 34), y: VAR_Y + 6 },
+	{ id: 'a-pa', x: round(C.x - 34), y: VAR_Y + 6 },
+	{ id: 'a-pb', x: round(C.x + 34), y: VAR_Y + 6 },
+	{ id: 'a-res', x: round(C.x + 128), y: RET_Y },
+	{ id: 'a-ret', x: M.x, y: RET_Y },
 ];
 const at = (id: string) => anchors.find((anchor) => anchor.id === id) ?? { x: 0, y: 0 };
 
@@ -261,6 +282,7 @@ const shots = [
 	{ id: 'shot-c', cx: 230, cy: 300, s: 1.15 },
 	{ id: 'shot-obj', cx: 440, cy: 440, s: 0.9 },
 	{ id: 'shot-link', cx: 440, cy: 470, s: 0.85 },
+	{ id: 'shot-call', cx: 440, cy: 300, s: 0.85 },
 ].map((item) => ({
 	id: item.id,
 	x: round(item.cx - 640 / item.s),
@@ -285,6 +307,8 @@ const routes = [
 	{ id: 'rt-oc-x', tone: 'flow', d: `M${OC.x + 50} ${OC.y + 26} Q${round((OC.x + X.x) / 2 + 20)} ${OC.y + 80} ${X.x - 66} ${X.y - 16}` },
 	{ id: 'rt-om-x', tone: 'flow', d: `M${OM.x - 50} ${OM.y + 26} Q${round((OM.x + X.x) / 2 - 20)} ${OM.y + 80} ${X.x + 66} ${X.y - 16}` },
 	{ id: 'rt-res', tone: 'violet', d: `M${OC.x + 82} ${OC.y - 6} Q${H.x} ${OC.y - 66} ${OM.x - 82} ${OM.y - 6}` },
+	{ id: 'rt-args', tone: 'flow', d: `M${M.x - 72} ${VAR_Y + 6} L${C.x + 72} ${VAR_Y + 6}` },
+	{ id: 'rt-ret', tone: 'violet', d: `M${C.x + 146} ${RET_Y} L${M.x - 26} ${RET_Y}` },
 	{ id: 'rt-miss', tone: 'magenta', d: `M${OM.x - 80} ${OM.y - 4} Q${OM.x - 120} ${OM.y + 2} ${H.x + 108} ${H.y + 190}` },
 ];
 
@@ -309,7 +333,10 @@ const chips: Chip[] = [
 	{ id: 'ch-def', text: t(`${N.add}: definición`, `${N.add}: definition`), x: OC.x, y: 494, align: 'middle', tone: 'violet' },
 	{ id: 'ch-ref', text: t(`${N.add}: pendiente`, `${N.add}: pending`), x: OM.x, y: 494, align: 'middle', tone: 'magenta' },
 	{ id: 'ch-res', text: t(`${N.add}: resuelto`, `${N.add}: resolved`), x: OM.x, y: 494, align: 'middle', tone: 'violet', icon: 'check' },
-	{ id: 'ch-run', text: '5 + 3 = 8', x: X.x, y: 648, align: 'middle', tone: 'flow', mono: true },
+	{ id: 'ch-run', text: '5 + 3 = 8', x: M.x, y: 58, align: 'middle', tone: 'flow', mono: true },
+	{ id: 'lb-main', text: t('variables de main', 'variables of main'), x: M.x, y: 130, align: 'middle', tone: 'plain' },
+	{ id: 'lb-param', text: t(`parámetros de ${N.add}`, `parameters of ${N.add}`), x: C.x, y: 130, align: 'middle', tone: 'violet' },
+	{ id: 'ch-expr', text: 'return a + b;  →  8', x: C.x + 6, y: RET_Y, align: 'middle', tone: 'violet', mono: true },
 	{ id: 'ch-undef', text: t(`símbolo indefinido: ${N.add}`, `undefined symbol: ${N.add}`), x: H.x, y: 440, align: 'middle', tone: 'magenta', mono: true },
 	{ id: 'lb-iface', text: t('interfaz: lo que ofrece', 'interface: what it offers'), x: H.x, y: 128, align: 'middle', tone: 'flow' },
 	{ id: 'lb-impl', text: t('implementación: cómo lo hace', 'implementation: how it is done'), x: C.x, y: 128, align: 'middle', tone: 'violet' },
@@ -455,6 +482,39 @@ const ERR_ROW = outY(0) - 4;
 										<rect class="xj-packet-card" x={-packetWidth(packet) / 2} y="-13" width={packetWidth(packet)} height="26" rx="13" />
 										<text class="xj-packet-text" x="0" y="4.5" text-anchor="middle">
 											{packet.text}
+										</text>
+									</g>
+								</g>
+							))
+						}
+
+						<!-- The call: main's variables and the parameters of the called function -->
+						{
+							variables.map((group) => (
+								<g data-el={group.id} class="xj-var">
+									{group.items.map((item) => (
+										<>
+											<rect x={item.x - 28} y={VAR_Y - 30} width="56" height="54" rx="14" />
+											<text class="xj-var-name" x={item.x} y={VAR_Y - 15} text-anchor="middle">
+												{item.name}
+											</text>
+											<text class="xj-var-value" x={item.x} y={VAR_Y + 11} text-anchor="middle">
+												{item.value}
+											</text>
+										</>
+									))}
+								</g>
+							))
+						}
+
+						<!-- Values on their way: copies of the arguments, then the returned result -->
+						{
+							values.map((value) => (
+								<g data-el={value.id} data-x={at(value.restAt).x} data-y={at(value.restAt).y}>
+									<g class:list={['xj-val', `xj-val--${value.tone}`]}>
+										<circle r="14" />
+										<text y="5" text-anchor="middle">
+											{value.text}
 										</text>
 									</g>
 								</g>
@@ -863,6 +923,43 @@ const ERR_ROW = outY(0) - 4;
 		font-size: 12.5px;
 		font-weight: 700;
 		fill: var(--xj-flow-soft);
+	}
+
+	/* Variables and values of the call */
+	.xj-var rect {
+		fill: var(--xj-panel);
+		stroke: var(--xj-edge);
+		stroke-width: 1.5;
+	}
+
+	.xj-var-name,
+	.xj-var-value,
+	.xj-val text {
+		font-family: monospace;
+		font-size: 13px;
+		font-weight: 700;
+		fill: var(--xj-mist);
+	}
+
+	.xj-var-value {
+		font-size: 16px;
+		fill: var(--xj-white);
+	}
+
+	.xj-val circle {
+		fill: var(--xj-flow);
+		stroke: var(--xj-flow-soft);
+		stroke-width: 2;
+	}
+
+	.xj-val--violet circle {
+		fill: var(--xj-violet);
+		stroke: var(--xj-violet-soft);
+	}
+
+	.xj-val text {
+		font-size: 15px;
+		fill: var(--xj-ink);
 	}
 
 	.xj-particle-core {

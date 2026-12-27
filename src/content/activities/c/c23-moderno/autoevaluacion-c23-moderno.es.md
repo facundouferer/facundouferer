@@ -3,12 +3,12 @@ course: 'c'
 lesson: 'c23-moderno'
 slug: 'autoevaluacion-c23-moderno'
 title: 'Autoevaluación: C moderno y C23'
-description: 'Doce preguntas sobre constexpr, nullptr, auto, typeof, inicializador vacío, atributos, aritmética verificada y cómo comprobar el estándar activo, con código para leer.'
+description: 'Dieciocho preguntas sobre constexpr, nullptr, auto, typeof, inicializador vacío, atributos, aritmética verificada y cómo comprobar el estándar activo, con código para leer.'
 kind: 'quiz'
 order: 1
 lang: 'es'
 published: true
-estimatedMinutes: 20
+estimatedMinutes: 26
 questions:
   - kind: 'single-choice'
     id: 'q1'
@@ -243,4 +243,123 @@ questions:
       Muchos compiladores aceptan extensiones sin avisar a menos que se pida con
       `-Wpedantic` o con un estándar estricto. Para comprobar la portabilidad se
       compila con `-std=c23 -Wpedantic` y se prueba en más de un compilador.
+  - kind: 'single-choice'
+    id: 'q13'
+    prompt: '¿Qué muestra este programa?'
+    code: |-
+      #include <stdio.h>
+
+      enum Color : unsigned char { ROJO, VERDE, AZUL };
+
+      int main(void) {
+          enum Color c = VERDE;
+          printf("%zu %d\n", sizeof c, (int)c);
+          return 0;
+      }
+    codeLanguage: 'c'
+    options:
+      - id: 'a'
+        text: '`4 1`'
+      - id: 'b'
+        text: '`1 1`'
+      - id: 'c'
+        text: '`1 2`'
+      - id: 'd'
+        text: 'No compila: un `enum` siempre es `int`.'
+    correctOptionId: 'b'
+    explanation: >-
+      C23 permite fijar el tipo subyacente. Con `unsigned char`, cada
+      valor ocupa un byte; `VERDE` es el segundo enumerador y vale 1.
+  - kind: 'single-choice'
+    id: 'q14'
+    prompt: '¿Qué valores puede guardar un `unsigned _BitInt(4)`?'
+    options:
+      - id: 'a'
+        text: 'De 0 a 4'
+      - id: 'b'
+        text: 'De -8 a 7'
+      - id: 'c'
+        text: 'De 0 a 15'
+      - id: 'd'
+        text: 'De 0 a 255'
+    correctOptionId: 'c'
+    explanation: >-
+      Con 4 bits sin signo hay 16 valores, de 0 a 15. Si vale 15 y se le
+      suma 1, vuelve a 0.
+  - kind: 'single-choice'
+    id: 'q15'
+    prompt: '¿Qué muestra este programa?'
+    code: |-
+      #include <stdio.h>
+
+      int main(void) {
+          printf("%d\n", 0b1'0000);
+          return 0;
+      }
+    codeLanguage: 'c'
+    options:
+      - id: 'a'
+        text: '`10000`'
+      - id: 'b'
+        text: '`16`'
+      - id: 'c'
+        text: '`1`'
+      - id: 'd'
+        text: '`8`'
+    correctOptionId: 'b'
+    explanation: >-
+      `0b` indica un literal binario y `'` solo separa dígitos para
+      leerlos mejor. `0b1'0000` es 2 elevado a 4, es decir, 16.
+  - kind: 'single-choice'
+    id: 'q16'
+    prompt: '¿Cuándo falla `static_assert(sizeof(int) >= 4);` si la condición es falsa?'
+    options:
+      - id: 'a'
+        text: 'Al ejecutar esa línea del programa.'
+      - id: 'b'
+        text: 'Al compilar: no se genera el ejecutable.'
+      - id: 'c'
+        text: 'Al enlazar.'
+      - id: 'd'
+        text: 'Solo si se compila con `-DNDEBUG`.'
+    correctOptionId: 'b'
+    explanation: >-
+      `static_assert` comprueba expresiones constantes durante la
+      compilación. `assert`, en cambio, se evalúa al ejecutar y
+      desaparece con `NDEBUG`.
+  - kind: 'single-choice'
+    id: 'q17'
+    prompt: 'Una función recibe un parámetro que todavía no usa y quieres evitar la advertencia. ¿Qué atributo corresponde?'
+    options:
+      - id: 'a'
+        text: '`[[nodiscard]]`'
+      - id: 'b'
+        text: '`[[deprecated]]`'
+      - id: 'c'
+        text: '`[[fallthrough]]`'
+      - id: 'd'
+        text: '`[[maybe_unused]]`'
+    correctOptionId: 'd'
+    explanation: >-
+      `[[maybe_unused]]` declara que es intencional que algo no se use.
+      `[[nodiscard]]` advierte si se ignora un resultado,
+      `[[deprecated]]` si se usa algo obsoleto y `[[fallthrough]]` marca
+      la caída entre casos.
+  - kind: 'single-choice'
+    id: 'q18'
+    prompt: '¿Cómo puede saber un programa que la implementación no ofrece `<threads.h>`?'
+    options:
+      - id: 'a'
+        text: 'Llamando a `thrd_create` y viendo si falla.'
+      - id: 'b'
+        text: 'Comprobando si está definida la macro `__STDC_NO_THREADS__`.'
+      - id: 'c'
+        text: 'No puede: todos los compiladores C23 la incluyen.'
+      - id: 'd'
+        text: 'Comprobando si `sizeof(thrd_t)` es 0.'
+    correctOptionId: 'b'
+    explanation: >-
+      `<threads.h>` está en el estándar, pero es opcional. Quien no la
+      ofrece debe anunciarlo con esa macro, que se consulta con `#ifdef`
+      antes de incluirla.
 ---

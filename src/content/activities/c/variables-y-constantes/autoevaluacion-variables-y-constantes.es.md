@@ -3,12 +3,12 @@ course: 'c'
 lesson: 'variables-y-constantes'
 slug: 'autoevaluacion-variables-y-constantes'
 title: 'Autoevaluación: Variables y Constantes'
-description: 'Doce preguntas sobre declarar, inicializar y asignar, variables sin inicializar, identificadores, literales y sus sufijos, constantes con const y #define, y los separadores de dígitos de C23.'
+description: 'Catorce preguntas sobre declarar, inicializar y asignar, variables sin inicializar, identificadores, literales y sus sufijos, constantes con const y #define, y los separadores de dígitos de C23.'
 kind: 'quiz'
 order: 1
 lang: 'es'
 published: true
-estimatedMinutes: 15
+estimatedMinutes: 17
 questions:
   - kind: 'single-choice'
     id: 'q1'
@@ -234,4 +234,37 @@ questions:
       C23 permite separar los dígitos con apóstrofes para leer mejor los
       números largos. Antes de C23 los separadores no existían, así que con
       `-std=c17` no los uses.
+  - kind: 'single-choice'
+    id: 'q13'
+    prompt: '¿Cuál es la diferencia entre `''A''` y `"A"`?'
+    options:
+      - id: 'a'
+        text: 'Ninguna: son dos formas de escribir lo mismo.'
+      - id: 'b'
+        text: '`''A''` es una cadena y `"A"` es un carácter.'
+      - id: 'c'
+        text: '`''A''` es un solo carácter y `"A"` es una cadena de texto.'
+      - id: 'd'
+        text: '`''A''` solo sirve para mayúsculas.'
+    correctOptionId: 'c'
+    explanation: >-
+      Las comillas simples encierran un carácter; las dobles, una
+      cadena, aunque tenga una sola letra. Por eso se muestran con
+      especificadores distintos: `%c` y `%s`.
+  - kind: 'single-choice'
+    id: 'q14'
+    prompt: '¿Qué tipo tiene el literal `10u`?'
+    options:
+      - id: 'a'
+        text: '`int`'
+      - id: 'b'
+        text: '`unsigned int`'
+      - id: 'c'
+        text: '`double`'
+      - id: 'd'
+        text: '`long`'
+    correctOptionId: 'b'
+    explanation: >-
+      El sufijo `u` pide un entero sin signo. Sin sufijo, `10` es `int`;
+      con `L`, `10L` es `long`.
 ---

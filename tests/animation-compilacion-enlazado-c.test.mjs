@@ -153,6 +153,18 @@ test('the file visits the stations in build order and the typo stops at the comp
 	assert.ok(error.some((cue) => cue.do === 'enter' && cue.el === 'hx-b4'), 'the failing line is marked');
 });
 
+test('the run step shows the exit status and the warnings are tied to their lines', () => {
+	const typed = (id) => cuesOf(id).filter((cue) => cue.do === 'type').map((cue) => cue.el);
+	assert.deepEqual(typed('run').slice(-2), ['tc-8', 'tc-9'], 'echo $? and its 0');
+	assert.deepEqual(typed('warnings'), ['te-0', 'te-1', 'te-2', 'te-3', 'te-4', 'te-5']);
+	const warnings = cuesOf('warnings');
+	const enterAt = (el) => warnings.find((cue) => cue.do === 'enter' && cue.el === el)?.at;
+	const typeAt = (el) => warnings.find((cue) => cue.do === 'type' && cue.el === el)?.at;
+	assert.ok(enterAt('hx-c5') <= typeAt('te-1'), 'line 5 is marked with its message');
+	assert.ok(enterAt('hx-c4') <= typeAt('te-3'), 'line 4 is marked with its message');
+	assert.ok(warnings.some((cue) => cue.do === 'enter' && cue.el === 'd-exe'), 'the executable is still produced');
+});
+
 test('every scene and cue target exists in the component', async () => {
 	const component = await readFile(COMPONENT, 'utf8');
 	assert.equal((component.match(/data-scene="/g) ?? []).length, 1);
@@ -196,6 +208,13 @@ test('the code and terminal in the canvas are the lesson programs and commands',
 		'`$ gcc -std=c23 -Wall -Wextra -Wpedantic -g ${names.file} -o ${names.exe}`',
 		'`${names.file}:4:5: error: implicit declaration of function`',
 		"highlightCode(source, 'c')",
+		'`    int ${names.unused} = 0;`',
+		`'    printf("%d\\\\n", 3.5);'`,
+		"unused: t('sin_usar', 'unused')",
+		"text: '$ echo $?'",
+		"warning: format '%d' expects argument of type",
+		'[-Wformat=]',
+		"warning: unused variable '${names.unused}'",
 	]) {
 		assert.ok(component.includes(fragment), `missing code fragment: ${fragment}`);
 	}

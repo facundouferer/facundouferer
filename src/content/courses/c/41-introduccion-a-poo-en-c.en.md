@@ -8,7 +8,7 @@ lang: 'en'
 published: true
 ---
 
-This lesson opens the complementary module **Software design in C**. It is optional: you do not need it to master the language, but it shows you how large programs written in C, such as libraries, operating systems or game engines, are organized.
+This lesson opens the **Software design in C** module, which shows you how large programs written in C, such as libraries, operating systems or game engines, are organized.
 
 Let's start with the full technical truth: **C is a procedural language**. It is not an object-oriented language, and it has no classes, inheritance or methods as language mechanisms. What you will study in this module are **design techniques** that borrow some ideas from object-oriented programming (OOP) and build them with tools you already know: `struct`, functions, pointers, function pointers and `.h`/`.c` modules. Every technique has a cost and a limit, and part of the job is knowing when not to use it.
 

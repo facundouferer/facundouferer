@@ -282,7 +282,7 @@ Rule of thumb:
 
 By convention, constants are written in UPPERCASE with underscores, especially macros, so they stand out from variables at a glance.
 
-> **Modern C (C23):** C23 adds `constexpr`, which declares typed constants the compiler knows at compile time and replaces many uses of `#define`. It is covered in the advanced module (*Modern C and C23*); this basic course uses `const` and `#define`.
+> **Modern C (C23):** C23 adds `constexpr`, which declares typed constants the compiler knows at compile time and replaces many uses of `#define`. It is covered in the *Modern C and C23* module; until then the course uses `const` and `#define`.
 
 ## Complete example
 

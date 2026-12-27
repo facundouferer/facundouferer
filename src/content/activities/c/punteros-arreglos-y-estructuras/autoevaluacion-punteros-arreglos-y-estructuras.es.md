@@ -3,12 +3,12 @@ course: 'c'
 lesson: 'punteros-arreglos-y-estructuras'
 slug: 'autoevaluacion-punteros-arreglos-y-estructuras'
 title: 'Autoevaluación: Punteros, arreglos y estructuras'
-description: 'Doce preguntas sobre aritmética de punteros, la relación entre arreglos y punteros, ptrdiff_t, punteros fuera de rango, cadenas, el operador ->, punteros dobles, void * y punteros a funciones.'
+description: 'Catorce preguntas sobre aritmética de punteros, la relación entre arreglos y punteros, ptrdiff_t, punteros fuera de rango, cadenas, el operador ->, punteros dobles, void * y punteros a funciones.'
 kind: 'quiz'
 order: 1
 lang: 'es'
 published: true
-estimatedMinutes: 18
+estimatedMinutes: 20
 questions:
   - kind: 'single-choice'
     id: 'q1'
@@ -283,4 +283,56 @@ questions:
       `grupo + i` es un puntero al elemento `i` del arreglo (igual que
       `&grupo[i]`). `aprobar` recibe esa dirección y, con `->`, modifica la
       nota del alumno original. Solo Luis tenía menos de 6.
+  - kind: 'single-choice'
+    id: 'q13'
+    prompt: 'Con `int a[5];` e `int *p = a;`, ¿cuál es verdadera?'
+    options:
+      - id: 'a'
+        text: '`sizeof a` y `sizeof p` valen siempre lo mismo.'
+      - id: 'b'
+        text: '`a = p;` compila, porque un arreglo es un puntero.'
+      - id: 'c'
+        text: '`sizeof a` es el tamaño de los cinco `int`; `sizeof p`, el de un puntero.'
+      - id: 'd'
+        text: '`p` contiene una copia de los cinco elementos.'
+    correctOptionId: 'c'
+    explanation: >-
+      El arreglo es el bloque de cinco `int`; el puntero es una variable
+      que guarda una dirección. El nombre del arreglo se convierte en
+      puntero en muchas expresiones, pero no en `sizeof`, y no se puede
+      asignar.
+  - kind: 'single-choice'
+    id: 'q14'
+    prompt: '¿Qué muestra este programa?'
+    code: |-
+      #include <stdio.h>
+      #include <stdlib.h>
+
+      int comparar(const void *a, const void *b) {
+          int x = *(const int *)a;
+          int y = *(const int *)b;
+          return (x < y) - (x > y);
+      }
+
+      int main(void) {
+          int v[] = {3, 1, 2};
+          qsort(v, 3, sizeof v[0], comparar);
+          printf("%d %d %d\n", v[0], v[1], v[2]);
+          return 0;
+      }
+    codeLanguage: 'c'
+    options:
+      - id: 'a'
+        text: '`1 2 3`'
+      - id: 'b'
+        text: '`3 2 1`'
+      - id: 'c'
+        text: '`3 1 2`'
+      - id: 'd'
+        text: 'No compila: `qsort` solo ordena de menor a mayor.'
+    correctOptionId: 'b'
+    explanation: >-
+      `qsort` pone primero a `x` cuando el comparador devuelve un valor
+      negativo. Aquí eso ocurre cuando `x > y`, así que el orden es
+      descendente.
 ---

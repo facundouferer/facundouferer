@@ -35,7 +35,7 @@ extensionChallenges:
 deliveryTips:
   - 'Corrige un error por vez y vuelve a ejecutar: así sabes cuál cambio arregló cuál síntoma.'
   - 'El programa con el error de memoria puede cerrarse de golpe, mostrar basura o parecer funcionar según la máquina: confía en el sanitizer, no en lo que ves al ejecutarlo sin él.'
-  - 'Después de corregir el error de memoria, los otros tres errores se ven en la salida: el máximo y el promedio no coinciden con lo que calculas a mano.'
+  - 'Después de corregir el error de memoria, quedan dos errores de cálculo que se ven en la salida: el máximo y el promedio no coinciden con lo que calculas a mano.'
 ---
 
 ## Contexto

@@ -106,13 +106,13 @@ Sometimes the size of the data is only known while the program runs, or an objec
 
 ## Thread storage duration
 
-A program can run several threads at once. A variable declared with `thread_local` has **thread storage duration**: each thread has its own copy, which lives as long as that thread. You will see it in the advanced concurrency module; here we only name it to complete the map.
+A program can run several threads at once. A variable declared with `thread_local` has **thread storage duration**: each thread has its own copy, which lives as long as that thread. You will see it in the concurrency lesson; here we only name it to complete the map.
 
 > **Basic C:** up to C17 the keyword is spelled `_Thread_local` (or `thread_local` if you include `<threads.h>`).
 
 > **Modern C (C23):** `thread_local` becomes a keyword of the language; no header is needed.
 
-> **Portability:** `<threads.h>` is optional in the standard and not every platform ships it; concurrency is covered in the advanced module.
+> **Portability:** `<threads.h>` is optional in the standard and not every platform ships it; concurrency is covered in the *Modern C and C23* module.
 
 ## The stack and the heap: models to reason with
 
@@ -311,7 +311,7 @@ Use it only when those limitations do not matter. The third complete option, cre
 - Every object has a **lifetime** determined by its storage duration.
 - **Automatic storage duration:** local variables and parameters; they end at the closing brace of their block.
 - **Static storage duration:** globals and `static` locals; they live for the whole program and are initialized once.
-- **Allocated storage duration:** decided by the program; next lesson. **Thread storage duration:** advanced module.
+- **Allocated storage duration:** decided by the program; next lesson. **Thread storage duration:** *Modern C and C23* module.
 - The stack and the heap are useful models, not requirements of the standard.
 - A **dangling pointer** points to a dead object; using it is **undefined behavior**, even if it seems to work.
 - To return results: by value, in a caller-provided buffer or, within its limits, in a `static`.
