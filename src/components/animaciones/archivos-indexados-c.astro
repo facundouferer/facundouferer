@@ -1,0 +1,759 @@
+---
+/**
+ * Scene for "From the key to the record" (lesson c/archivos-indexados), a short film
+ * played on one persistent motion canvas. The captions and cues live in
+ * `src/data/animations/archivos-indexados-c.ts`.
+ *
+ * The editor on the left is a fixed overlay: `buscar` and `leer_en` from the lesson's
+ * program, a bar on the running line and the console below. The viewport on the right
+ * holds the camera: the data file as blocks on disk (one record card per position),
+ * the index in memory as a small sorted table and a read head that jumps. The two
+ * modules carry the editor line of the call they stand for.
+ *
+ * Palette: films are the approved exception to the Organic palette (DESIGN.md §8).
+ * The colors are the `--xj-*` tokens declared once in the style block; nothing else
+ * in the file uses a raw color.
+ */
+import AnimationPlayer from '../animations/AnimationPlayer.astro';
+import type { Animation } from '../../data/animations';
+import { script } from '../../data/animations/archivos-indexados-c';
+import { resolveScript } from '../../utils/animations';
+import { highlightCode } from '../../utils/highlightCode';
+
+type Props = {
+	lang: 'es' | 'en';
+	animation: Animation;
+};
+
+const { lang, animation } = Astro.props;
+const isEs = lang === 'es';
+const resolved = resolveScript(script, lang);
+const t = (es: string, en: string) => (isEs ? es : en);
+
+// ── `buscar` and `leer_en` of the lesson program, verbatim in each language ──
+const programEs = String.raw`long buscar(const struct indice *idx, int legajo) {
+    struct entrada clave = {legajo, 0};
+    if (idx->cantidad == 0) {
+        return -1;
+    }
+    const struct entrada *e = bsearch(&clave, idx->entradas, idx->cantidad,
+                                      sizeof idx->entradas[0], comparar);
+    return e == NULL ? -1 : e->posicion;
+}
+
+bool leer_en(FILE *archivo, long posicion, struct alumno *a) {
+    return fseek(archivo, posicion * (long)sizeof *a, SEEK_SET) == 0
+           && fread(a, sizeof *a, 1, archivo) == 1;
+}`;
+const programEn = String.raw`long find(const struct index *idx, int id) {
+    struct entry key = {id, 0};
+    if (idx->count == 0) {
+        return -1;
+    }
+    const struct entry *e = bsearch(&key, idx->entries, idx->count,
+                                    sizeof idx->entries[0], compare);
+    return e == NULL ? -1 : e->position;
+}
+
+bool read_at(FILE *file, long position, struct student *s) {
+    return fseek(file, position * (long)sizeof *s, SEEK_SET) == 0
+           && fread(s, sizeof *s, 1, file) == 1;
+}`;
+const source = isEs ? programEs : programEn;
+
+/** The tokenizer renders HTML spans; inside an SVG <text> they must be tspans. */
+const lines = highlightCode(source, 'c').map((html, index) => ({
+	n: index + 1,
+	html: html.replaceAll('<span', '<tspan').replaceAll('</span>', '</tspan>'),
+}));
+
+// The console: the real output of the lesson program.
+const outputs = [
+	{ id: 'cmd', text: t('$ ./indice', '$ ./index'), cmd: true },
+	{ id: 'out-1', text: t('5120: Marta (posición 2)', '5120: Marta (position 2)') },
+	{ id: 'out-2', text: t('5405: Pedro (posición 3)', '5405: Pedro (position 3)') },
+	{ id: 'out-3', text: t('5300: no está', '5300: not found') },
+];
+
+// ── Editor geometry (canvas units, outside the camera) ────────────────────
+const ED = { x: 20, y: 20, w: 580, h: 680 };
+const CODE_X = 62;
+const GUTTER_X = 50;
+const CODE_TOP = 84;
+const LINE_H = 28;
+const BAR = { x: 28, w: 564 };
+const BAR_CX = BAR.x + BAR.w / 2;
+const lineMid = (n: number) => CODE_TOP + (n - 1) * LINE_H + LINE_H / 2;
+const CONSOLE_TOP = 540;
+const outY = (row: number) => 588 + row * 26;
+
+// ── World (camera space). At zoom 1 it spans x 318..962, y 20..700 ────────
+type Point = { x: number; y: number };
+const VP = { x: 616, y: 20, w: 644, h: 680 };
+/** The camera centers its target on the canvas; this shift moves that center to the viewport. */
+const VIEW_SHIFT = VP.x + VP.w / 2 - 640;
+const round = (value: number) => Math.round(value * 10) / 10;
+const point = (x: number, y: number): Point => ({ x: round(x), y: round(y) });
+const poly = (points: Point[]) => points.map((p) => `${p.x},${p.y}`).join(' ');
+
+/** An isometric box: top rhombus centered on (x, y) with half sizes w, d and height h. */
+function box(x: number, y: number, w: number, d: number, h: number) {
+	const back = point(x, y - d);
+	const right = point(x + w, y);
+	const front = point(x, y + d);
+	const left = point(x - w, y);
+	const down = (p: Point) => point(p.x, p.y + h);
+	return {
+		x,
+		y,
+		top: poly([back, right, front, left]),
+		base: poly([back, right, front, left].map(down)),
+		leftFace: poly([left, front, down(front), down(left)]),
+		rightFace: poly([front, right, down(right), down(front)]),
+	};
+}
+
+// The data file: one block per position, records in loading order.
+const slotX = (i: number) => 388 + i * 116;
+const slots = [0, 1, 2, 3, 4].map((i) => ({ i, g: box(slotX(i), 482, 52, 24, 38) }));
+const CARD_Y = 428;
+const records = [
+	{ i: 0, id: 5310, name: 'Ana' },
+	{ i: 1, id: 5200, name: 'Luis' },
+	{ i: 2, id: 5120, name: 'Marta' },
+	{ i: 3, id: 5405, name: 'Pedro' },
+	{ i: 4, id: 5250, name: 'Julia' },
+];
+
+// The index: rows sorted by key. Row 5250 appears between 5200 and 5310.
+const TABLE = { x: 650, w: 220, y: 52, h: 218 };
+const rowY = (i: number) => 122 + i * 31;
+const entries = [
+	{ id: 5120, position: 2, row: 0 },
+	{ id: 5200, position: 1, row: 1 },
+	{ id: 5250, position: 4, row: 2 },
+	{ id: 5310, position: 0, row: 2 },
+	{ id: 5405, position: 3, row: 3 },
+];
+
+// The two calls of the excerpt, labelled with their editor line.
+const modules = [
+	{ n: 6, label: 'bsearch', g: box(470, 206, 30, 17, 13) },
+	{ n: 11, label: t('leer_en', 'read_at'), g: box(388, 292, 30, 17, 13) },
+];
+
+const QUERY = { x: 420, y: 122 };
+const queries = [5120, 5300, 5250].map((id) => ({ id: `q-${id}`, text: `${t('legajo', 'id')} ${id}` }));
+
+// Where things stop.
+const anchors = [
+	...slots.map((slot) => ({ id: `a-s${slot.i}`, x: slot.g.x, y: CARD_Y })),
+	...slots.map((slot) => ({ id: `a-h${slot.i}`, x: slot.g.x, y: 378 })),
+	...[0, 1, 2, 3, 4].map((i) => ({ id: `a-r${i}`, x: TABLE.x, y: rowY(i) })),
+	...modules.map((module) => ({ id: `a-m${module.n}`, x: module.g.x, y: module.g.y - 14 })),
+	{ id: 'a-q', x: QUERY.x, y: QUERY.y + 28 },
+	// The particle reaches a card on its left edge, so it never covers the record.
+	{ id: 'a-got', x: slotX(2) - 49, y: CARD_Y },
+	{ id: 'a-gap', x: TABLE.x - TABLE.w / 2 + 6, y: (rowY(1) + rowY(2)) / 2 },
+];
+const at = (id: string) => anchors.find((anchor) => anchor.id === id) ?? { x: 0, y: 0 };
+
+const shotAt = (id: string, x: number, y: number, s: number) => ({ id, x: round(x - 640 / s), y: round(y - 360 / s), w: round(1280 / s), h: round(720 / s) });
+const shots = [shotAt('shot-disk', 620, 400, 1.08), shotAt('shot-index', 620, 320, 1.04), shotAt('shot-all', 640, 360, 1)];
+
+// Floating notes, centered on (x, y).
+type Chip = { id: string; lines: string[]; x: number; y: number; tone: 'flow' | 'violet' | 'magenta' };
+const chips: Chip[] = [
+	{ id: 'no-record', lines: [t('¿en qué posición?', 'at which position?')], x: 620, y: 200, tone: 'magenta' },
+	{ id: 'rd-0', lines: [t('lecturas: 0', 'reads: 0')], x: 850, y: 322, tone: 'flow' },
+	{ id: 'rd-1', lines: [t('lecturas: 1', 'reads: 1')], x: 850, y: 322, tone: 'flow' },
+	{ id: 'rd-2', lines: [t('lecturas: 2', 'reads: 2')], x: 850, y: 322, tone: 'magenta' },
+	{ id: 'rd-3', lines: [t('lecturas: 3', 'reads: 3')], x: 850, y: 322, tone: 'magenta' },
+	{ id: 'million', lines: [t('con 1 000 000 de alumnos: hasta 1 000 000 de lecturas', 'with 1,000,000 students: up to 1,000,000 reads')], x: 640, y: 624, tone: 'magenta' },
+	{ id: 'order', lines: [t('datos: orden de carga · índice: orden por legajo', 'data: loading order · index: sorted by id')], x: 640, y: 624, tone: 'flow' },
+	{ id: 'binary', lines: [t('búsqueda binaria', 'binary search')], x: 850, y: 190, tone: 'violet' },
+	{ id: 'pos-2', lines: [t('posición: 2', 'position: 2')], x: 850, y: 122, tone: 'violet' },
+	{ id: 'seek', lines: [t('fseek → 2 * sizeof *a', 'fseek → 2 * sizeof *s')], x: 620, y: 314, tone: 'flow' },
+	{ id: 'gap', lines: [t('5300: no está', '5300: not found')], x: 850, y: 168, tone: 'magenta' },
+	{ id: 'untouched', lines: [t('el disco no se toca', 'the disk is not touched')], x: 640, y: 624, tone: 'violet' },
+	{ id: 'check', lines: [t('5250: no está', '5250: not found')], x: 848, y: 122, tone: 'violet' },
+	{ id: 'lie', lines: [t('índice: 5120 → 2 · pero en 2 estaría Pedro', 'index: 5120 → 2 · but 2 would hold Pedro')], x: 640, y: 624, tone: 'magenta' },
+	{ id: 'scan', lines: [t('recorrer el archivo: hasta 1 000 000 de lecturas', 'scanning the file: up to 1,000,000 reads')], x: 640, y: 624, tone: 'magenta' },
+	{ id: 'direct', lines: [t('con el índice en memoria: 1 lectura', 'with the index in memory: 1 read')], x: 640, y: 662, tone: 'flow' },
+	{ id: 'rule', lines: [t('datos → índice, siempre', 'data → index, always')], x: 640, y: 314, tone: 'violet' },
+];
+const chipWidth = (chip: Chip) => Math.round(Math.max(...chip.lines.map((text) => text.length)) * 7 + 30);
+---
+
+<AnimationPlayer lang={lang} slug={animation.slug} title={animation.title[lang]} steps={resolved.steps}>
+	<div slot="scene" data-scene="journey" data-motion class="scene-canvas">
+		<svg class="mg-canvas xj-canvas" viewBox="0 0 1280 720" preserveAspectRatio="xMidYMid meet" aria-hidden="true" focusable="false">
+			<defs>
+				<clipPath id="ix-clip-view">
+					<rect x={VP.x} y={VP.y} width={VP.w} height={VP.h} rx="18"></rect>
+				</clipPath>
+				<linearGradient id="ix-g-top" x1="0" y1="0" x2="1" y2="1">
+					<stop offset="0" class="xj-stop-steel-hi"></stop>
+					<stop offset="1" class="xj-stop-steel"></stop>
+				</linearGradient>
+				<radialGradient id="ix-g-pool-flow">
+					<stop offset="0" class="xj-stop-flow" stop-opacity="0.2"></stop>
+					<stop offset="1" class="xj-stop-flow" stop-opacity="0"></stop>
+				</radialGradient>
+				<radialGradient id="ix-g-pool-violet">
+					<stop offset="0" class="xj-stop-violet" stop-opacity="0.2"></stop>
+					<stop offset="1" class="xj-stop-violet" stop-opacity="0"></stop>
+				</radialGradient>
+				<radialGradient id="ix-g-particle">
+					<stop offset="0" class="xj-stop-white"></stop>
+					<stop offset="0.28" class="xj-stop-flow"></stop>
+					<stop offset="1" class="xj-stop-flow" stop-opacity="0"></stop>
+				</radialGradient>
+			</defs>
+
+			<!-- VIEWPORT: the index in memory, the file on disk and the read head -->
+			<g clip-path="url(#ix-clip-view)">
+				<rect class="xj-view" x={VP.x} y={VP.y} width={VP.w} height={VP.h}></rect>
+				<ellipse cx={VP.x + VP.w - 120} cy={VP.y + 120} rx="420" ry="320" fill="url(#ix-g-pool-flow)"></ellipse>
+				<ellipse cx={VP.x + 80} cy={VP.y + VP.h - 40} rx="400" ry="300" fill="url(#ix-g-pool-violet)"></ellipse>
+
+				<g transform={`translate(${VIEW_SHIFT} 0)`}>
+					<g class="mg-camera" data-camera>
+						<!-- The data file on disk: one block per position -->
+						<g data-el="disk">
+							<text class="xj-label" x="620" y="592" text-anchor="middle">{t('ARCHIVO DE DATOS · disco', 'DATA FILE · disk')}</text>
+						</g>
+						{
+							slots.map((slot) => (
+								<g data-el={`slot-${slot.i}`}>
+									<polygon class="xj-shadow" points={slot.g.base} transform="translate(5 7)" />
+									<polygon class="xj-face xj-face--l" points={slot.g.leftFace} />
+									<polygon class="xj-face xj-face--r" points={slot.g.rightFace} />
+									<polygon class="xj-face xj-face--t" points={slot.g.top} fill="url(#ix-g-top)" />
+									<text class="xj-face-text" x={slot.g.x} y="567" text-anchor="middle">
+										{`${t('posición', 'position')} ${slot.i}`}
+									</text>
+								</g>
+							))
+						}
+						{
+							records.map((record) => (
+								<g data-el={`card-${record.i}`} class="xj-card" data-x={slotX(record.i)} data-y={CARD_Y}>
+									<g>
+										<rect x="-44" y="-25" width="88" height="50" rx="10" />
+										<text y="-5" text-anchor="middle">
+											{record.id}
+										</text>
+										<text class="xj-name-text" y="15" text-anchor="middle">
+											{record.name}
+										</text>
+									</g>
+								</g>
+							))
+						}
+						<g data-el="dead-0" class="xj-dead">
+							<rect x={slotX(0) - 44} y={CARD_Y - 25} width="88" height="50" rx="10" />
+							<text x={slotX(0)} y={CARD_Y - 32} text-anchor="middle">
+								{t('inactivo', 'inactive')}
+							</text>
+						</g>
+						<g data-el="got">
+							<rect class="xj-frame-violet" x={slotX(2) - 49} y={CARD_Y - 30} width="98" height="60" rx="13" />
+						</g>
+						<g data-el="bad-2" class="xj-bad">
+							<rect x={slotX(2) - 49} y={CARD_Y - 30} width="98" height="60" rx="13" />
+						</g>
+
+						<!-- The index in memory: sorted by key -->
+						<g data-el="table">
+							<rect class="xj-table-bed" x={TABLE.x - TABLE.w / 2 - 10} y={TABLE.y} width={TABLE.w + 20} height={TABLE.h} rx="14" />
+							<text class="xj-label" x={TABLE.x} y={TABLE.y + 22} text-anchor="middle">
+								{t('ÍNDICE · memoria', 'INDEX · memory')}
+							</text>
+							<text class="xj-face-text" x={TABLE.x - 55} y={TABLE.y + 46} text-anchor="middle">
+								{t('legajo', 'id')}
+							</text>
+							<text class="xj-face-text" x={TABLE.x + 55} y={TABLE.y + 46} text-anchor="middle">
+								{t('posición', 'position')}
+							</text>
+						</g>
+						{
+							entries.map((entry) => (
+								<g data-el={`row-${entry.id}`} class="xj-row" data-x={TABLE.x} data-y={rowY(entry.row)}>
+									<g>
+										<rect x={-TABLE.w / 2} y="-13" width={TABLE.w} height="27" rx="8" />
+										<text x="-55" y="5" text-anchor="middle">
+											{entry.id}
+										</text>
+										<text x="55" y="5" text-anchor="middle">
+											{entry.position}
+										</text>
+									</g>
+								</g>
+							))
+						}
+						<g data-el="found">
+							<rect class="xj-frame-violet" x={TABLE.x - TABLE.w / 2 - 3} y={rowY(0) - 16} width={TABLE.w + 6} height="33" rx="10" />
+						</g>
+						<g data-el="gap-line" class="xj-bad">
+							<rect x={TABLE.x - TABLE.w / 2 - 6} y={(rowY(1) + rowY(2)) / 2 - 3} width={TABLE.w + 12} height="6" rx="3" />
+						</g>
+
+						<!-- The key being asked for -->
+						{
+							queries.map((query) => (
+								<g data-el={query.id} class="xj-query">
+									<rect x={QUERY.x - 66} y={QUERY.y - 18} width="132" height="36" rx="18" />
+									<text x={QUERY.x} y={QUERY.y + 5} text-anchor="middle">
+										{query.text}
+									</text>
+								</g>
+							))
+						}
+
+						<!-- The calls of the excerpt, labelled with their editor line -->
+						{
+							modules.map((module) => (
+								<g data-el={`m-${module.n}`}>
+									<polygon class="xj-shadow" points={module.g.base} transform="translate(5 7)" />
+									<polygon class="xj-face xj-face--l" points={module.g.leftFace} />
+									<polygon class="xj-face xj-face--r" points={module.g.rightFace} />
+									<polygon class="xj-face xj-face--t" points={module.g.top} fill="url(#ix-g-top)" />
+									<text class="xj-face-text" x={module.g.x} y={module.g.y + 4.5} text-anchor="middle">
+										{module.n}
+									</text>
+									<text class="xj-face-text" x={module.g.x} y={module.g.y + 46} text-anchor="middle">
+										{module.label}
+									</text>
+								</g>
+							))
+						}
+
+						<!-- The read head: Lucide "search" over the position it reads -->
+						<g data-el="head" class="xj-head" data-x={at('a-h0').x} data-y={at('a-h0').y}>
+							<g>
+								<circle cy="-8" r="18" />
+								<path d="M-7 8 L7 8 L0 19 Z" />
+								<svg x="-11" y="-19" width="22" height="22" viewBox="0 0 24 24" stroke-width="2.75">
+									<path d="m21 21-4.34-4.34"></path>
+									<circle cx="11" cy="11" r="8"></circle>
+								</svg>
+							</g>
+						</g>
+
+						{
+							chips.map((chip) => (
+								<g data-el={chip.id} class:list={['xj-chip', `xj-chip--${chip.tone}`]}>
+									<rect x={chip.x - chipWidth(chip) / 2} y={chip.y - 14} width={chipWidth(chip)} height="28" rx="14" />
+									<text class="xj-chip-text" x={chip.x} y={chip.y + 4.5} text-anchor="middle">
+										{chip.lines[0]}
+									</text>
+								</g>
+							))
+						}
+
+						<!-- The execution flow -->
+						<g data-el="fx" class="xj-particle" data-x={at('a-q').x} data-y={at('a-q').y}>
+							<circle r="20" fill="url(#ix-g-particle)"></circle>
+							<circle class="xj-particle-core" r="4.5"></circle>
+						</g>
+
+						{anchors.map((anchor) => <circle data-anchor={anchor.id} cx={anchor.x} cy={anchor.y} r="1" fill="none" />)}
+						{shots.map((item) => <rect data-anchor={item.id} x={item.x} y={item.y} width={item.w} height={item.h} fill="none" />)}
+					</g>
+				</g>
+			</g>
+			<rect class="xj-frame" x={VP.x} y={VP.y} width={VP.w} height={VP.h} rx="18"></rect>
+
+			<!-- EDITOR: the two functions, with the running line highlighted -->
+			<g class="xj-editor">
+				<rect class="xj-panel" x={ED.x} y={ED.y} width={ED.w} height={ED.h} rx="18"></rect>
+				<path class="xj-rule" d={`M${ED.x} ${ED.y + 40} H${ED.x + ED.w}`}></path>
+				<circle class="xj-dot" cx={ED.x + 22} cy={ED.y + 20} r="4.5"></circle>
+				<circle class="xj-dot" cx={ED.x + 38} cy={ED.y + 20} r="4.5"></circle>
+				<circle class="xj-dot" cx={ED.x + 54} cy={ED.y + 20} r="4.5"></circle>
+				<text data-el="file" data-base="shown" class="xj-file" x={ED.x + 76} y={ED.y + 25}>{t('indice.c', 'index.c')}</text>
+				<path class="xj-rule" d={`M${ED.x} ${CONSOLE_TOP} H${ED.x + ED.w}`}></path>
+				<text class="xj-kicker" x={ED.x + 20} y={CONSOLE_TOP + 22}>{t('SALIDA', 'OUTPUT')}</text>
+
+				<g data-el="hl" class="xj-hl" data-x={BAR_CX} data-y={lineMid(1)}>
+					<g>
+						<rect x={-BAR.w / 2} y={-LINE_H / 2} width={BAR.w} height={LINE_H} rx="6"></rect>
+						<path d={`M${-BAR.w / 2 + 3} -5 l7 5 l-7 5 z`}></path>
+					</g>
+				</g>
+
+				<g data-el="ed" data-base="shown" class="xj-code">
+					{
+						lines.map((item) => (
+							<g>
+								<text class="xj-gutter" x={GUTTER_X} y={lineMid(item.n) + 4} text-anchor="end">
+									{item.n}
+								</text>
+								<text class="xj-mono" x={CODE_X} y={lineMid(item.n) + 4} xml:space="preserve" set:html={item.html} />
+							</g>
+						))
+					}
+				</g>
+
+				{
+					outputs.map((row, index) => (
+						<text data-el={row.id} class:list={['xj-out', row.cmd && 'xj-out--cmd']} x={ED.x + 20} y={outY(index)} xml:space="preserve">
+							{row.text}
+						</text>
+					))
+				}
+				{lines.map((item) => <circle data-anchor={`ln-${item.n}`} cx={BAR_CX} cy={lineMid(item.n)} r="1" fill="none" />)}
+			</g>
+		</svg>
+	</div>
+</AnimationPlayer>
+
+<style>
+	@import '../../styles/animation-scene.css';
+
+	/* Palette of this animation only (DESIGN.md §8): a deep blue ground, a light
+	   blue execution flow, violet for a check that lets the flow through, and
+	   magenta for the closed gate, the sentinel, the missing update and the
+	   off-by-one. Every rule below reads these tokens; no other color is written
+	   in this file. */
+	:global(.anim-player[data-slug='archivos-indexados-c']) {
+		--xj-ink: #000d1a;
+		--xj-panel: #011627;
+		--xj-deep: #00203a;
+		--xj-deep-hi: #063356;
+		--xj-edge: #124568;
+		--xj-steel: #0e3c60;
+		--xj-steel-hi: #1c6394;
+		--xj-flow: #5fd4ff;
+		--xj-flow-soft: #bdeeff;
+		--xj-magenta: #f7038a;
+		--xj-magenta-soft: #ff8fcb;
+		--xj-magenta-deep: #7d0447;
+		--xj-violet: #8b5cf6;
+		--xj-violet-soft: #c9b8ff;
+		--xj-violet-deep: #35257a;
+		--xj-white: #ffffff;
+		--xj-mist: #b4c9db;
+		--xj-dim: #6787a1;
+	}
+
+	/* The film's ground paints the whole player (and so the page); captions over it turn light. */
+	:global(.anim-player[data-slug='archivos-indexados-c']) {
+		background: var(--xj-ink);
+	}
+
+	@media (width >= 900px) {
+		:global(.anim-player[data-slug='archivos-indexados-c'] .anim-subtitle) {
+			color: var(--xj-white);
+		}
+
+		:global(.anim-player[data-slug='archivos-indexados-c'] .anim-subtitle code) {
+			background: color-mix(in srgb, var(--xj-flow) 18%, transparent);
+			color: var(--xj-flow-soft);
+		}
+	}
+
+	/* Gradient stops */
+	.xj-stop-steel {
+		stop-color: var(--xj-steel);
+	}
+
+	.xj-stop-steel-hi {
+		stop-color: var(--xj-steel-hi);
+	}
+
+	.xj-stop-deep-hi {
+		stop-color: var(--xj-deep-hi);
+	}
+
+	.xj-stop-panel {
+		stop-color: var(--xj-panel);
+	}
+
+	.xj-stop-flow {
+		stop-color: var(--xj-flow);
+	}
+
+	.xj-stop-violet {
+		stop-color: var(--xj-violet);
+	}
+
+	.xj-stop-white {
+		stop-color: var(--xj-white);
+	}
+
+	/* Viewport */
+	.xj-view {
+		fill: var(--xj-deep);
+	}
+
+	.xj-frame {
+		fill: none;
+		stroke: var(--xj-edge);
+		stroke-width: 1.5;
+	}
+
+	.xj-kicker {
+		font-family: var(--font-body);
+		font-size: 11.5px;
+		font-weight: 700;
+		letter-spacing: 0.08em;
+		fill: var(--xj-dim);
+	}
+
+	.xj-shadow {
+		fill: var(--xj-ink);
+		opacity: 0.5;
+	}
+
+	.xj-face {
+		stroke: var(--xj-steel-hi);
+		stroke-width: 1.5;
+		stroke-linejoin: round;
+	}
+
+	.xj-face--l {
+		fill: var(--xj-steel);
+	}
+
+	.xj-face--r {
+		fill: var(--xj-deep);
+	}
+
+	.xj-face-text {
+		font-family: var(--font-body);
+		font-size: 12px;
+		font-weight: 700;
+		fill: var(--xj-mist);
+	}
+
+	/* Notes */
+	.xj-chip {
+		--xj-chip: var(--xj-edge);
+		--xj-chip-ink: var(--xj-mist);
+	}
+
+	.xj-chip--flow {
+		--xj-chip: var(--xj-flow);
+		--xj-chip-ink: var(--xj-flow-soft);
+	}
+
+	.xj-chip--magenta {
+		--xj-chip: var(--xj-magenta);
+		--xj-chip-ink: var(--xj-magenta-soft);
+	}
+
+	.xj-chip--violet {
+		--xj-chip: var(--xj-violet);
+		--xj-chip-ink: var(--xj-violet-soft);
+	}
+
+	.xj-chip rect {
+		fill: var(--xj-panel);
+		fill-opacity: 0.94;
+		stroke: var(--xj-chip);
+		stroke-width: 1.5;
+	}
+
+	.xj-chip-text {
+		font-family: var(--font-body);
+		font-size: 12.5px;
+		font-weight: 600;
+		fill: var(--xj-chip-ink);
+	}
+
+	.xj-chip-mono {
+		font-family: monospace;
+		font-size: 12.5px;
+		fill: var(--xj-chip-ink);
+	}
+
+	.xj-particle-core {
+		fill: var(--xj-white);
+	}
+
+	/* Editor */
+	.xj-panel {
+		fill: var(--xj-panel);
+		stroke: var(--xj-edge);
+		stroke-width: 1.5;
+	}
+
+	.xj-rule {
+		fill: none;
+		stroke: var(--xj-edge);
+		stroke-width: 1.5;
+	}
+
+	.xj-dot {
+		fill: var(--xj-edge);
+	}
+
+	.xj-file {
+		font-family: monospace;
+		font-size: 13px;
+		fill: var(--xj-mist);
+	}
+
+	.xj-mono,
+	.xj-out {
+		font-family: monospace;
+		font-size: 11.5px;
+		white-space: pre;
+		fill: var(--xj-mist);
+	}
+
+	.xj-out {
+		font-size: 13px;
+		fill: var(--xj-flow-soft);
+	}
+
+	.xj-out--cmd {
+		fill: var(--xj-dim);
+	}
+
+	.xj-gutter {
+		font-family: monospace;
+		font-size: 12px;
+		fill: var(--xj-dim);
+	}
+
+	.mg-canvas .xj-code :global(.tok-kw) {
+		fill: var(--xj-violet-soft);
+	}
+
+	.mg-canvas .xj-code :global(.tok-type),
+	.mg-canvas .xj-code :global(.tok-fn) {
+		fill: var(--xj-white);
+	}
+
+	.mg-canvas .xj-code :global(.tok-str),
+	.mg-canvas .xj-code :global(.tok-num) {
+		fill: var(--xj-flow);
+	}
+
+	.mg-canvas .xj-code :global(.tok-ann) {
+		fill: var(--xj-magenta-soft);
+	}
+
+	.mg-canvas .xj-code :global(.tok-punct),
+	.mg-canvas .xj-code :global(.tok-op),
+	.mg-canvas .xj-code :global(.tok-cmt) {
+		fill: var(--xj-dim);
+	}
+
+	.xj-hl rect {
+		fill: var(--xj-flow);
+		fill-opacity: 0.18;
+		stroke: var(--xj-flow);
+		stroke-opacity: 0.6;
+		stroke-width: 1.2;
+	}
+
+	.xj-hl path {
+		fill: var(--xj-flow);
+	}
+
+	/* Disk: one block and one record card per position, and the read head */
+	.xj-label {
+		font-family: var(--font-body);
+		font-size: 12px;
+		font-weight: 700;
+		letter-spacing: 0.06em;
+		fill: var(--xj-mist);
+	}
+
+	.xj-card rect,
+	.xj-row rect {
+		fill: var(--xj-panel);
+		stroke: var(--xj-steel-hi);
+		stroke-width: 1.5;
+	}
+
+	.xj-card text,
+	.xj-row text,
+	.xj-query text {
+		font-family: monospace;
+		font-size: 14px;
+		font-weight: 700;
+		fill: var(--xj-white);
+	}
+
+	.xj-card .xj-name-text {
+		font-size: 13px;
+		fill: var(--xj-flow-soft);
+	}
+
+	.xj-table-bed {
+		fill: var(--xj-ink);
+		fill-opacity: 0.75;
+		stroke: var(--xj-edge);
+		stroke-width: 1.5;
+	}
+
+	.xj-query rect {
+		fill: var(--xj-deep-hi);
+		stroke: var(--xj-flow);
+		stroke-width: 2;
+	}
+
+	.xj-frame-violet {
+		fill: none;
+		stroke: var(--xj-violet);
+		stroke-width: 3.5;
+	}
+
+	.xj-bad rect,
+	.xj-bad path {
+		fill: none;
+		stroke: var(--xj-magenta);
+		stroke-width: 3;
+		stroke-linecap: round;
+	}
+
+	/* The place where the missing key would go */
+	[data-el='gap-line'] rect {
+		fill: var(--xj-magenta);
+	}
+
+	.xj-dead rect {
+		fill: var(--xj-magenta-deep);
+		fill-opacity: 0.45;
+		stroke: var(--xj-magenta);
+		stroke-width: 2;
+		stroke-dasharray: 5 4;
+	}
+
+	.xj-dead text {
+		font-family: var(--font-body);
+		font-size: 12px;
+		font-weight: 700;
+		fill: var(--xj-magenta-soft);
+	}
+
+	.xj-head circle {
+		fill: var(--xj-panel);
+		stroke: var(--xj-flow);
+		stroke-width: 2.5;
+	}
+
+	.xj-head path {
+		fill: var(--xj-flow);
+		stroke: none;
+	}
+
+	.xj-head svg {
+		fill: none;
+		stroke: var(--xj-flow);
+		stroke-linecap: round;
+		stroke-linejoin: round;
+		overflow: visible;
+	}
+
+	.xj-head svg circle {
+		fill: none;
+		stroke: var(--xj-flow);
+		stroke-width: 2.75;
+	}
+</style>

@@ -9,7 +9,7 @@ import { resolveScript, validateScript, cueEnd } from '../src/utils/animations.t
 const SLUG = 'bucle-while-c';
 const LESSON = 'sentencia-while';
 // The lesson frontmatter slug (LESSON) differs from the file name (FILE).
-const FILE = '11-sentencia-while';
+const FILE = '12-sentencia-while';
 const COMPONENT = `src/components/animaciones/${SLUG}.astro`;
 
 test(`catalog binds ${SLUG} to c/${LESSON}`, () => {

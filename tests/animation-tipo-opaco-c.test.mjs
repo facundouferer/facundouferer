@@ -9,7 +9,7 @@ import { resolveScript, validateScript, cueEnd } from '../src/utils/animations.t
 const SLUG = 'tipo-opaco-c';
 const LESSON = 'encapsulacion-y-abstraccion-en-c';
 // The lesson frontmatter slug (LESSON) differs from the file name (FILE).
-const FILE = '42-encapsulacion-y-abstraccion-en-c';
+const FILE = '54-encapsulacion-y-abstraccion-en-c';
 const COMPONENT = `src/components/animaciones/${SLUG}.astro`;
 
 const cuesOf = (...ids) => script.steps.filter((step) => ids.includes(step.id)).flatMap((step) => step.motion.cues);

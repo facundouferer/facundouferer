@@ -8,7 +8,7 @@ import { resolveScript, validateScript, cueEnd } from '../src/utils/animations.t
 
 const SLUG = 'arbol-busqueda-c';
 const LESSON = 'arboles-binarios';
-const FILE = '33-arboles-binarios';
+const FILE = '40-arboles-binarios';
 const COMPONENT = `src/components/animaciones/${SLUG}.astro`;
 
 const step = (id) => script.steps.find((entry) => entry.id === id);

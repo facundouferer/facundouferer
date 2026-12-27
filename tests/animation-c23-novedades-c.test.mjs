@@ -11,7 +11,7 @@ import { resolveScript, validateScript, cueEnd } from '../src/utils/animations.t
 
 const SLUG = 'c23-novedades-c';
 const LESSON = 'c23-moderno';
-const FILE = '38-c23-moderno';
+const FILE = '50-c23-moderno';
 const COMPONENT = `src/components/animaciones/${SLUG}.astro`;
 
 test(`catalog binds ${SLUG} to c/${LESSON}`, () => {

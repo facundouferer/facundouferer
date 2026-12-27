@@ -1,8 +1,8 @@
 # C course: algorithmics for UTN students
 
 Objective: make `/cursos/c` teach algorithmics, with C as the vehicle, and cover what UTN first-year courses ask for.
-Branch: `feat/c-course-algorithmics` (to create) · Delivery: ask-on-risk · Tests: `npm test`, `npx astro check`.
-Status: T0 done; T9 authorized and in progress; T1-T8 are a proposal, NOT authorized for implementation yet.
+Branch: `feat/c-algorithmics` · Delivery: ask-on-risk · Tests: `npm test`, `npx astro check`.
+Status: T0, T9, T10 done and published (PR 65); T1-T8 authorized 2026-12-27 (L18); T1 to T6 done locally, not published; T7 and T8 pending.
 
 ## Specs
 
@@ -39,14 +39,14 @@ Status: T0 done; T9 authorized and in progress; T1-T8 are a proposal, NOT author
 ## Tasks
 
 - [x] T0 (S2) Modules 10 and 11 presented as part of the course: inline, uncommitted
-- [ ] T9 (S9, S10) Audit the 44 projects and films against their lessons, then fix what the audit proves: four read-only explorers in parallel (mapping), fixes inline
+- [x] T9 (S9, S10) Audit the 44 projects and films against their lessons, then fix what the audit proves: four read-only explorers in parallel (mapping), fixes inline
 - [x] T10 (S12) Fix the 8 test failures already present on `main`: inline
-- [ ] T1 (S6, S7, S8) Problem solving first: N1, N2 and the edits to lessons 2 and 8 to 14
-- [ ] T2 (S6, S8) Arrays: N3
-- [ ] T3 (S6, S8) Classic schemes: N4, N5
-- [ ] T4 (S6, S7, S8) Efficient sorting: N6 and the extra recursion practice
-- [ ] T5 (S6, S8) Files: N10, N11, N12
-- [ ] T6 (S6, S7, S8) Dynamic structures: N7, N8, N9
+- [x] T1 (S6, S7, S8) Problem solving first: N1, N2 and the edits to lessons 2 and 8 to 14
+- [x] T2 (S6, S8) Arrays: N3
+- [x] T3 (S6, S8) Classic schemes: N4, N5
+- [x] T4 (S6, S7, S8) Efficient sorting: N6 and the extra recursion practice
+- [x] T5 (S6, S8) Files: N10, N11, N12
+- [x] T6 (S6, S7, S8) Dynamic structures: N7, N8, N9
 - [ ] T7 (S3) Quiz audit test covering all the lessons, new ones included
 - [ ] T8 Final check: order, prerequisites, "lesson N" cross-references, roadmap, films, suite, browser
 
@@ -73,3 +73,10 @@ Cost to plan for: lesson files are numbered, so each insertion renames the later
 - **L15** (2026-12-27, user): "Agrupalas por módulo". Done for every course: `getLessonModules` in `src/utils/roadmap.ts` flattens the course roadmap, both course index pages render one `.lesson-module` section per module, card titles are `h4` under them. Rendered counts (es and en): C 11 modules / 44 lessons, Java 8 / 23, JavaScript 4 / 11, Git 3 / 6.
 - **L16** (2026-12-27) Films 03, 06, 09, 12, 14, 15, 18, 27 and 35 corrected or extended to match their lessons; key moments checked in the browser, not full playback. Full suite 2151/2151, `astro check` 0 errors, build 712 pages.
 - **L17** (2026-12-27, user): "Cuando termines todo, quiero que subas todos los cambios." Pushed on `feat/course-page-and-c-content`. `.atl/` left out: the repository is public and the regenerated registry adds descriptions of internal skills.
+- **L18** (2026-12-27, user): "Empezá con algoritmia". Authorizes T1-T8. Order of deliveries: T1, T3, T5, T2, T4, T6, T7, T8. Publishing still needs its own approval.
+- **L19** Lessons are renumbered per delivery, because the curriculum test does not allow gaps. T1: N1 is lesson 3 and N2 is lesson 16; 191 "lesson N" mentions updated by script, 6 by hand. Films of N1 and N2 delegated to two parallel writers (independent, disjoint files); everything else inline.
+- **L20** T1 done, local commits on `feat/c-algorithmics`, not published. Lessons 3 and 16 (es, en), 2 quizzes of 15 questions, 2 projects, 8 trivia questions, pseudocode in lessons 9 to 14, 2 films. Film 16 had tracks crossing modules they do not visit; rearranged and pinned by a test. Checks: suite 1573 + 627 pass, lesson programs compile without warnings, `astro check` 0 errors. Every film step seen in Spanish (film 16 steps 1, 2, 3 and 5 before the track fix), one step of each in English.
+- **L21** Finding: the 80 animation thumbnails still use the old terracotta and green palette instead of the current site tokens. Out of scope here.
+- **L22** (2026-12-27, user): "Realiza estos pasos en orden y después detente: 1. Lecciones de corte de control y de apareo y mezcla 2. Lecciones de archivos: procesamiento secuencial, archivos maestros e indexados 3. Lección de matrices y tablas estadísticas 4. Lección de ordenamiento eficiente y más práctica de recursividad 5. Lecciones de listas circulares y dobles, notación postfija y árboles AVL". Covers T3, T5, T2, T4 and T6; then stop. T7 and T8 are not part of it.
+- **L23** All ten remaining lessons were numbered in one pass, so the course went from 46 to 56 lessons once. New test: every "lesson N" mention next to a lesson link carries its current number. Spanish text, quizzes, projects and trivia inline; the English version and the film of each lesson delegated, one writer per lesson, disjoint files. The example output of every project comes from a reference program.
+- **L24** T3, T5, T2, T4 and T6 done, local commits on `feat/c-algorithmics`, not published. Course at 56 lessons (es, en), 10 new quizzes (15 or 16 questions), 10 projects, 34 trivia questions, 10 films; `recursividad` gained digit recursion, two exercises and two quiz questions. Every film step seen in Spanish by jumping to its end; two films corrected (sentinel label, tree edges over the numbers); not seen as continuous playback. Checks: 1089 film tests, 1376 other tests, the C compile test and `astro check` pass.

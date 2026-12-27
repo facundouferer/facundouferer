@@ -8,7 +8,7 @@ import { resolveScript, validateScript, cueEnd } from '../src/utils/animations.t
 
 const SLUG = 'hilos-atomics-c';
 const LESSON = 'concurrencia-threads-y-atomics';
-const FILE = '40-concurrencia-threads-y-atomics';
+const FILE = '52-concurrencia-threads-y-atomics';
 const COMPONENT = `src/components/animaciones/${SLUG}.astro`;
 
 test(`catalog binds ${SLUG} to c/${LESSON}`, () => {

@@ -8,7 +8,7 @@ import { resolveScript, validateScript, cueEnd } from '../src/utils/animations.t
 
 const SLUG = 'refinamiento-anidados-c';
 const LESSON = 'programacion-esquematica-y-sentencias-anidadas';
-const FILE = '14-programacion-esquematica-y-sentencias-anidadas';
+const FILE = '15-programacion-esquematica-y-sentencias-anidadas';
 const COMPONENT = `src/components/animaciones/${SLUG}.astro`;
 
 test(`catalog binds ${SLUG} to c/${LESSON}`, () => {

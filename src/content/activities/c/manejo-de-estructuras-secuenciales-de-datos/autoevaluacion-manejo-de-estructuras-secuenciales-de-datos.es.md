@@ -195,7 +195,7 @@ questions:
     correctOptionId: 'b'
     explanation: >-
       En un arreglo, insertar al principio obliga a correr todos los elementos.
-      En una lista enlazada (lección 30) es inmediato. Su desventaja, el acceso
+      En una lista enlazada (lección 36) es inmediato. Su desventaja, el acceso
       secuencial, casi no importa porque la consulta por posición es rara.
   - kind: 'single-choice'
     id: 'q10'

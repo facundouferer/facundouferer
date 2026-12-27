@@ -62,7 +62,7 @@ for (const lesson of LESSONS.filter((lesson) => activityStage(lesson) <= ACTIVIT
 			}
 			if (/^\s+code: /m.test(block)) {
 				withCode += 1;
-				assert.match(block, /^\s+codeLanguage: '(c|bash)'$/m, 'snippets are C or a shell session');
+				assert.match(block, /^\s+codeLanguage: '(c|bash|text)'$/m, 'snippets are C, a shell session or pseudocode');
 			}
 		}
 		assert.ok(singles >= blocks.length / 2, 'at least half are single-choice');

@@ -9,7 +9,7 @@ import { resolveScript, validateScript, cueEnd } from '../src/utils/animations.t
 const SLUG = 'pruebas-modulos-c';
 const LESSON = 'pruebas-estilo-y-portabilidad';
 // The lesson frontmatter slug (LESSON) differs from the file name (FILE).
-const FILE = '37-pruebas-estilo-y-portabilidad';
+const FILE = '49-pruebas-estilo-y-portabilidad';
 const COMPONENT = `src/components/animaciones/${SLUG}.astro`;
 
 const cuesOf = (...ids) => script.steps.filter((step) => ids.includes(step.id)).flatMap((step) => step.motion.cues);

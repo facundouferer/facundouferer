@@ -8,7 +8,7 @@ import { resolveScript, validateScript, cueEnd } from '../src/utils/animations.t
 
 const SLUG = 'tipos-conversiones-c';
 const LESSON = 'tipos-de-datos';
-const FILE = '05-tipos-de-datos';
+const FILE = '06-tipos-de-datos';
 const COMPONENT = `src/components/animaciones/${SLUG}.astro`;
 
 const cuesOf = (...ids) => script.steps.filter((step) => ids.includes(step.id)).flatMap((step) => step.motion.cues);

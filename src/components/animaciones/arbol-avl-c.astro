@@ -1,0 +1,656 @@
+---
+/**
+ * Scene for "The tree that corrects itself" (lesson c/arboles-balanceados-avl), a
+ * short film played on one persistent motion canvas. The captions and cues live in
+ * `src/data/animations/arbol-avl-c.ts`.
+ *
+ * The editor on the left is a fixed overlay: `rotar_izquierda` and `balancear` from
+ * the lesson, a bar on the running line and the console below. The viewport on the
+ * right holds the camera: one tree. Every key owns a column (its in-order place),
+ * nodes keep their identity and slide up or down, and each edge is a pointer.
+ *
+ * Palette: films are the approved exception to the Organic palette (DESIGN.md §8).
+ * The colors are the `--xj-*` tokens declared once in the style block; nothing else
+ * in the file uses a raw color.
+ */
+import AnimationPlayer from '../animations/AnimationPlayer.astro';
+import type { Animation } from '../../data/animations';
+import { script } from '../../data/animations/arbol-avl-c';
+import { resolveScript } from '../../utils/animations';
+import { highlightCode } from '../../utils/highlightCode';
+
+type Props = {
+	lang: 'es' | 'en';
+	animation: Animation;
+};
+
+const { lang, animation } = Astro.props;
+const isEs = lang === 'es';
+const resolved = resolveScript(script, lang);
+const t = (es: string, en: string) => (isEs ? es : en);
+
+// ── The lesson's rotation and balance functions, verbatim in each language ──
+const programEs = String.raw`Nodo *rotar_izquierda(Nodo *x) {
+    Nodo *y = x->derecho;
+    x->derecho = y->izquierdo;
+    y->izquierdo = x;
+    actualizar_altura(x);
+    actualizar_altura(y);
+    return y;
+}
+
+/* corrige el nodo si hace falta y devuelve la raíz del subárbol */
+Nodo *balancear(Nodo *n) {
+    if (factor(n) == 2) {
+        if (factor(n->izquierdo) < 0) {                     /* codo */
+            n->izquierdo = rotar_izquierda(n->izquierdo);
+        }
+        return rotar_derecha(n);
+    }
+    if (factor(n) == -2) {
+        if (factor(n->derecho) > 0) {                       /* codo */
+            n->derecho = rotar_derecha(n->derecho);
+        }
+        return rotar_izquierda(n);
+    }
+    return n;
+}`;
+const programEn = String.raw`Node *rotate_left(Node *x) {
+    Node *y = x->right;
+    x->right = y->left;
+    y->left = x;
+    update_height(x);
+    update_height(y);
+    return y;
+}
+
+/* fixes the node if needed and returns the root of the subtree */
+Node *balance(Node *n) {
+    if (balance_factor(n) == 2) {
+        if (balance_factor(n->left) < 0) {              /* elbow */
+            n->left = rotate_left(n->left);
+        }
+        return rotate_right(n);
+    }
+    if (balance_factor(n) == -2) {
+        if (balance_factor(n->right) > 0) {             /* elbow */
+            n->right = rotate_right(n->right);
+        }
+        return rotate_left(n);
+    }
+    return n;
+}`;
+const source = isEs ? programEs : programEn;
+
+/** The tokenizer renders HTML spans; inside an SVG <text> they must be tspans. */
+const lines = highlightCode(source, 'c').map((html, index) => ({
+	n: index + 1,
+	html: html.replaceAll('<span', '<tspan').replaceAll('</span>', '</tspan>'),
+}));
+
+// What the lesson program prints: the tree sideways and its height.
+const output = ['        50', '    40', '30', '        25', '    20', '        10', t('Altura: 3', 'Height: 3')];
+
+// ── Editor geometry (canvas units, outside the camera) ────────────────────
+const ED = { x: 20, y: 20, w: 580, h: 680 };
+const CODE_X = 62;
+const GUTTER_X = 50;
+const CODE_TOP = 68;
+const LINE_H = 19.6;
+const BAR = { x: 28, w: 564 };
+const BAR_CX = BAR.x + BAR.w / 2;
+const lineMid = (n: number) => CODE_TOP + (n - 1) * LINE_H + LINE_H / 2;
+const CONSOLE_TOP = 566;
+const outY = (row: number) => 586 + row * 17;
+
+// ── World (camera space). At zoom 1 it spans x 318..962, y 20..700 ────────
+const VP = { x: 616, y: 20, w: 644, h: 680 };
+/** The camera centers its target on the canvas; this shift moves that center to the viewport. */
+const VIEW_SHIFT = VP.x + VP.w / 2 - 640;
+const round = (value: number) => Math.round(value * 10) / 10;
+
+// Every key owns a column, its place in order: rotations only move nodes up or down.
+const KEYS = [10, 20, 25, 30, 40, 50];
+const column: Record<number, number> = { 10: 380, 20: 480, 25: 560, 30: 640, 40: 750, 50: 860 };
+const rowY = (depth: number) => 170 + depth * 100;
+const DEPTHS = [0, 1, 2, 3];
+
+// Everything that changes is read from the script: the edges and the stored values.
+const used = [...new Set(script.steps.flatMap((step) => step.motion?.cues.map((cue) => ('el' in cue ? cue.el : '')) ?? []))];
+const edges = used
+	.filter((id) => id.startsWith('e-'))
+	.map((id) => {
+		const [, p, c, dp, dc] = id.split('-').map(Number);
+		return { id, d: `M${column[p]} ${rowY(dp)} L${column[c]} ${rowY(dc)}` };
+	});
+const labels = used
+	.filter((id) => id.startsWith('s-'))
+	.map((id) => {
+		const [, key, height, factor] = id.split('-');
+		const value = factor.startsWith('m') ? `-${factor.slice(1)}` : factor;
+		return { id, key: Number(key), text: `h ${height} · f ${value}`, bad: Math.abs(Number(value)) === 2 };
+	});
+
+/** Where each node starts: the depth it is born at (it slides from there). */
+const born: Record<number, number> = { 10: 0, 20: 1, 30: 2, 40: 2, 50: 3, 25: 3 };
+
+// An isometric block: top rhombus centered on (0, 0) with half sizes w, d and height h.
+const W = 34;
+const D = 19;
+const H = 14;
+const top = `0,${-D} ${W},0 0,${D} ${-W},0`;
+const leftFace = `${-W},0 0,${D} 0,${D + H} ${-W},${H}`;
+const rightFace = `0,${D} ${W},0 ${W},${H} 0,${D + H}`;
+
+// Scene 1: the same five values as a plain search tree (a list) and balanced.
+const plain = [10, 20, 30, 40, 50].map((key, i) => ({ key, x: 370 + i * 36, y: 150 + i * 76 }));
+const tall = [
+	{ key: 20, x: 810, y: 210 },
+	{ key: 10, x: 746, y: 310 },
+	{ key: 40, x: 874, y: 310 },
+	{ key: 30, x: 828, y: 410 },
+	{ key: 50, x: 922, y: 410 },
+];
+const tallEdges = [
+	[20, 10],
+	[20, 40],
+	[40, 30],
+	[40, 50],
+].map(([a, b]) => {
+	const from = tall.find((n) => n.key === a)!;
+	const to = tall.find((n) => n.key === b)!;
+	return `M${from.x} ${from.y} L${to.x} ${to.y}`;
+});
+
+// Camera shots: a rectangle the size of the canvas at zoom `s`, centered on a point.
+const shotAt = (id: string, x: number, y: number, s: number) => ({ id, x: round(x - 640 / s), y: round(y - 360 / s), w: round(1280 / s), h: round(720 / s) });
+const shots = [shotAt('shot-early', 515, 340, 1.2), shotAt('shot-all', 640, 360, 1)];
+
+// Notes fixed over the viewport (they do not move with the camera), centered on (x, y).
+type Chip = { id: string; text: string; x: number; y: number; tone: 'flow' | 'violet' | 'magenta' };
+const VX = VP.x + VP.w / 2;
+const insert = (key: number): Chip => ({ id: `ins-${key}`, text: t(`insertar ${key}`, `insert ${key}`), x: VX - 190, y: 50, tone: 'flow' });
+const chips: Chip[] = [
+	...[10, 20, 30, 40, 50, 25].map(insert),
+	{ id: 'legend', text: t('h: altura · f: factor', 'h: height · f: factor'), x: VX + 170, y: 50, tone: 'violet' },
+	{ id: 'formula', text: t('f = altura(izq) - altura(der)', 'f = height(left) - height(right)'), x: VX, y: 664, tone: 'violet' },
+	{ id: 'allowed', text: t('factores permitidos: -1, 0, 1', 'allowed factors: -1, 0, 1'), x: VX, y: 664, tone: 'flow' },
+	{ id: 'case-line', text: t('derecha-derecha: rotar a la izquierda', 'right-right: rotate left'), x: VX, y: 664, tone: 'magenta' },
+	{ id: 'kept', text: t('mismo orden, otra forma', 'same order, another shape'), x: VX, y: 664, tone: 'violet' },
+	{ id: 'elbow', text: t('codo (derecha-izquierda): 20, 40, 30', 'elbow (right-left): 20, 40, 30'), x: VX, y: 664, tone: 'magenta' },
+	{ id: 'mirror', text: t('rotar_derecha(40): el espejo de rotar_izquierda', 'rotate_right(40): the mirror of rotate_left'), x: VX, y: 664, tone: 'violet' },
+	{ id: 'one', text: t('por inserción: como máximo 1 corrección', 'per insertion: at most 1 fix'), x: VX, y: 634, tone: 'violet' },
+	{ id: 'log', text: t('buscar: siempre O(log n)', 'searching: always O(log n)'), x: VX, y: 674, tone: 'flow' },
+];
+const chipWidth = (chip: Chip) => Math.round(chip.text.length * 7.6 + 30);
+
+const anchors = [
+	...KEYS.flatMap((key) => DEPTHS.map((depth) => ({ id: `p-${key}-${depth}`, x: column[key], y: rowY(depth) }))),
+	...[10, 20, 30].map((key) => ({ id: `r-${key}`, x: column[key], y: rowY(0) - 48 })),
+	...plain.map((node, i) => ({ id: `c-${i}`, x: node.x, y: node.y })),
+	...tall.map((node) => ({ id: `b-${node.key}`, x: node.x, y: node.y })),
+];
+const at = (id: string) => anchors.find((anchor) => anchor.id === id) ?? { x: 0, y: 0 };
+---
+
+<AnimationPlayer lang={lang} slug={animation.slug} title={animation.title[lang]} steps={resolved.steps}>
+	<div slot="scene" data-scene="journey" data-motion class="scene-canvas">
+		<svg class="mg-canvas xj-canvas" viewBox="0 0 1280 720" preserveAspectRatio="xMidYMid meet" aria-hidden="true" focusable="false">
+			<defs>
+				<clipPath id="avl-clip-view">
+					<rect x={VP.x} y={VP.y} width={VP.w} height={VP.h} rx="18"></rect>
+				</clipPath>
+				<linearGradient id="avl-g-top" x1="0" y1="0" x2="1" y2="1">
+					<stop offset="0" class="xj-stop-steel-hi"></stop>
+					<stop offset="1" class="xj-stop-steel"></stop>
+				</linearGradient>
+				<radialGradient id="avl-g-pool-flow">
+					<stop offset="0" class="xj-stop-flow" stop-opacity="0.2"></stop>
+					<stop offset="1" class="xj-stop-flow" stop-opacity="0"></stop>
+				</radialGradient>
+				<radialGradient id="avl-g-pool-violet">
+					<stop offset="0" class="xj-stop-violet" stop-opacity="0.2"></stop>
+					<stop offset="1" class="xj-stop-violet" stop-opacity="0"></stop>
+				</radialGradient>
+				<radialGradient id="avl-g-particle">
+					<stop offset="0" class="xj-stop-white"></stop>
+					<stop offset="0.28" class="xj-stop-flow"></stop>
+					<stop offset="1" class="xj-stop-flow" stop-opacity="0"></stop>
+				</radialGradient>
+			</defs>
+
+			<!-- VIEWPORT: the tree -->
+			<g clip-path="url(#avl-clip-view)">
+				<rect class="xj-view" x={VP.x} y={VP.y} width={VP.w} height={VP.h}></rect>
+				<ellipse cx={VP.x + VP.w - 120} cy={VP.y + 120} rx="420" ry="320" fill="url(#avl-g-pool-flow)"></ellipse>
+				<ellipse cx={VP.x + 80} cy={VP.y + VP.h - 40} rx="400" ry="300" fill="url(#avl-g-pool-violet)"></ellipse>
+
+				<g transform={`translate(${VIEW_SHIFT} 0)`}>
+					<g class="mg-camera" data-camera>
+						<!-- Pointers -->
+						{
+							edges.map((edge) => (
+								<g data-el={edge.id} class="xj-edge">
+									<path class="mg-stroke xj-edge-bed" pathLength="1" d={edge.d} />
+									<path class="mg-stroke xj-edge-line" pathLength="1" d={edge.d} />
+								</g>
+							))
+						}
+
+						<!-- Scene 1: plain search tree against the balanced one -->
+						{
+							plain.map((node, i) => (
+								<g data-el={`plain-${node.key}`}>
+									{i > 0 && <path class="xj-edge-line xj-edge-line--magenta" d={`M${plain[i - 1].x + 9} ${plain[i - 1].y + 19} L${node.x - 9} ${node.y - 19}`} />}
+									<circle class="xj-mini xj-mini--magenta" cx={node.x} cy={node.y} r="22" />
+									<text class="xj-key" x={node.x} y={node.y + 6} text-anchor="middle">
+										{node.key}
+									</text>
+								</g>
+							))
+						}
+						<g data-el="tall">
+							{tallEdges.map((d) => <path class="xj-edge-line" d={d} />)}
+							{
+								tall.map((node) => (
+									<>
+										<circle class="xj-mini" cx={node.x} cy={node.y} r="22" />
+										<text class="xj-key" x={node.x} y={node.y + 6} text-anchor="middle">
+											{node.key}
+										</text>
+									</>
+								))
+							}
+						</g>
+						<g data-el="plain-label">
+							<text class="xj-label xj-label--magenta" x="442" y="500" text-anchor="middle">
+								{t('común: altura 5', 'plain: height 5')}
+							</text>
+						</g>
+						<g data-el="tall-label">
+							<text class="xj-label" x="834" y="500" text-anchor="middle">
+								{t('balanceado: altura 3', 'balanced: height 3')}
+							</text>
+						</g>
+						<g data-el="count-plain">
+							<text class="xj-label xj-label--magenta" x="442" y="530" text-anchor="middle">
+								{t('buscar 50: 5 nodos', 'find 50: 5 nodes')}
+							</text>
+						</g>
+						<g data-el="count-tall">
+							<text class="xj-label" x="834" y="530" text-anchor="middle">
+								{t('buscar 50: 3 nodos', 'find 50: 3 nodes')}
+							</text>
+						</g>
+						<g data-el="probe" class="xj-particle" data-x={at('c-0').x} data-y={at('c-0').y}>
+							<circle r="34" fill="url(#avl-g-particle)" opacity="0.7"></circle>
+							<circle class="xj-probe-ring" r="27"></circle>
+						</g>
+
+						<!-- In order: the columns never change -->
+						<g data-el="ax" class="xj-axis">
+							<path d="M352 548 H892" />
+							<text x="324" y="526">
+								{t('en orden', 'in order')}
+							</text>
+						</g>
+						{
+							KEYS.map((key) => (
+								<g data-el={`ax-${key}`} class="xj-axis-key">
+									<rect x={column[key] - 18} y="536" width="36" height="24" rx="8" />
+									<text x={column[key]} y="553" text-anchor="middle">
+										{key}
+									</text>
+								</g>
+							))
+						}
+
+						<!-- The nodes: each keeps its identity and slides to its new depth -->
+						{
+							KEYS.map((key) => (
+								<g data-el={`n${key}`} class="xj-node" data-x={column[key]} data-y={rowY(born[key])}>
+									<g>
+										<g data-el={`n${key}-box`} data-base="shown">
+											<polygon class="xj-face xj-face--l" points={leftFace} />
+											<polygon class="xj-face xj-face--r" points={rightFace} />
+											<polygon class="xj-face xj-face--t" points={top} fill="url(#avl-g-top)" />
+											<text class="xj-key" x="0" y="6" text-anchor="middle">
+												{key}
+											</text>
+										</g>
+										<g data-el={`bad-${key}`} class="xj-ring xj-ring--magenta">
+											<polygon points={`0,${-D - 6} ${W + 9},0 0,${D + 6} ${-W - 9},0`} />
+										</g>
+										<g data-el={`up-${key}`} class="xj-ring xj-ring--violet">
+											<polygon points={`0,${-D - 6} ${W + 9},0 0,${D + 6} ${-W - 9},0`} />
+										</g>
+										{labels
+											.filter((item) => item.key === key)
+											.map((item) => (
+												<g data-el={item.id} class:list={['xj-stored', item.bad && 'xj-stored--bad']}>
+													<rect x="-44" y={D + H + 4} width="88" height="21" rx="10.5" />
+													<text x="0" y={D + H + 19} text-anchor="middle">
+														{item.text}
+													</text>
+												</g>
+											))}
+									</g>
+								</g>
+							))
+						}
+
+						<!-- The root pointer -->
+						<g data-el="root" class="xj-root" data-x={at('r-10').x} data-y={at('r-10').y}>
+							<g>
+								<rect x="-30" y="-13" width="60" height="22" rx="11" />
+								<text x="0" y="3" text-anchor="middle">
+									{t('raiz', 'root')}
+								</text>
+							</g>
+						</g>
+
+						<!-- The insertion flow -->
+						<g data-el="fx" class="xj-particle" data-x={at('p-10-0').x} data-y={at('p-10-0').y}>
+							<g transform="translate(-40 0)">
+								<circle r="17" fill="url(#avl-g-particle)"></circle>
+								<circle class="xj-particle-core" r="4.5"></circle>
+							</g>
+						</g>
+
+						{anchors.map((anchor) => <circle data-anchor={anchor.id} cx={anchor.x} cy={anchor.y} r="1" fill="none" />)}
+						{shots.map((item) => <rect data-anchor={item.id} x={item.x} y={item.y} width={item.w} height={item.h} fill="none" />)}
+					</g>
+				</g>
+
+				{
+					chips.map((chip) => (
+						<g data-el={chip.id} class:list={['xj-chip', `xj-chip--${chip.tone}`]}>
+							<rect x={chip.x - chipWidth(chip) / 2} y={chip.y - 15} width={chipWidth(chip)} height="30" rx="15" />
+							<text class="xj-chip-text" x={chip.x} y={chip.y + 4.5} text-anchor="middle">
+								{chip.text}
+							</text>
+						</g>
+					))
+				}
+			</g>
+			<rect class="xj-frame" x={VP.x} y={VP.y} width={VP.w} height={VP.h} rx="18"></rect>
+
+			<!-- EDITOR: the two functions, with the running line highlighted -->
+			<g class="xj-editor">
+				<rect class="xj-panel" x={ED.x} y={ED.y} width={ED.w} height={ED.h} rx="18"></rect>
+				<path class="xj-rule" d={`M${ED.x} ${ED.y + 40} H${ED.x + ED.w}`}></path>
+				<circle class="xj-dot" cx={ED.x + 22} cy={ED.y + 20} r="4.5"></circle>
+				<circle class="xj-dot" cx={ED.x + 38} cy={ED.y + 20} r="4.5"></circle>
+				<circle class="xj-dot" cx={ED.x + 54} cy={ED.y + 20} r="4.5"></circle>
+				<text data-el="file" data-base="shown" class="xj-file" x={ED.x + 76} y={ED.y + 25}>{t('avl.c', 'avl.c')}</text>
+				<path class="xj-rule" d={`M${ED.x} ${CONSOLE_TOP} H${ED.x + ED.w}`}></path>
+				<text class="xj-kicker" x={ED.x + 20} y={CONSOLE_TOP + 20}>{t('SALIDA', 'OUTPUT')}</text>
+
+				<g data-el="hl" class="xj-hl" data-x={BAR_CX} data-y={lineMid(11)}>
+					<g>
+						<rect x={-BAR.w / 2} y={-LINE_H / 2} width={BAR.w} height={LINE_H} rx="6"></rect>
+						<path d={`M${-BAR.w / 2 + 4} -5 l6 5 l-6 5 z`}></path>
+					</g>
+				</g>
+
+				<g data-el="ed" data-base="shown" class="xj-code">
+					{
+						lines.map((item) => (
+							<g>
+								<text class="xj-gutter" x={GUTTER_X} y={lineMid(item.n) + 4.5} text-anchor="end">
+									{item.n}
+								</text>
+								<text class="xj-mono" x={CODE_X} y={lineMid(item.n) + 4.5} xml:space="preserve" set:html={item.html} />
+							</g>
+						))
+					}
+				</g>
+
+				{
+					output.map((text, row) => (
+						<text data-el={`out-${row}`} class="xj-out" x={ED.x + 160} y={outY(row)} xml:space="preserve">
+							{text}
+						</text>
+					))
+				}
+				{lines.map((item) => <circle data-anchor={`ln-${item.n}`} cx={BAR_CX} cy={lineMid(item.n)} r="1" fill="none" />)}
+			</g>
+		</svg>
+	</div>
+</AnimationPlayer>
+
+<style>
+	@import '../../styles/animation-scene.css';
+
+	/* Palette of this animation only (DESIGN.md §8): a deep blue ground, a light
+	   blue execution flow, violet for a check that lets the flow through, and
+	   magenta for the closed gate, the sentinel, the missing update and the
+	   off-by-one. Every rule below reads these tokens; no other color is written
+	   in this file. */
+	:global(.anim-player[data-slug='arbol-avl-c']) {
+		--xj-ink: #000d1a;
+		--xj-panel: #011627;
+		--xj-deep: #00203a;
+		--xj-deep-hi: #063356;
+		--xj-edge: #124568;
+		--xj-steel: #0e3c60;
+		--xj-steel-hi: #1c6394;
+		--xj-flow: #5fd4ff;
+		--xj-flow-soft: #bdeeff;
+		--xj-magenta: #f7038a;
+		--xj-magenta-soft: #ff8fcb;
+		--xj-magenta-deep: #7d0447;
+		--xj-violet: #8b5cf6;
+		--xj-violet-soft: #c9b8ff;
+		--xj-violet-deep: #35257a;
+		--xj-white: #ffffff;
+		--xj-mist: #b4c9db;
+		--xj-dim: #6787a1;
+	}
+
+	/* The film's ground paints the whole player (and so the page); captions over it turn light. */
+	:global(.anim-player[data-slug='arbol-avl-c']) {
+		background: var(--xj-ink);
+	}
+
+	@media (width >= 900px) {
+		:global(.anim-player[data-slug='arbol-avl-c'] .anim-subtitle) {
+			color: var(--xj-white);
+		}
+
+		:global(.anim-player[data-slug='arbol-avl-c'] .anim-subtitle code) {
+			background: color-mix(in srgb, var(--xj-flow) 18%, transparent);
+			color: var(--xj-flow-soft);
+		}
+	}
+
+	/* Gradient stops */
+	.xj-stop-steel { stop-color: var(--xj-steel); }
+	.xj-stop-steel-hi { stop-color: var(--xj-steel-hi); }
+	.xj-stop-flow { stop-color: var(--xj-flow); }
+	.xj-stop-violet { stop-color: var(--xj-violet); }
+	.xj-stop-white { stop-color: var(--xj-white); }
+
+	/* Viewport */
+	.xj-view { fill: var(--xj-deep); }
+	.xj-frame { fill: none; stroke: var(--xj-edge); stroke-width: 1.5; }
+
+	/* Pointers */
+	.xj-edge-bed,
+	.xj-edge-line { fill: none; stroke-linecap: round; }
+	.xj-edge-bed { stroke: var(--xj-edge); stroke-width: 12; }
+	.xj-edge-line { stroke: var(--xj-flow); stroke-width: 3; stroke-opacity: 0.8; }
+	.xj-edge-line--magenta { stroke: var(--xj-magenta); }
+
+	/* Nodes */
+	.xj-face { stroke: var(--xj-steel-hi); stroke-width: 1.5; stroke-linejoin: round; }
+	.xj-face--l { fill: var(--xj-steel); }
+	.xj-face--r { fill: var(--xj-deep-hi); }
+
+	.xj-mini { fill: var(--xj-steel); stroke: var(--xj-flow); stroke-width: 2; }
+	.xj-mini--magenta { stroke: var(--xj-magenta); }
+
+	.xj-key {
+		font-family: monospace;
+		font-size: 17px;
+		font-weight: 700;
+		fill: var(--xj-white);
+	}
+
+	.xj-label {
+		font-family: var(--font-body);
+		font-size: 16px;
+		font-weight: 700;
+		fill: var(--xj-flow-soft);
+	}
+
+	.xj-label--magenta { fill: var(--xj-magenta-soft); }
+
+	.xj-ring polygon { fill: none; stroke-width: 3.5; stroke-linejoin: round; }
+	.xj-ring--magenta polygon { stroke: var(--xj-magenta); }
+	.xj-ring--violet polygon { stroke: var(--xj-violet); }
+
+	.xj-stored rect { fill: var(--xj-panel); stroke: var(--xj-edge); stroke-width: 1.5; }
+	.xj-stored text {
+		font-family: monospace;
+		font-size: 12.5px;
+		font-weight: 700;
+		fill: var(--xj-mist);
+	}
+	.xj-stored--bad rect { fill: var(--xj-magenta-deep); stroke: var(--xj-magenta); }
+	.xj-stored--bad text { fill: var(--xj-white); }
+
+	.xj-root rect { fill: var(--xj-panel); stroke: var(--xj-flow); stroke-width: 1.5; }
+	.xj-root text {
+		font-family: monospace;
+		font-size: 12.5px;
+		font-weight: 700;
+		fill: var(--xj-flow-soft);
+	}
+
+	/* In order */
+	.xj-axis path { fill: none; stroke: var(--xj-edge); stroke-width: 2; }
+	.xj-axis text {
+		font-family: var(--font-body);
+		font-size: 12.5px;
+		font-weight: 700;
+		fill: var(--xj-mist);
+	}
+	.xj-axis-key rect { fill: var(--xj-panel); stroke: var(--xj-violet); stroke-width: 1.5; }
+	.xj-axis-key text {
+		font-family: monospace;
+		font-size: 13px;
+		font-weight: 700;
+		fill: var(--xj-violet-soft);
+	}
+
+	/* Notes */
+	.xj-chip { --xj-chip: var(--xj-edge); --xj-chip-ink: var(--xj-mist); }
+	.xj-chip--flow { --xj-chip: var(--xj-flow); --xj-chip-ink: var(--xj-flow-soft); }
+	.xj-chip--magenta { --xj-chip: var(--xj-magenta); --xj-chip-ink: var(--xj-magenta-soft); }
+	.xj-chip--violet { --xj-chip: var(--xj-violet); --xj-chip-ink: var(--xj-violet-soft); }
+	.xj-chip rect { fill: var(--xj-panel); fill-opacity: 0.94; stroke: var(--xj-chip); stroke-width: 1.5; }
+	.xj-chip-text {
+		font-family: var(--font-body);
+		font-size: 14px;
+		font-weight: 600;
+		fill: var(--xj-chip-ink);
+	}
+
+	.xj-particle-core { fill: var(--xj-white); }
+	.xj-probe-ring { fill: none; stroke: var(--xj-white); stroke-width: 2.5; }
+
+	/* Editor */
+	.xj-panel {
+		fill: var(--xj-panel);
+		stroke: var(--xj-edge);
+		stroke-width: 1.5;
+	}
+
+	.xj-rule {
+		fill: none;
+		stroke: var(--xj-edge);
+		stroke-width: 1.5;
+	}
+
+	.xj-dot {
+		fill: var(--xj-edge);
+	}
+
+	.xj-file {
+		font-family: monospace;
+		font-size: 13px;
+		fill: var(--xj-mist);
+	}
+
+	.xj-mono,
+	.xj-out {
+		font-family: monospace;
+		font-size: 12px;
+		white-space: pre;
+		fill: var(--xj-mist);
+	}
+
+	.xj-kicker {
+		font-family: var(--font-body);
+		font-size: 11.5px;
+		font-weight: 700;
+		letter-spacing: 0.08em;
+		fill: var(--xj-dim);
+	}
+
+	.xj-mono {
+		font-size: 11.6px;
+	}
+
+	.xj-out {
+		fill: var(--xj-flow-soft);
+	}
+
+	.xj-out--cmd {
+		fill: var(--xj-dim);
+	}
+
+	.xj-gutter {
+		font-family: monospace;
+		font-size: 12px;
+		fill: var(--xj-dim);
+	}
+
+	.mg-canvas .xj-code :global(.tok-kw) {
+		fill: var(--xj-violet-soft);
+	}
+
+	.mg-canvas .xj-code :global(.tok-type),
+	.mg-canvas .xj-code :global(.tok-fn) {
+		fill: var(--xj-white);
+	}
+
+	.mg-canvas .xj-code :global(.tok-str),
+	.mg-canvas .xj-code :global(.tok-num) {
+		fill: var(--xj-flow);
+	}
+
+	.mg-canvas .xj-code :global(.tok-ann) {
+		fill: var(--xj-magenta-soft);
+	}
+
+	.mg-canvas .xj-code :global(.tok-punct),
+	.mg-canvas .xj-code :global(.tok-op),
+	.mg-canvas .xj-code :global(.tok-cmt) {
+		fill: var(--xj-dim);
+	}
+
+	.xj-hl rect {
+		fill: var(--xj-flow);
+		fill-opacity: 0.18;
+		stroke: var(--xj-flow);
+		stroke-opacity: 0.6;
+		stroke-width: 1.2;
+	}
+
+	.xj-hl path {
+		fill: var(--xj-flow);
+	}
+
+</style>

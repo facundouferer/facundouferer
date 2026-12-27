@@ -9,7 +9,7 @@ import { resolveScript, validateScript, cueEnd } from '../src/utils/animations.t
 const SLUG = 'decisiones-if-else-c';
 const LESSON = 'sentencia-if-else';
 // The lesson frontmatter slug (LESSON) differs from the file name (FILE).
-const FILE = '08-sentencia-if-else';
+const FILE = '09-sentencia-if-else';
 const COMPONENT = `src/components/animaciones/${SLUG}.astro`;
 
 test(`catalog binds ${SLUG} to c/${LESSON}`, () => {

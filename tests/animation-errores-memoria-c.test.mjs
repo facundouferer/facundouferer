@@ -9,7 +9,7 @@ import { resolveScript, validateScript, cueEnd } from '../src/utils/animations.t
 const SLUG = 'errores-memoria-c';
 const LESSON = 'propiedad-y-errores-de-memoria';
 // The lesson frontmatter slug (LESSON) differs from the file name (FILE).
-const FILE = '29-propiedad-y-errores-de-memoria';
+const FILE = '35-propiedad-y-errores-de-memoria';
 const COMPONENT = `src/components/animaciones/${SLUG}.astro`;
 
 test(`catalog binds ${SLUG} to c/${LESSON}`, () => {

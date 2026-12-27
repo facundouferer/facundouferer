@@ -8,7 +8,7 @@ import { resolveScript, validateScript, cueEnd } from '../src/utils/animations.t
 
 const SLUG = 'duracion-ciclo-vida-c';
 const LESSON = 'duracion-y-ciclo-de-vida';
-const FILE = '27-duracion-y-ciclo-de-vida';
+const FILE = '33-duracion-y-ciclo-de-vida';
 const COMPONENT = `src/components/animaciones/${SLUG}.astro`;
 
 const cuesOf = (...ids) => script.steps.filter((step) => ids.includes(step.id)).flatMap((step) => step.motion.cues);

@@ -1,0 +1,904 @@
+---
+/**
+ * Scene for "From statement to algorithm" (lesson c/estrategias-de-resolucion-de-problemas,
+ * order: 3), a short film played on one persistent motion canvas. The captions and cues live
+ * in `src/data/animations/del-enunciado-al-algoritmo-c.ts`.
+ *
+ * The canvas has two halves. The editor on the left is a fixed overlay: it shows the
+ * lesson's discount pseudocode, typed line by line, with a bar on the running line, short
+ * notes under it and the amount to pay of each desk-checked case. The viewport on the right
+ * holds the camera and the world: the statement and its three trays, the three
+ * subproblems, then the flowchart. Each module is a flowchart shape (oval, parallelogram,
+ * rectangle, diamond) numbered with its editor line; a particle carrying a total runs
+ * through them and fills the desk check. Light blue is the normal flow, magenta marks the
+ * edge and the mistake, violet marks what resolves it. The film ends on the six steps of
+ * the lesson's method.
+ *
+ * Palette: films are the approved exception to the Organic palette (DESIGN.md §8).
+ * The colors are the `--xj-*` tokens declared once in the style block; nothing
+ * else in the file uses a raw color.
+ */
+import AnimationPlayer from '../animations/AnimationPlayer.astro';
+import type { Animation } from '../../data/animations';
+import { script } from '../../data/animations/del-enunciado-al-algoritmo-c';
+import { resolveScript } from '../../utils/animations';
+
+type Props = {
+	lang: 'es' | 'en';
+	animation: Animation;
+};
+
+const { lang, animation } = Astro.props;
+const isEs = lang === 'es';
+const resolved = resolveScript(script, lang);
+const t = (es: string, en: string) => (isEs ? es : en);
+const round = (value: number) => Math.round(value * 10) / 10;
+
+// ── The pseudocode in the editor: the lesson's own ────────────────────────
+const code = [
+	t('leer total', 'read total'),
+	t('si total >= 10000', 'if total >= 10000'),
+	t('    descuento ← total / 10', '    discount ← total / 10'),
+	t('si no', 'else'),
+	t('    descuento ← 0', '    discount ← 0'),
+	t('a_pagar ← total - descuento', 'to_pay ← total - discount'),
+	t('mostrar a_pagar', 'show to_pay'),
+];
+/** The mistake the desk check finds on the edge. */
+const badLine = t('si total > 10000', 'if total > 10000');
+
+/** Colors pseudocode words; it is not C, so the C tokenizer does not apply. */
+const paint = (line: string) =>
+	line
+		.replace(/>=|>|←|\//g, (op) => `\u0001${op === '>=' ? '&gt;=' : op === '>' ? '&gt;' : op}\u0002`)
+		.replace(/^(\s*)(si no|si|leer|mostrar|if|else|read|show)\b/, '$1<tspan class="tok-kw">$2</tspan>')
+		.replace(/\b\d+\b/g, '<tspan class="tok-num">$&</tspan>')
+		.replaceAll('\u0001', '<tspan class="tok-op">')
+		.replaceAll('\u0002', '</tspan>');
+
+// ── Editor geometry (canvas units, outside the camera) ────────────────────
+const ED = { x: 20, y: 20, w: 580, h: 680 };
+const CODE_X = 82;
+const GUTTER_X = 62;
+const CODE_TOP = 76;
+const LINE_H = 36;
+const BAR = { x: 28, w: 564 };
+const BAR_CX = BAR.x + BAR.w / 2;
+const lineMid = (n: number) => CODE_TOP + (n - 1) * LINE_H + LINE_H / 2;
+const lineBase = (n: number) => lineMid(n) + 6;
+const CONSOLE_TOP = 556;
+const outY = (row: number) => 605 + row * 25;
+const outputs = [
+	{ text: 'total 12000  →  10800', tone: 'flow' },
+	{ text: 'total  8000  →   8000', tone: 'flow' },
+	{ text: 'total 10000  →  10000  ✗', tone: 'magenta' },
+	{ text: 'total 10000  →   9000  ✓', tone: 'violet' },
+];
+
+// ── World (camera space) ──────────────────────────────────────────────────
+const VP = { x: 616, y: 20, w: 644, h: 680 };
+/** The camera centers its target on the canvas; this shift moves that center to the viewport. */
+const VIEW_SHIFT = VP.x + VP.w / 2 - 640;
+type Point = { x: number; y: number };
+
+// The statement, in a fixed-width face so the highlighted phrases can be measured.
+const CHAR = 9.6;
+const ST = { x: 340, y: 90, w: 600, h: 156 };
+const statementLines = isEs
+	? [
+			'Un comercio hace un descuento del 10 % a las compras',
+			'de $10 000 o más. Dado el total de una compra, en pesos',
+			'enteros, informar cuánto debe pagar el cliente.',
+		]
+	: [
+			'A shop gives a 10% discount on purchases of $10,000',
+			'or more. Given the total of a purchase, in whole',
+			'pesos, report how much the customer has to pay.',
+		];
+const stX = ST.x + 26;
+const stY = (row: number) => ST.y + 66 + row * 30;
+/** The rectangle behind a phrase of the statement. */
+const phrase = (row: number, text: string) => {
+	const start = statementLines[row].indexOf(text);
+	return { x: round(stX + start * CHAR - 3), y: stY(row) - 18, w: round(text.length * CHAR + 6), h: 25 };
+};
+const marks = [
+	{ id: 'hi-data', tone: 'flow', boxes: [phrase(1, t('el total de una compra', 'the total of a purchase'))] },
+	{ id: 'hi-res', tone: 'violet', boxes: [phrase(2, t('cuánto debe pagar', 'how much the customer has to pay'))] },
+	{ id: 'hi-rate', tone: 'magenta', boxes: [phrase(0, t('10 %', '10%'))] },
+	{
+		id: 'hi-edge',
+		tone: 'magenta',
+		boxes: isEs ? [phrase(1, '$10 000 o más')] : [phrase(0, '$10,000'), phrase(1, 'or more')],
+	},
+];
+
+// The three trays.
+const trays = [
+	{ id: 'tray-data', title: t('DATOS', 'DATA'), x: 436, tone: 'flow' },
+	{ id: 'tray-res', title: t('RESULTADOS', 'RESULTS'), x: 640, tone: 'violet' },
+	{ id: 'tray-con', title: t('RESTRICCIONES', 'CONSTRAINTS'), x: 844, tone: 'magenta' },
+];
+const TRAY = { y: 330, w: 192, h: 170 };
+/** A phrase's pill: it starts on the text and lands in its tray. */
+const center = (box: { x: number; y: number; w: number; h: number }): Point => ({ x: round(box.x + box.w / 2), y: round(box.y + box.h / 2) });
+const flyers = [
+	{ id: 'fly-data', text: 'total', tone: 'flow', from: center(marks[0].boxes[0]), to: { x: 436, y: 398 }, anchor: 'a-tray-data' },
+	{ id: 'fly-res', text: t('a_pagar', 'to_pay'), tone: 'violet', from: center(marks[1].boxes[0]), to: { x: 640, y: 398 }, anchor: 'a-tray-res' },
+	{ id: 'fly-rate', text: t('descuento 10 %', '10% discount'), tone: 'magenta', from: center(marks[2].boxes[0]), to: { x: 844, y: 388 }, anchor: 'a-tray-rate' },
+	{ id: 'fly-edge', text: t('desde 10000 inclusive', 'from 10000 inclusive'), tone: 'magenta', from: center(marks[3].boxes[0]), to: { x: 844, y: 424 }, anchor: 'a-tray-edge' },
+];
+const pillWidth = (text: string) => Math.round(text.length * 7.5 + 22);
+
+// The three subproblems.
+const subproblems = [
+	{ id: 'sp-1', n: '1', text: t('obtener el total', 'get the total'), y: 200 },
+	{ id: 'sp-2', n: '2', text: t('calcular el descuento que corresponde', 'compute the discount that applies'), y: 300 },
+	{ id: 'sp-3', n: '3', text: t('restar y mostrar', 'subtract and show'), y: 420 },
+];
+const SP = { x: 410, w: 460, h: 56 };
+
+// ── The flowchart: the lesson's discount, one module per shape ────────────
+type Shape = 'oval' | 'para' | 'rect' | 'diamond';
+type Module = { id: string; shape: Shape; x: number; y: number; w: number; h: number; text: string; line?: number };
+const modules: Module[] = [
+	{ id: 'start', shape: 'oval', x: 640, y: 50, w: 130, h: 36, text: t('Inicio', 'Start') },
+	{ id: 'read', shape: 'para', x: 640, y: 112, w: 230, h: 40, text: code[0], line: 1 },
+	{ id: 'dec', shape: 'diamond', x: 640, y: 194, w: 270, h: 80, text: '', line: 2 },
+	{ id: 'ten', shape: 'rect', x: 800, y: 280, w: 224, h: 40, text: code[2].trim(), line: 3 },
+	{ id: 'zero', shape: 'rect', x: 466, y: 280, w: 190, h: 40, text: code[4].trim(), line: 5 },
+	{ id: 'sub', shape: 'rect', x: 640, y: 360, w: 264, h: 40, text: code[5], line: 6 },
+	{ id: 'show', shape: 'para', x: 640, y: 422, w: 240, h: 40, text: code[6], line: 7 },
+	{ id: 'end', shape: 'oval', x: 640, y: 482, w: 130, h: 36, text: t('Fin', 'End') },
+];
+const mod = (id: string) => modules.find((module) => module.id === id)!;
+const SKEW = 24;
+/** Outline of a shape, `dy` units lower: the lower copy is the side of the 2.5D module. */
+function outline({ shape, x, y, w, h }: Module, dy = 0): string {
+	const [l, r, top, bottom, cy] = [x - w / 2, x + w / 2, y - h / 2 + dy, y + h / 2 + dy, y + dy];
+	if (shape === 'diamond') return `M${x} ${top} L${r} ${cy} L${x} ${bottom} L${l} ${cy} Z`;
+	if (shape === 'para') return `M${l + SKEW} ${top} H${r} L${r - SKEW} ${bottom} H${l} Z`;
+	const radius = shape === 'oval' ? h / 2 : 9;
+	return `M${l + radius} ${top} H${r - radius} Q${r} ${top} ${r} ${top + radius} V${bottom - radius} Q${r} ${bottom} ${r - radius} ${bottom} H${l + radius} Q${l} ${bottom} ${l} ${bottom - radius} V${top + radius} Q${l} ${top} ${l + radius} ${top} Z`;
+}
+/** Where the line-number badge sits and where the particle stops: the left side of the shape. */
+const leftEdge = (module: Module) => module.x - module.w / 2 + (module.shape === 'para' ? SKEW / 2 : 0);
+const badge = (module: Module): Point =>
+	module.shape === 'diamond' ? { x: module.x - 66, y: module.y - 38 } : { x: leftEdge(module) - 10, y: module.y - module.h / 2 - 5 };
+const condition = t('¿total >= 10000?', 'total >= 10000?');
+const badCondition = t('¿total > 10000?', 'total > 10000?');
+const tones = ['flow', 'violet', 'magenta'] as const;
+const runnable = modules.filter((module) => module.line);
+
+// Arrows between the shapes. `head` is the point of the arrow tip, pointing down.
+const edges = [
+	{ id: 'e-start', d: 'M640 68 V90', head: [{ x: 640, y: 91 }] },
+	{ id: 'e-read', d: 'M640 132 V152', head: [{ x: 640, y: 153 }] },
+	{ id: 'e-yes', d: 'M775 194 H800 V258', head: [{ x: 800, y: 259 }] },
+	{ id: 'e-no', d: 'M505 194 H466 V258', head: [{ x: 466, y: 259 }] },
+	{ id: 'e-join', d: 'M466 307 V322 H800 V307 M640 322 V338', head: [{ x: 640, y: 339 }] },
+	{ id: 'e-sub', d: 'M640 386 V400', head: [{ x: 640, y: 401 }] },
+	{ id: 'e-show', d: 'M640 448 V462', head: [{ x: 640, y: 463 }] },
+];
+const arrowHead = (tip: Point) => `M${tip.x - 5} ${tip.y - 7} L${tip.x} ${tip.y} L${tip.x + 5} ${tip.y - 7}`;
+
+// ── Desk check: one row per case, filled cell by cell ─────────────────────
+const columns = [
+	{ title: 'total', w: 80 },
+	{ title: t('¿condición?', 'condition?'), w: 200 },
+	{ title: t('descuento', 'discount'), w: 100 },
+	{ title: t('a_pagar', 'to_pay'), w: 100 },
+];
+const TB = { x: 400, y: 530, head: 28, row: 27, w: 480 };
+const colX = (index: number) => TB.x + columns.slice(0, index).reduce((sum, column) => sum + column.w, 0) + columns[index].w / 2;
+const rowTop = (index: number) => TB.y + TB.head + index * TB.row;
+const yes = t('sí', 'yes');
+const no = 'no';
+const rows = [
+	{ tone: 'flow', cells: ['12000', `12000 >= 10000: ${yes}`, '1200', '10800'] },
+	{ tone: 'flow', cells: ['8000', `8000 >= 10000: ${no}`, '0', '8000'] },
+	{ tone: 'magenta', cells: ['10000', `10000 > 10000: ${no}`, '0', '10000 ✗'] },
+	{ tone: 'violet', cells: ['10000', `10000 >= 10000: ${yes}`, '1000', '9000 ✓'] },
+];
+
+// The purchases that travel: the particle and the total it carries.
+const purchases = [
+	{ id: 'tk-a', total: '12000', tone: 'flow' },
+	{ id: 'tk-b', total: '8000', tone: 'flow' },
+	{ id: 'tk-c', total: '10000', tone: 'magenta' },
+	{ id: 'tk-d', total: '10000', tone: 'violet' },
+];
+const stop = (module: Module): Point => ({ x: leftEdge(module) - 6, y: module.y });
+
+// The lesson's method: six steps, C in fifth place.
+const method = [
+	{ n: 1, text: t('Problema', 'Problem') },
+	{ n: 2, text: t('Estrategia', 'Strategy') },
+	{ n: 3, text: t('Pseudocódigo', 'Pseudocode') },
+	{ n: 4, text: t('Prueba de escritorio', 'Desk check') },
+	{ n: 5, text: 'C' },
+	{ n: 6, text: t('Costo', 'Cost') },
+].map((step, index) => ({ ...step, x: 440 + (index % 3) * 200, y: index < 3 ? 552 : 610 }));
+
+// Floating notes, centered on (x, y). The ones with `fixed` belong to the editor.
+type Chip = { id: string; text: string; x: number; y: number; tone: 'plain' | 'flow' | 'violet' | 'magenta'; fixed?: boolean };
+const chips: Chip[] = [
+	{ id: 'note-later', text: t('El pseudocódigo se escribe después de entender', 'Pseudocode comes after understanding'), x: 310, y: 200, tone: 'plain', fixed: true },
+	{ id: 'nt-arrow', text: t('←  significa «toma el valor de»', '←  means “takes the value of”'), x: 310, y: 374, tone: 'flow', fixed: true },
+	{ id: 'nt-indent', text: t('con sangría: dentro de la decisión', 'indented: inside the decision'), x: 310, y: 414, tone: 'violet', fixed: true },
+	{ id: 'nt-bad', text: t('error: deja afuera el límite, 10000', 'mistake: it leaves out the limit, 10000'), x: 310, y: 390, tone: 'magenta', fixed: true },
+	{ id: 'nt-fix', text: t('corregido: el límite entra', 'fixed: the limit is included'), x: 310, y: 390, tone: 'violet', fixed: true },
+	{ id: 'lb-edge', text: t('«o más»: el límite también entra', '“or more”: the limit is included'), x: 640, y: 282, tone: 'magenta' },
+	{ id: 'sp-all', text: t('Un problema, varias partes', 'One problem, several parts'), x: 640, y: 320, tone: 'flow' },
+	{ id: 'lb-hard', text: t('la única parte difícil, ya aislada', 'the only hard part, now isolated'), x: 700, y: 360, tone: 'magenta' },
+	{ id: 'lb-oval', text: t('óvalo: inicio o fin', 'oval: start or end'), x: 830, y: 50, tone: 'plain' },
+	{ id: 'lb-para', text: t('paralelogramo: E/S', 'parallelogram: I/O'), x: 840, y: 112, tone: 'plain' },
+	{ id: 'lb-rhombus', text: t('rombo: decisión', 'diamond: decision'), x: 838, y: 160, tone: 'plain' },
+	{ id: 'lb-rect', text: t('rectángulo: acción', 'rectangle: action'), x: 858, y: 360, tone: 'plain' },
+	{ id: 'lb-yes', text: yes, x: 824, y: 228, tone: 'flow' },
+	{ id: 'lb-no', text: no, x: 442, y: 228, tone: 'flow' },
+	{ id: 'lb-join', text: t('las ramas se unen', 'the branches join'), x: 418, y: 344, tone: 'violet' },
+	{ id: 'lb-fifth', text: t('C: quinto paso', 'C: fifth step'), x: 640, y: 652, tone: 'violet' },
+];
+const chipWidth = (chip: Chip) => Math.round(chip.text.length * (chip.fixed ? 8.2 : 6.9) + 26);
+
+// Camera shots: a rectangle the size of the canvas at zoom `s`, centered on a point.
+const shots = [
+	{ id: 'shot-statement', cx: 640, cy: 300, s: 1.04 },
+	{ id: 'shot-split', cx: 640, cy: 340, s: 1.2 },
+	{ id: 'shot-code', cx: 640, cy: 280, s: 1.08 },
+	{ id: 'shot-flow', cx: 640, cy: 290, s: 1.0 },
+	{ id: 'shot-desk', cx: 640, cy: 366, s: 1.0 },
+].map((item) => ({
+	id: item.id,
+	x: round(item.cx - 640 / item.s),
+	y: round(item.cy - 360 / item.s),
+	w: round(1280 / item.s),
+	h: round(720 / item.s),
+}));
+
+const anchors = [
+	...runnable.map((module) => ({ id: `a-${module.id}`, ...stop(module) })),
+	...flyers.map((flyer) => ({ id: flyer.anchor, ...flyer.to })),
+];
+const LEGEND_Y = VP.y + VP.h - 20;
+---
+
+<AnimationPlayer lang={lang} slug={animation.slug} title={animation.title[lang]} steps={resolved.steps}>
+	<div slot="scene" data-scene="journey" data-motion class="scene-canvas">
+		<svg class="mg-canvas xj-canvas" viewBox="0 0 1280 720" preserveAspectRatio="xMidYMid meet" aria-hidden="true" focusable="false">
+			<defs>
+				<clipPath id="ea-clip-view">
+					<rect x={VP.x} y={VP.y} width={VP.w} height={VP.h} rx="18"></rect>
+				</clipPath>
+				<radialGradient id="ea-g-pool-flow">
+					<stop offset="0" class="xj-stop-flow" stop-opacity="0.2"></stop>
+					<stop offset="1" class="xj-stop-flow" stop-opacity="0"></stop>
+				</radialGradient>
+				<radialGradient id="ea-g-pool-violet">
+					<stop offset="0" class="xj-stop-violet" stop-opacity="0.2"></stop>
+					<stop offset="1" class="xj-stop-violet" stop-opacity="0"></stop>
+				</radialGradient>
+				<radialGradient id="ea-g-particle">
+					<stop offset="0" class="xj-stop-white"></stop>
+					<stop offset="0.3" class="xj-stop-flow"></stop>
+					<stop offset="1" class="xj-stop-flow" stop-opacity="0"></stop>
+				</radialGradient>
+			</defs>
+
+			<!-- VIEWPORT: the world, seen through the camera -->
+			<g clip-path="url(#ea-clip-view)">
+				<rect class="xj-view" x={VP.x} y={VP.y} width={VP.w} height={VP.h}></rect>
+				<ellipse cx={VP.x + VP.w - 120} cy={VP.y + 120} rx="420" ry="320" fill="url(#ea-g-pool-violet)"></ellipse>
+				<ellipse cx={VP.x + 80} cy={VP.y + VP.h - 40} rx="400" ry="300" fill="url(#ea-g-pool-flow)"></ellipse>
+
+				<g transform={`translate(${VIEW_SHIFT} 0)`}>
+					<g class="mg-camera" data-camera>
+						<!-- The statement; the highlights are drawn over it, translucent -->
+						<g data-el="st">
+							<rect class="xj-shadow" x={ST.x + 7} y={ST.y + 10} width={ST.w} height={ST.h} rx="14"></rect>
+							<rect class="xj-card" x={ST.x} y={ST.y} width={ST.w} height={ST.h} rx="14"></rect>
+							<text class="xj-kicker" x={stX} y={ST.y + 28}>{t('ENUNCIADO', 'STATEMENT')}</text>
+							{statementLines.map((line, index) => (
+								<text class="xj-statement" x={stX} y={stY(index)} textLength={round(line.length * CHAR)} lengthAdjust="spacingAndGlyphs" xml:space="preserve">
+									{line}
+								</text>
+							))}
+						</g>
+						{marks.map((mark) => (
+							<g data-el={mark.id} class={`xj-mark xj-tone--${mark.tone}`}>
+								{mark.boxes.map((box) => <rect x={box.x} y={box.y} width={box.w} height={box.h} rx="6"></rect>)}
+							</g>
+						))}
+
+						{trays.map((tray) => (
+							<g data-el={tray.id} class={`xj-tray xj-tone--${tray.tone}`}>
+								<rect class="xj-shadow" x={tray.x - TRAY.w / 2 + 7} y={TRAY.y + 10} width={TRAY.w} height={TRAY.h} rx="14"></rect>
+								<rect class="xj-tray-box" x={tray.x - TRAY.w / 2} y={TRAY.y} width={TRAY.w} height={TRAY.h} rx="14"></rect>
+								<text class="xj-tray-title" x={tray.x} y={TRAY.y + 30} text-anchor="middle">{tray.title}</text>
+							</g>
+						))}
+						<g data-el="it-int">
+							<text class="xj-tray-item" x="844" y="468" text-anchor="middle">{t('total entero, ≥ 0', 'total integer, ≥ 0')}</text>
+						</g>
+
+						<!-- The three subproblems -->
+						{subproblems.map((item) => (
+							<g data-el={item.id}>
+								<rect class="xj-side" x={SP.x} y={item.y - SP.h / 2 + 9} width={SP.w} height={SP.h} rx="12"></rect>
+								<rect class="xj-card" x={SP.x} y={item.y - SP.h / 2} width={SP.w} height={SP.h} rx="12"></rect>
+								<circle class="xj-badge" cx={SP.x + 30} cy={item.y} r="13"></circle>
+								<text class="xj-badge-text" x={SP.x + 30} y={item.y + 4.5} text-anchor="middle">{item.n}</text>
+								<text class="xj-sub-text" x={SP.x + 56} y={item.y + 5.5}>{item.text}</text>
+							</g>
+						))}
+						<g data-el="sp-hard" class="xj-mark xj-tone--magenta">
+							<rect x={SP.x} y={subproblems[1].y - SP.h / 2} width={SP.w} height={SP.h} rx="12"></rect>
+						</g>
+
+						<!-- Arrows of the flowchart -->
+						{edges.map((edge) => (
+							<g data-el={edge.id} class="xj-edge-line">
+								<path class="mg-stroke" pathLength="1" d={edge.d}></path>
+								{edge.head.map((tip) => <path class="mg-head" d={arrowHead(tip)}></path>)}
+							</g>
+						))}
+
+						<!-- Modules: one flowchart shape each, numbered with its editor line -->
+						{modules.map((module) => (
+							<>
+								<g data-el={`m-${module.id}`} class="xj-mod">
+									<path class="xj-side" d={outline(module, 9)}></path>
+									<path class={`xj-face xj-face--${module.shape}`} d={outline(module)}></path>
+									{module.text && (
+										<text class="xj-mod-text" x={module.x} y={module.y + 5} text-anchor="middle" xml:space="preserve">{module.text}</text>
+									)}
+									{module.line && (
+										<g>
+											<circle class="xj-badge" cx={badge(module).x} cy={badge(module).y} r="10"></circle>
+											<text class="xj-badge-text" x={badge(module).x} y={badge(module).y + 4} text-anchor="middle">{module.line}</text>
+										</g>
+									)}
+								</g>
+								{module.line &&
+									tones.map((tone) => (
+										<g data-el={`on-${module.id}-${tone}`} class={`xj-lit xj-tone--${tone}`}>
+											<path class="xj-lit-halo" d={outline(module)}></path>
+											<path class="xj-lit-line" d={outline(module)}></path>
+										</g>
+									))}
+							</>
+						))}
+						<g data-el="q-ok">
+							<text class="xj-mod-text" x={mod('dec').x} y={mod('dec').y + 5} text-anchor="middle">{condition}</text>
+						</g>
+						<g data-el="q-bad">
+							<text class="xj-mod-text xj-mod-text--bad" x={mod('dec').x} y={mod('dec').y + 5} text-anchor="middle">{badCondition}</text>
+						</g>
+
+						<!-- Desk check -->
+						<g data-el="tb">
+							<text class="xj-kicker" x={TB.x} y={TB.y - 8}>{t('PRUEBA DE ESCRITORIO', 'DESK CHECK')}</text>
+							<rect class="xj-tbl-head" x={TB.x} y={TB.y} width={TB.w} height={TB.head} rx="8"></rect>
+							{columns.map((column, index) => (
+								<text class="xj-tbl-h" x={colX(index)} y={TB.y + 19} text-anchor="middle">{column.title}</text>
+							))}
+						</g>
+						{rows.map((row, index) => (
+							<>
+								<g data-el={`tr-${index}`} class={`xj-tone--${row.tone}`}>
+									<rect class="xj-tbl-row" x={TB.x} y={rowTop(index) + 2} width={TB.w} height={TB.row - 3} rx="6"></rect>
+								</g>
+								{row.cells.map((value, column) => (
+									<g data-el={`td-${index}-${column}`} class={`xj-tone--${row.tone}`}>
+										<text class="xj-tbl-val" x={colX(column)} y={rowTop(index) + 18} text-anchor="middle">{value}</text>
+									</g>
+								))}
+							</>
+						))}
+
+						<!-- The method -->
+						{method.map((step) => (
+							<g data-el={`step-${step.n}`}>
+								<rect class="xj-side" x={step.x - 92} y={step.y - 16} width="184" height="42" rx="12"></rect>
+								<rect class="xj-card" x={step.x - 92} y={step.y - 22} width="184" height="42" rx="12"></rect>
+								<circle class="xj-badge" cx={step.x - 70} cy={step.y - 1} r="11"></circle>
+								<text class="xj-badge-text" x={step.x - 70} y={step.y + 3} text-anchor="middle">{step.n}</text>
+								<text class="xj-step-text" x={step.x + 12} y={step.y + 4} text-anchor="middle">{step.text}</text>
+							</g>
+						))}
+						<g data-el="step-c" class="xj-lit xj-tone--violet">
+							<rect class="xj-lit-halo" x={method[4].x - 92} y={method[4].y - 22} width="184" height="42" rx="12"></rect>
+							<rect class="xj-lit-line" x={method[4].x - 92} y={method[4].y - 22} width="184" height="42" rx="12"></rect>
+						</g>
+
+						{chips.filter((chip) => !chip.fixed).map((chip) => (
+							<g data-el={chip.id} class={`xj-chip xj-tone--${chip.tone}`}>
+								<rect x={chip.x - chipWidth(chip) / 2} y={chip.y - 12} width={chipWidth(chip)} height="24" rx="12"></rect>
+								<text x={chip.x} y={chip.y + 4.5} text-anchor="middle">{chip.text}</text>
+							</g>
+						))}
+
+						<!-- Placement lives on the inner group: the player resets data-el transforms. -->
+						{flyers.map((flyer) => (
+							<g data-el={flyer.id} data-x={flyer.from.x} data-y={flyer.from.y}>
+								<g class={`xj-pill xj-tone--${flyer.tone}`}>
+									<rect x={-pillWidth(flyer.text) / 2} y="-14" width={pillWidth(flyer.text)} height="28" rx="14"></rect>
+									<text x="0" y="4.5" text-anchor="middle">{flyer.text}</text>
+								</g>
+							</g>
+						))}
+
+						<!-- A purchase: the particle of execution with the total it carries -->
+						{purchases.map((purchase) => (
+							<g data-el={purchase.id} data-x={stop(mod('read')).x} data-y={stop(mod('read')).y}>
+								<g class={`xj-pill xj-tone--${purchase.tone}`}>
+									<circle r="17" fill="url(#ea-g-particle)"></circle>
+									<circle class="xj-particle-core" r="4.5"></circle>
+									<rect x="-70" y="-13" width="56" height="26" rx="13"></rect>
+									<text x="-42" y="4.5" text-anchor="middle">{purchase.total}</text>
+								</g>
+							</g>
+						))}
+
+						{anchors.map((anchor) => <circle data-anchor={anchor.id} cx={anchor.x} cy={anchor.y} r="1" fill="none" />)}
+						{shots.map((item) => <rect data-anchor={item.id} x={item.x} y={item.y} width={item.w} height={item.h} fill="none" />)}
+					</g>
+				</g>
+			</g>
+			<rect class="xj-frame" x={VP.x} y={VP.y} width={VP.w} height={VP.h} rx="18"></rect>
+			<g class="xj-legend">
+				<rect class="xj-legend-ground" x={VP.x + 10} y={LEGEND_Y - 13} width="420" height="26" rx="13"></rect>
+				<circle class="xj-legend-flow" cx={VP.x + 26} cy={LEGEND_Y} r="5"></circle>
+				<text x={VP.x + 38} y={LEGEND_Y + 4}>{t('Ejecución', 'Execution')}</text>
+				<circle class="xj-legend-magenta" cx={VP.x + 156} cy={LEGEND_Y} r="5"></circle>
+				<text x={VP.x + 168} y={LEGEND_Y + 4}>{t('Borde o error', 'Edge or mistake')}</text>
+				<circle class="xj-legend-violet" cx={VP.x + 312} cy={LEGEND_Y} r="5"></circle>
+				<text x={VP.x + 324} y={LEGEND_Y + 4}>{t('Lo resuelve', 'What fixes it')}</text>
+			</g>
+
+			<!-- EDITOR: the lesson's pseudocode, with the running line highlighted -->
+			<g class="xj-editor">
+				<rect class="xj-panel" x={ED.x} y={ED.y} width={ED.w} height={ED.h} rx="18"></rect>
+				<path class="xj-rule" d={`M${ED.x} ${ED.y + 40} H${ED.x + ED.w}`}></path>
+				<circle class="xj-dot" cx={ED.x + 22} cy={ED.y + 20} r="4.5"></circle>
+				<circle class="xj-dot" cx={ED.x + 38} cy={ED.y + 20} r="4.5"></circle>
+				<circle class="xj-dot" cx={ED.x + 54} cy={ED.y + 20} r="4.5"></circle>
+				<text class="xj-file" x={ED.x + 76} y={ED.y + 25}>{t('descuento (pseudocódigo)', 'discount (pseudocode)')}</text>
+				<path class="xj-rule" d={`M${ED.x} ${CONSOLE_TOP} H${ED.x + ED.w}`}></path>
+				<text class="xj-kicker" x={ED.x + 20} y={CONSOLE_TOP + 22}>{t('PARA CADA CASO, SE MUESTRA', 'FOR EACH CASE, IT SHOWS')}</text>
+
+				<g data-el="hl" class="xj-hl" data-x={BAR_CX} data-y={lineMid(1)}>
+					<rect x={-BAR.w / 2} y={-LINE_H / 2} width={BAR.w} height={LINE_H} rx="6"></rect>
+					<path d={`M${-BAR.w / 2 + 5} -5 l7 5 l-7 5 z`}></path>
+				</g>
+				<!-- Indentation: the two lines that belong to the decision -->
+				<g data-el="ind" class="xj-indent">
+					{[3, 5].map((n) => <path d={`M${CODE_X + 8} ${lineMid(n) - 13} V${lineMid(n) + 13} M${CODE_X + 8} ${lineMid(n)} H${CODE_X + 30}`}></path>)}
+				</g>
+
+				{code.map((line, index) => (
+					<g class="xj-code">
+						<text class="xj-gutter" x={GUTTER_X} y={lineBase(index + 1)} text-anchor="end">{index + 1}</text>
+						<g data-el={`code-${index + 1}`}>
+							<text class="xj-mono" x={CODE_X} y={lineBase(index + 1)} xml:space="preserve" set:html={paint(line)} />
+						</g>
+					</g>
+				))}
+				<g data-el="code-2-bad">
+					<text class="xj-mono xj-mono--bad" x={CODE_X} y={lineBase(2)} xml:space="preserve">{badLine}</text>
+				</g>
+
+				{outputs.map((output, index) => (
+					<g data-el={`out-${index}`} class={`xj-tone--${output.tone}`}>
+						<text class="xj-out" x={ED.x + 20} y={outY(index)} xml:space="preserve">{output.text}</text>
+					</g>
+				))}
+
+				{chips.filter((chip) => chip.fixed).map((chip) => (
+					<g data-el={chip.id} class={`xj-chip xj-chip--big xj-tone--${chip.tone}`}>
+						<rect x={chip.x - chipWidth(chip) / 2} y={chip.y - 15} width={chipWidth(chip)} height="30" rx="15"></rect>
+						<text x={chip.x} y={chip.y + 5} text-anchor="middle" xml:space="preserve">{chip.text}</text>
+					</g>
+				))}
+				{code.map((_, index) => <circle data-anchor={`ln-${index + 1}`} cx={BAR_CX} cy={lineMid(index + 1)} r="1" fill="none" />)}
+			</g>
+		</svg>
+	</div>
+</AnimationPlayer>
+
+<style>
+	@import '../../styles/animation-scene.css';
+
+	/* Palette of this animation only (DESIGN.md §8): a deep blue ground, a light
+	   blue flow, magenta for the edge and the mistake, violet for what resolves
+	   it. Every rule below reads these tokens; no other color is written in this
+	   file. */
+	:global(.anim-player[data-slug='del-enunciado-al-algoritmo-c']) {
+		--xj-ink: #000d1a;
+		--xj-panel: #011627;
+		--xj-deep: #00203a;
+		--xj-deep-hi: #063356;
+		--xj-edge: #124568;
+		--xj-steel: #0e3c60;
+		--xj-steel-hi: #1c6394;
+		--xj-flow: #5fd4ff;
+		--xj-flow-soft: #bdeeff;
+		--xj-magenta: #f7038a;
+		--xj-magenta-soft: #ff8fcb;
+		--xj-magenta-deep: #7d0447;
+		--xj-violet: #8b5cf6;
+		--xj-violet-soft: #c9b8ff;
+		--xj-violet-deep: #35257a;
+		--xj-white: #ffffff;
+		--xj-mist: #b4c9db;
+		--xj-dim: #6787a1;
+	}
+
+	/* The film's ground paints the whole player (and so the page); captions over it turn light. */
+	:global(.anim-player[data-slug='del-enunciado-al-algoritmo-c']) {
+		background: var(--xj-ink);
+	}
+
+	@media (width >= 900px) {
+		:global(.anim-player[data-slug='del-enunciado-al-algoritmo-c'] .anim-subtitle) {
+			color: var(--xj-white);
+		}
+
+		:global(.anim-player[data-slug='del-enunciado-al-algoritmo-c'] .anim-subtitle code) {
+			background: color-mix(in srgb, var(--xj-flow) 18%, transparent);
+			color: var(--xj-flow-soft);
+		}
+	}
+
+	.xj-stop-flow {
+		stop-color: var(--xj-flow);
+	}
+
+	.xj-stop-violet {
+		stop-color: var(--xj-violet);
+	}
+
+	.xj-stop-white {
+		stop-color: var(--xj-white);
+	}
+
+	/* One tone per meaning, read by marks, pills, chips, lit states and rows. */
+	.xj-tone--plain {
+		--xj-tone: var(--xj-edge);
+		--xj-tone-ink: var(--xj-mist);
+	}
+
+	.xj-tone--flow {
+		--xj-tone: var(--xj-flow);
+		--xj-tone-ink: var(--xj-flow-soft);
+	}
+
+	.xj-tone--violet {
+		--xj-tone: var(--xj-violet);
+		--xj-tone-ink: var(--xj-violet-soft);
+	}
+
+	.xj-tone--magenta {
+		--xj-tone: var(--xj-magenta);
+		--xj-tone-ink: var(--xj-magenta-soft);
+	}
+
+	/* Viewport */
+	.xj-view {
+		fill: var(--xj-deep);
+	}
+
+	.xj-frame {
+		fill: none;
+		stroke: var(--xj-edge);
+		stroke-width: 1.5;
+	}
+
+	.xj-kicker {
+		font-family: var(--font-body);
+		font-size: 12px;
+		font-weight: 700;
+		letter-spacing: 0.08em;
+		fill: var(--xj-dim);
+	}
+
+	.xj-legend text {
+		font-family: var(--font-body);
+		font-size: 12.5px;
+		font-weight: 700;
+		fill: var(--xj-mist);
+	}
+
+	.xj-legend-ground {
+		fill: var(--xj-panel);
+		fill-opacity: 0.9;
+	}
+
+	.xj-legend-flow {
+		fill: var(--xj-flow);
+	}
+
+	.xj-legend-magenta {
+		fill: var(--xj-magenta);
+	}
+
+	.xj-legend-violet {
+		fill: var(--xj-violet);
+	}
+
+	/* Cards, trays and modules */
+	.xj-shadow {
+		fill: var(--xj-ink);
+		opacity: 0.5;
+	}
+
+	.xj-card {
+		fill: var(--xj-panel);
+		stroke: var(--xj-steel-hi);
+		stroke-width: 1.5;
+	}
+
+	.xj-statement {
+		font-family: monospace;
+		font-size: 16px;
+		white-space: pre;
+		fill: var(--xj-white);
+	}
+
+	.xj-mark rect {
+		fill: var(--xj-tone);
+		fill-opacity: 0.26;
+		stroke: var(--xj-tone);
+		stroke-width: 1.5;
+	}
+
+	.xj-tray-box {
+		fill: var(--xj-panel);
+		stroke: var(--xj-tone);
+		stroke-width: 1.8;
+	}
+
+	.xj-tray-title {
+		font-family: var(--font-body);
+		font-size: 13px;
+		font-weight: 700;
+		letter-spacing: 0.08em;
+		fill: var(--xj-tone-ink);
+	}
+
+	.xj-tray-item {
+		font-family: monospace;
+		font-size: 12.5px;
+		fill: var(--xj-mist);
+	}
+
+	.xj-pill rect {
+		fill: var(--xj-ink);
+		stroke: var(--xj-tone);
+		stroke-width: 2;
+	}
+
+	.xj-pill text {
+		font-family: monospace;
+		font-size: 12.5px;
+		font-weight: 700;
+		fill: var(--xj-tone-ink);
+	}
+
+	.xj-particle-core {
+		fill: var(--xj-white);
+	}
+
+	.xj-side {
+		fill: var(--xj-ink);
+		stroke: var(--xj-edge);
+		stroke-width: 1.2;
+		stroke-linejoin: round;
+	}
+
+	.xj-face {
+		fill: var(--xj-steel);
+		stroke: var(--xj-steel-hi);
+		stroke-width: 1.8;
+		stroke-linejoin: round;
+	}
+
+	.xj-face--diamond {
+		fill: var(--xj-deep-hi);
+	}
+
+	.xj-face--oval {
+		fill: var(--xj-panel);
+	}
+
+	.xj-mod-text {
+		font-family: monospace;
+		font-size: 13.5px;
+		white-space: pre;
+		fill: var(--xj-white);
+	}
+
+	.xj-mod-text--bad {
+		font-weight: 700;
+		fill: var(--xj-magenta-soft);
+	}
+
+	.xj-badge {
+		fill: var(--xj-ink);
+		stroke: var(--xj-flow);
+		stroke-width: 1.5;
+	}
+
+	.xj-badge-text {
+		font-family: var(--font-body);
+		font-size: 11.5px;
+		font-weight: 700;
+		fill: var(--xj-flow-soft);
+	}
+
+	.xj-sub-text {
+		font-family: var(--font-body);
+		font-size: 16px;
+		font-weight: 600;
+		fill: var(--xj-white);
+	}
+
+	.xj-step-text {
+		font-family: var(--font-body);
+		font-size: 13.5px;
+		font-weight: 700;
+		fill: var(--xj-white);
+	}
+
+	.xj-lit-halo,
+	.xj-lit-line {
+		fill: none;
+		stroke: var(--xj-tone);
+		stroke-linejoin: round;
+	}
+
+	.xj-lit-halo {
+		stroke-width: 11;
+		stroke-opacity: 0.25;
+	}
+
+	.xj-lit-line {
+		stroke-width: 3;
+	}
+
+	.xj-edge-line path {
+		fill: none;
+		stroke: var(--xj-flow);
+		stroke-width: 2.5;
+		stroke-linecap: round;
+		stroke-linejoin: round;
+	}
+
+	/* Notes */
+	.xj-chip rect {
+		fill: var(--xj-panel);
+		fill-opacity: 0.95;
+		stroke: var(--xj-tone);
+		stroke-width: 1.5;
+	}
+
+	.xj-chip text {
+		font-family: var(--font-body);
+		font-size: 12.5px;
+		font-weight: 700;
+		white-space: pre;
+		fill: var(--xj-tone-ink);
+	}
+
+	.xj-chip--big text {
+		font-size: 15px;
+	}
+
+	/* Desk check */
+	.xj-tbl-head {
+		fill: var(--xj-panel);
+		stroke: var(--xj-edge);
+		stroke-width: 1.5;
+	}
+
+	.xj-tbl-h {
+		font-family: var(--font-body);
+		font-size: 12px;
+		font-weight: 700;
+		fill: var(--xj-mist);
+	}
+
+	.xj-tbl-row {
+		fill: var(--xj-panel);
+		fill-opacity: 0.9;
+		stroke: var(--xj-tone);
+		stroke-opacity: 0.5;
+	}
+
+	.xj-tbl-val {
+		font-family: monospace;
+		font-size: 13px;
+		font-weight: 700;
+		fill: var(--xj-tone-ink);
+	}
+
+	/* Editor */
+	.xj-panel {
+		fill: var(--xj-panel);
+		stroke: var(--xj-edge);
+		stroke-width: 1.5;
+	}
+
+	.xj-rule {
+		fill: none;
+		stroke: var(--xj-edge);
+		stroke-width: 1.5;
+	}
+
+	.xj-dot {
+		fill: var(--xj-edge);
+	}
+
+	.xj-file {
+		font-family: monospace;
+		font-size: 13px;
+		fill: var(--xj-mist);
+	}
+
+	.xj-mono {
+		font-family: monospace;
+		font-size: 18px;
+		white-space: pre;
+		fill: var(--xj-white);
+	}
+
+	.xj-mono--bad {
+		font-weight: 700;
+		fill: var(--xj-magenta-soft);
+	}
+
+	.xj-out {
+		font-family: monospace;
+		font-size: 16px;
+		white-space: pre;
+		fill: var(--xj-tone-ink);
+	}
+
+	.xj-gutter {
+		font-family: monospace;
+		font-size: 13px;
+		fill: var(--xj-dim);
+	}
+
+	.mg-canvas .xj-code :global(.tok-kw) {
+		fill: var(--xj-violet-soft);
+	}
+
+	.mg-canvas .xj-code :global(.tok-num) {
+		fill: var(--xj-flow);
+	}
+
+	.mg-canvas .xj-code :global(.tok-op) {
+		fill: var(--xj-flow-soft);
+	}
+
+	.xj-hl rect {
+		fill: var(--xj-flow);
+		fill-opacity: 0.18;
+		stroke: var(--xj-flow);
+		stroke-opacity: 0.6;
+		stroke-width: 1.2;
+	}
+
+	.xj-hl path {
+		fill: var(--xj-flow);
+	}
+
+	.xj-indent path {
+		fill: none;
+		stroke: var(--xj-violet);
+		stroke-width: 2.5;
+		stroke-linecap: round;
+	}
+</style>

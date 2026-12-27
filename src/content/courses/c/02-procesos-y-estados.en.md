@@ -192,7 +192,7 @@ twice = 12
 
 ## Trace tables: following the state step by step
 
-Describing the state after each action, as we did above, works. But when there are several variables and several steps, a more orderly tool helps: the **trace table**.
+Describing the state after each action, as we did above, works. But when there are several variables and several steps, a more orderly tool helps: the **trace table**. Tracing by hand is also known as a **desk check**.
 
 A trace table has one column per variable and one row per action. In each row you write the value of each variable **after** running that action. `?` marks an indeterminate value or a variable that has not been declared yet.
 

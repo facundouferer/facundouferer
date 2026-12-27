@@ -1,0 +1,800 @@
+---
+/**
+ * Scene for "Divide, sort, merge" (lesson c/ordenamiento-eficiente), a short film
+ * played on one persistent motion canvas. The captions and cues live in
+ * `src/data/animations/merge-sort-c.ts`.
+ *
+ * The editor on the left is a fixed overlay: the lesson's `mezclar` and `merge_sort`
+ * functions, a bar on the running line and the console below. The viewport on the
+ * right holds the camera: the array as eight values that go down the levels of the
+ * call tree, the auxiliary lane where they are merged, and one module per instruction,
+ * labelled with its editor line.
+ *
+ * Palette: films are the approved exception to the Organic palette (DESIGN.md §8).
+ * The colors are the `--xj-*` tokens declared once in the style block; nothing else
+ * in the file uses a raw color.
+ */
+import AnimationPlayer from '../animations/AnimationPlayer.astro';
+import type { Animation } from '../../data/animations';
+import { script, VALUES } from '../../data/animations/merge-sort-c';
+import { resolveScript } from '../../utils/animations';
+import { highlightCode } from '../../utils/highlightCode';
+
+type Props = {
+	lang: 'es' | 'en';
+	animation: Animation;
+};
+
+const { lang, animation } = Astro.props;
+const isEs = lang === 'es';
+const resolved = resolveScript(script, lang);
+const t = (es: string, en: string) => (isEs ? es : en);
+
+// ── The lesson's two functions, verbatim in each language ─────────────────
+const sourceEs = String.raw`/* mezcla los tramos ordenados [desde, medio) y [medio, hasta) */
+void mezclar(int v[], int aux[], int desde, int medio, int hasta) {
+    int i = desde;
+    int j = medio;
+
+    for (int k = desde; k < hasta; k++) {
+        if (j >= hasta || (i < medio && v[i] <= v[j])) {
+            aux[k] = v[i];
+            i++;
+        } else {
+            aux[k] = v[j];
+            j++;
+        }
+    }
+    for (int k = desde; k < hasta; k++) {
+        v[k] = aux[k];
+    }
+}
+
+/* ordena el tramo [desde, hasta); aux tiene al menos el tamaño de v */
+void merge_sort(int v[], int aux[], int desde, int hasta) {
+    if (hasta - desde < 2) {
+        return;
+    }
+    int medio = desde + (hasta - desde) / 2;
+    merge_sort(v, aux, desde, medio);
+    merge_sort(v, aux, medio, hasta);
+    mezclar(v, aux, desde, medio, hasta);
+}`;
+const sourceEn = String.raw`/* merges the sorted ranges [from, mid) and [mid, to) */
+void merge(int v[], int aux[], int from, int mid, int to) {
+    int i = from;
+    int j = mid;
+
+    for (int k = from; k < to; k++) {
+        if (j >= to || (i < mid && v[i] <= v[j])) {
+            aux[k] = v[i];
+            i++;
+        } else {
+            aux[k] = v[j];
+            j++;
+        }
+    }
+    for (int k = from; k < to; k++) {
+        v[k] = aux[k];
+    }
+}
+
+/* sorts the range [from, to); aux is at least as big as v */
+void merge_sort(int v[], int aux[], int from, int to) {
+    if (to - from < 2) {
+        return;
+    }
+    int mid = from + (to - from) / 2;
+    merge_sort(v, aux, from, mid);
+    merge_sort(v, aux, mid, to);
+    merge(v, aux, from, mid, to);
+}`;
+const source = isEs ? sourceEs : sourceEn;
+const merger = t('mezclar', 'merge');
+
+/** The tokenizer renders HTML spans; inside an SVG <text> they must be tspans. */
+const lines = highlightCode(source, 'c').map((html, index) => ({
+	n: index + 1,
+	html: html.replaceAll('<span', '<tspan').replaceAll('</span>', '</tspan>'),
+}));
+
+// ── Editor geometry (canvas units, outside the camera) ────────────────────
+const ED = { x: 20, y: 20, w: 580, h: 680 };
+const CODE_X = 68;
+const GUTTER_X = 57;
+const CODE_TOP = 70;
+const LINE_H = 18;
+const BAR = { x: 28, w: 564 };
+const BAR_CX = BAR.x + BAR.w / 2;
+const lineMid = (n: number) => CODE_TOP + (n - 1) * LINE_H + LINE_H / 2;
+const CONSOLE_TOP = 602;
+
+// ── World (camera space). At zoom 1 it spans x 318..962, y 20..700 ────────
+type Point = { x: number; y: number };
+const VP = { x: 616, y: 20, w: 644, h: 680 };
+/** The camera centers its target on the canvas; this shift moves that center to the viewport. */
+const VIEW_SHIFT = VP.x + VP.w / 2 - 640;
+const round = (value: number) => Math.round(value * 10) / 10;
+const point = (x: number, y: number): Point => ({ x: round(x), y: round(y) });
+const poly = (points: Point[]) => points.map((p) => `${p.x},${p.y}`).join(' ');
+const rhombus = (x: number, y: number, w: number, d: number) => [point(x, y - d), point(x + w, y), point(x, y + d), point(x - w, y)];
+
+/** An isometric box: top rhombus centered on (x, y) with half sizes w, d and height h. */
+function box(x: number, y: number, w: number, d: number, h: number) {
+	const [back, right, front, left] = rhombus(x, y, w, d);
+	const down = (p: Point) => point(p.x, p.y + h);
+	return {
+		x,
+		y,
+		top: poly([back, right, front, left]),
+		base: poly([back, right, front, left].map(down)),
+		leftFace: poly([left, front, down(front), down(left)]),
+		rightFace: poly([front, right, down(right), down(front)]),
+	};
+}
+
+// The call tree: level 0 holds one range of 8, level 3 eight ranges of 1. Each gap
+// between ranges widens the row; the auxiliary lane keeps the positions of level 0.
+const LEVEL_Y = [92, 190, 288, 386];
+const AUX_Y = 484;
+const xAt = (level: number, i: number) => {
+	const size = 8 >> level;
+	return round(640 + (i - 3.5) * 58 + (Math.floor(i / size) - (2 ** level - 1) / 2) * 16);
+};
+const slots = LEVEL_Y.flatMap((y, level) => VALUES.map((_, i) => ({ x: xAt(level, i), y })));
+const auxSlots = VALUES.map((_, i) => ({ x: xAt(0, i), y: AUX_Y }));
+const ranges = LEVEL_Y.flatMap((y, level) =>
+	Array.from({ length: 2 ** level }, (_, k) => {
+		const size = 8 >> level;
+		const from = k * size;
+		const x = xAt(level, from) - 29;
+		const width = round(xAt(level, from + size - 1) + 29 - x);
+		return { level, from, x, y: y - 24, w: width, cx: round(x + width / 2) };
+	}),
+);
+/** One edge per call, from the caller's range down to the callee's. */
+const edges = ranges
+	.filter((range) => range.level > 0)
+	.map((range) => {
+		const parent = ranges.find((item) => item.level === range.level - 1 && range.from >= item.from && range.from < item.from + (8 >> item.level))!;
+		return { id: `e-${range.level}-${range.from}`, d: `M${parent.cx} ${parent.y + 48} L${range.cx} ${range.y}` };
+	});
+
+// The eight values: one token each, which travels between slots.
+const token = box(0, -5, 23, 13, 9);
+const tokens = VALUES.map((value, i) => ({ value, x: xAt(0, i), y: LEVEL_Y[0] }));
+/** What the array still holds in a slot while `aux` receives a copy. */
+const ghosts = [1, 2, 3].flatMap((level) =>
+	VALUES.flatMap((_, i) => VALUES.map((value) => ({ id: `gh-${level}-${i}-${value}`, x: xAt(level, i), y: LEVEL_Y[level], value }))),
+);
+
+// Instruction modules, labelled with their editor line. Each track follows the
+// program's real flow, so no track may cross a module it does not visit.
+const spots: Record<number, Point> = {
+	7: { x: 750, y: 630 },
+	8: { x: 660, y: 670 },
+	11: { x: 840, y: 670 },
+	16: { x: 930, y: 630 },
+	22: { x: 390, y: 580 },
+	23: { x: 390, y: 640 },
+	25: { x: 480, y: 580 },
+	26: { x: 570, y: 580 },
+	27: { x: 660, y: 580 },
+	28: { x: 750, y: 580 },
+};
+const modules = Object.entries(spots).map(([n, p]) => ({ n: Number(n), id: `m-${n}`, g: box(p.x, p.y, 28, 15, 10) }));
+const path = (...ns: number[]) => ns.map((n, i) => `${i ? 'L' : 'M'}${spots[n].x} ${spots[n].y + 6}`).join(' ');
+const tracks = [
+	{ id: 'tr-main', d: path(22, 25, 26, 27, 28) },
+	{ id: 'tr-base', d: path(22, 23) },
+	{ id: 'tr-call', d: path(28, 7) },
+	{ id: 'tr-merge', d: path(8, 7, 11) },
+	{ id: 'tr-copy', d: path(7, 16) },
+];
+
+// Where things stop.
+const anchors = [
+	...LEVEL_Y.flatMap((y, level) => VALUES.map((_, i) => ({ id: `a-${level}-${i}`, x: xAt(level, i), y }))),
+	...auxSlots.map((slot, i) => ({ id: `a-x-${i}`, ...slot })),
+	...modules.map((module) => ({ id: `a-m${module.n}`, x: module.g.x, y: module.g.y - 12 })),
+];
+
+// Camera shots: a rectangle the size of the canvas at zoom `s`, centered on a point.
+const shotAt = (id: string, x: number, y: number, s: number) => ({ id, x: round(x - 640 / s), y: round(y - 360 / s), w: round(1280 / s), h: round(720 / s) });
+const shots = [shotAt('shot-cost', 640, 330, 1.1), shotAt('shot-all', 640, 360, 1)];
+
+// Floating notes, centered on (x, y).
+type Chip = { id: string; text: string; x: number; y: number; tone: 'flow' | 'violet' | 'magenta'; mono?: boolean };
+const out = (value: number) => t(`sale ${value}`, `take ${value}`);
+const chips: Chip[] = [
+	{ id: 'cost-idea', text: t('divide y vencerás', 'divide and conquer'), x: 640, y: 468, tone: 'violet' },
+	{ id: 'cmp-1', text: `2 > 1 → ${out(1)}`, x: 640, y: 437, tone: 'flow', mono: true },
+	{ id: 'cmp-2', text: `2 <= 8 → ${out(2)}`, x: 640, y: 437, tone: 'flow', mono: true },
+	{ id: 'cmp-3', text: `5 <= 8 → ${out(5)}`, x: 640, y: 437, tone: 'flow', mono: true },
+	{ id: 'cmp-4', text: t(`izquierda agotada → ${out(8)}`, `left side used up → ${out(8)}`), x: 640, y: 437, tone: 'violet', mono: true },
+	{ id: 'stable', text: t('v[i] <= v[j] → iguales: primero el izquierdo', 'v[i] <= v[j] → equal: left one first'), x: 640, y: 190, tone: 'violet', mono: true },
+	{ id: 'lv-1', text: t('1 mezcla de 8 → 8 pasos', '1 merge of 8 → 8 steps'), x: 640, y: 141, tone: 'flow' },
+	{ id: 'lv-2', text: t('2 mezclas de 4 → 8 pasos', '2 merges of 4 → 8 steps'), x: 640, y: 239, tone: 'flow' },
+	{ id: 'lv-3', text: t('4 mezclas de 2 → 8 pasos', '4 merges of 2 → 8 steps'), x: 640, y: 337, tone: 'flow' },
+	{ id: 'lv-count', text: t('3 niveles = log₂ 8', '3 levels = log₂ 8'), x: 640, y: 386, tone: 'violet' },
+	{ id: 'lv-total', text: t('n por nivel × log n niveles = n log n', 'n per level × log n levels = n log n'), x: 640, y: 434, tone: 'violet' },
+	{ id: 'lv-memory', text: t('aux: O(n) de memoria extra', 'aux: O(n) of extra memory'), x: 640, y: 530, tone: 'magenta' },
+];
+const chipWidth = (chip: Chip) => Math.round(chip.text.length * (chip.mono ? 8.1 : 7.4) + 30);
+---
+
+<AnimationPlayer lang={lang} slug={animation.slug} title={animation.title[lang]} steps={resolved.steps}>
+	<div slot="scene" data-scene="journey" data-motion class="scene-canvas">
+		<svg class="mg-canvas xj-canvas" viewBox="0 0 1280 720" preserveAspectRatio="xMidYMid meet" aria-hidden="true" focusable="false">
+			<defs>
+				<clipPath id="ms-clip-view">
+					<rect x={VP.x} y={VP.y} width={VP.w} height={VP.h} rx="18"></rect>
+				</clipPath>
+				<linearGradient id="ms-g-top" x1="0" y1="0" x2="1" y2="1">
+					<stop offset="0" class="xj-stop-steel-hi"></stop>
+					<stop offset="1" class="xj-stop-steel"></stop>
+				</linearGradient>
+				<radialGradient id="ms-g-pool-flow">
+					<stop offset="0" class="xj-stop-flow" stop-opacity="0.2"></stop>
+					<stop offset="1" class="xj-stop-flow" stop-opacity="0"></stop>
+				</radialGradient>
+				<radialGradient id="ms-g-pool-violet">
+					<stop offset="0" class="xj-stop-violet" stop-opacity="0.2"></stop>
+					<stop offset="1" class="xj-stop-violet" stop-opacity="0"></stop>
+				</radialGradient>
+				<radialGradient id="ms-g-particle">
+					<stop offset="0" class="xj-stop-white"></stop>
+					<stop offset="0.28" class="xj-stop-flow"></stop>
+					<stop offset="1" class="xj-stop-flow" stop-opacity="0"></stop>
+				</radialGradient>
+			</defs>
+
+			<!-- VIEWPORT: the call tree, the auxiliary lane and the instructions -->
+			<g clip-path="url(#ms-clip-view)">
+				<rect class="xj-view" x={VP.x} y={VP.y} width={VP.w} height={VP.h}></rect>
+				<ellipse cx={VP.x + VP.w - 120} cy={VP.y + 120} rx="420" ry="320" fill="url(#ms-g-pool-flow)"></ellipse>
+				<ellipse cx={VP.x + 80} cy={VP.y + VP.h - 40} rx="400" ry="300" fill="url(#ms-g-pool-violet)"></ellipse>
+
+				<g transform={`translate(${VIEW_SHIFT} 0)`}>
+					<g class="mg-camera" data-camera>
+						<!-- Cost: n² against n log n, with a million elements -->
+						<g data-el="cost-head" class="xj-cost">
+							<text class="xj-cost-title" x="640" y="190" text-anchor="middle">{t('n = 1 000 000', 'n = 1,000,000')}</text>
+						</g>
+						<g data-el="cost-sq" class="xj-cost">
+							<text class="xj-cost-text xj-cost-text--magenta" x="400" y="248">{t('n² = 1 000 000 000 000', 'n² = 1,000,000,000,000')}</text>
+							<rect class="xj-bar xj-bar--magenta" x="400" y="260" width="480" height="34" rx="8" />
+						</g>
+						<g data-el="cost-log" class="xj-cost">
+							<text class="xj-cost-text" x="400" y="352">{t('n log n ≈ 20 000 000', 'n log n ≈ 20,000,000')}</text>
+							<rect class="xj-bar" x="400" y="364" width="4" height="34" rx="2" />
+						</g>
+
+						{
+							edges.map((edge) => (
+								<g data-el={edge.id} class="xj-edge-line">
+									<path class="mg-stroke" pathLength="1" d={edge.d} />
+								</g>
+							))
+						}
+						{
+							tracks.map((track) => (
+								<g data-el={track.id} class="xj-track">
+									<path class="mg-stroke xj-track-bed" pathLength="1" d={track.d} />
+									<path class="mg-stroke xj-track-line" pathLength="1" d={track.d} />
+								</g>
+							))
+						}
+
+						<!-- Slots: one per position and level, plus the auxiliary array -->
+						<g data-el="slots" class="xj-slot">
+							{slots.map((slot) => <polygon points={poly(rhombus(slot.x, slot.y, 27, 16))} />)}
+						</g>
+						<g data-el="aux-slots" class="xj-slot xj-slot--violet">
+							{auxSlots.map((slot) => <polygon points={poly(rhombus(slot.x, slot.y, 27, 16))} />)}
+						</g>
+						<g data-el="lbl-v" class="xj-name">
+							<text x="386" y="97" text-anchor="end">v</text>
+						</g>
+						<g data-el="lbl-aux" class="xj-name">
+							<text x="400" y="489" text-anchor="end">aux</text>
+						</g>
+
+						<!-- The calls that are open right now -->
+						{
+							ranges.map((range) => (
+								<g data-el={`fr-${range.level}-${range.from}`} class="xj-range">
+									<rect x={range.x} y={range.y} width={range.w} height="48" rx="12" />
+								</g>
+							))
+						}
+
+						{
+							ghosts.map((ghost) => (
+								<text data-el={ghost.id} class="xj-ghost" x={ghost.x} y={ghost.y + 6} text-anchor="middle">
+									{ghost.value}
+								</text>
+							))
+						}
+
+						<!-- The eight values. Placement lives on data-x/data-y. -->
+						{
+							tokens.map((item) => (
+								<g data-el={`n${item.value}`} class="xj-token" data-x={item.x} data-y={item.y}>
+									<g>
+										<polygon class="xj-face xj-face--l" points={token.leftFace} />
+										<polygon class="xj-face xj-face--r" points={token.rightFace} />
+										<polygon class="xj-face xj-face--t" points={token.top} fill="url(#ms-g-top)" />
+										<text class="xj-val" y="0" text-anchor="middle">
+											{item.value}
+										</text>
+									</g>
+								</g>
+							))
+						}
+
+						<!-- In place: the 1 would land on the 2 -->
+						<g data-el="over" class="xj-over">
+							<polygon points={poly(rhombus(xAt(2, 0), LEVEL_Y[2], 29, 18))} />
+							<path d={`M${xAt(2, 2)} ${LEVEL_Y[2] - 28} C${xAt(2, 2) - 30} ${LEVEL_Y[2] - 66} ${xAt(2, 0) + 30} ${LEVEL_Y[2] - 66} ${xAt(2, 0)} ${LEVEL_Y[2] - 28} m-2 -13 l2 13 l13 -3`} />
+							<rect x="460" y="322" width="250" height="26" rx="13" />
+							<text x="585" y="339.5" text-anchor="middle">
+								{t('v[0] = 1 pisaría el 2', 'v[0] = 1 would erase the 2')}
+							</text>
+						</g>
+
+						<!-- Instruction modules, labelled with their editor line -->
+						{
+							modules.map((module) => (
+								<g data-el={module.id}>
+									<polygon class="xj-shadow" points={module.g.base} transform="translate(5 6)" />
+									<polygon class="xj-face xj-face--l" points={module.g.leftFace} />
+									<polygon class="xj-face xj-face--r" points={module.g.rightFace} />
+									<polygon class="xj-face xj-face--t" points={module.g.top} fill="url(#ms-g-top)" />
+									<text class="xj-face-text" x={module.g.x} y={module.g.y + 4.5} text-anchor="middle">
+										{module.n}
+									</text>
+								</g>
+							))
+						}
+						<g data-el="fn-names">
+							<text class="xj-group" x="360" y="552">merge_sort</text>
+							<text class="xj-group" x="930" y="600" text-anchor="middle">{merger}</text>
+						</g>
+
+						{
+							chips.map((chip) => (
+								<g data-el={chip.id} class:list={['xj-chip', `xj-chip--${chip.tone}`]}>
+									<rect x={chip.x - chipWidth(chip) / 2} y={chip.y - 14} width={chipWidth(chip)} height="28" rx="14" />
+									<text class={chip.mono ? 'xj-chip-mono' : 'xj-chip-text'} x={chip.x} y={chip.y + 4.5} text-anchor="middle">
+										{chip.text}
+									</text>
+								</g>
+							))
+						}
+
+						<!-- The execution flow -->
+						<g data-el="fx" class="xj-particle" data-x={spots[22].x} data-y={spots[22].y - 12}>
+							<circle r="20" fill="url(#ms-g-particle)"></circle>
+							<circle class="xj-particle-core" r="4.5"></circle>
+						</g>
+
+						{anchors.map((anchor) => <circle data-anchor={anchor.id} cx={anchor.x} cy={anchor.y} r="1" fill="none" />)}
+						{shots.map((item) => <rect data-anchor={item.id} x={item.x} y={item.y} width={item.w} height={item.h} fill="none" />)}
+					</g>
+				</g>
+			</g>
+			<rect class="xj-frame" x={VP.x} y={VP.y} width={VP.w} height={VP.h} rx="18"></rect>
+
+			<!-- EDITOR: the two functions, with the running line highlighted -->
+			<g class="xj-editor">
+				<rect class="xj-panel" x={ED.x} y={ED.y} width={ED.w} height={ED.h} rx="18"></rect>
+				<path class="xj-rule" d={`M${ED.x} ${ED.y + 40} H${ED.x + ED.w}`}></path>
+				<circle class="xj-dot" cx={ED.x + 22} cy={ED.y + 20} r="4.5"></circle>
+				<circle class="xj-dot" cx={ED.x + 38} cy={ED.y + 20} r="4.5"></circle>
+				<circle class="xj-dot" cx={ED.x + 54} cy={ED.y + 20} r="4.5"></circle>
+				<text data-el="file" data-base="shown" class="xj-file" x={ED.x + 76} y={ED.y + 25}>merge_sort.c</text>
+				<path class="xj-rule" d={`M${ED.x} ${CONSOLE_TOP} H${ED.x + ED.w}`}></path>
+				<text class="xj-kicker" x={ED.x + 20} y={CONSOLE_TOP + 22}>{t('SALIDA', 'OUTPUT')}</text>
+
+				<g data-el="hl" class="xj-hl" data-x={BAR_CX} data-y={lineMid(22)}>
+					<g>
+						<rect x={-BAR.w / 2} y={-LINE_H / 2} width={BAR.w} height={LINE_H} rx="5"></rect>
+						<path d={`M${-BAR.w / 2 + 4} -5 l7 5 l-7 5 z`}></path>
+					</g>
+				</g>
+
+				<g data-el="ed" data-base="shown" class="xj-code">
+					{
+						lines.map((item) => (
+							<g>
+								<text class="xj-gutter" x={GUTTER_X} y={lineMid(item.n) + 4} text-anchor="end">
+									{item.n}
+								</text>
+								<text class="xj-mono" x={CODE_X} y={lineMid(item.n) + 4} xml:space="preserve" set:html={item.html} />
+							</g>
+						))
+					}
+				</g>
+
+				<text data-el="cmd" class="xj-out xj-out--cmd" x={ED.x + 20} y={CONSOLE_TOP + 46}>$ ./merge_sort</text>
+				<text data-el="out" class="xj-out" x={ED.x + 20} y={CONSOLE_TOP + 70}>1 2 3 4 5 7 8 9</text>
+				{lines.map((item) => <circle data-anchor={`ln-${item.n}`} cx={BAR_CX} cy={lineMid(item.n)} r="1" fill="none" />)}
+			</g>
+		</svg>
+	</div>
+</AnimationPlayer>
+
+<style>
+	@import '../../styles/animation-scene.css';
+
+	/* Palette of this animation only (DESIGN.md §8): a deep blue ground, a light
+	   blue execution flow, violet for a check that lets the flow through, and
+	   magenta for the closed gate, the sentinel, the missing update and the
+	   off-by-one. Every rule below reads these tokens; no other color is written
+	   in this file. */
+	:global(.anim-player[data-slug='merge-sort-c']) {
+		--xj-ink: #000d1a;
+		--xj-panel: #011627;
+		--xj-deep: #00203a;
+		--xj-deep-hi: #063356;
+		--xj-edge: #124568;
+		--xj-steel: #0e3c60;
+		--xj-steel-hi: #1c6394;
+		--xj-flow: #5fd4ff;
+		--xj-flow-soft: #bdeeff;
+		--xj-magenta: #f7038a;
+		--xj-magenta-soft: #ff8fcb;
+		--xj-magenta-deep: #7d0447;
+		--xj-violet: #8b5cf6;
+		--xj-violet-soft: #c9b8ff;
+		--xj-violet-deep: #35257a;
+		--xj-white: #ffffff;
+		--xj-mist: #b4c9db;
+		--xj-dim: #6787a1;
+	}
+
+	/* The film's ground paints the whole player (and so the page); captions over it turn light. */
+	:global(.anim-player[data-slug='merge-sort-c']) {
+		background: var(--xj-ink);
+	}
+
+	@media (width >= 900px) {
+		:global(.anim-player[data-slug='merge-sort-c'] .anim-subtitle) {
+			color: var(--xj-white);
+		}
+
+		:global(.anim-player[data-slug='merge-sort-c'] .anim-subtitle code) {
+			background: color-mix(in srgb, var(--xj-flow) 18%, transparent);
+			color: var(--xj-flow-soft);
+		}
+	}
+
+	/* Gradient stops */
+	.xj-stop-steel {
+		stop-color: var(--xj-steel);
+	}
+
+	.xj-stop-steel-hi {
+		stop-color: var(--xj-steel-hi);
+	}
+
+	.xj-stop-deep-hi {
+		stop-color: var(--xj-deep-hi);
+	}
+
+	.xj-stop-panel {
+		stop-color: var(--xj-panel);
+	}
+
+	.xj-stop-flow {
+		stop-color: var(--xj-flow);
+	}
+
+	.xj-stop-violet {
+		stop-color: var(--xj-violet);
+	}
+
+	.xj-stop-white {
+		stop-color: var(--xj-white);
+	}
+
+	/* Viewport */
+	.xj-view {
+		fill: var(--xj-deep);
+	}
+
+	.xj-frame {
+		fill: none;
+		stroke: var(--xj-edge);
+		stroke-width: 1.5;
+	}
+
+	.xj-kicker {
+		font-family: var(--font-body);
+		font-size: 11.5px;
+		font-weight: 700;
+		letter-spacing: 0.08em;
+		fill: var(--xj-dim);
+	}
+
+	.xj-shadow {
+		fill: var(--xj-ink);
+		opacity: 0.5;
+	}
+	.xj-track-bed,
+	.xj-track-line {
+		fill: none;
+		stroke-linecap: round;
+		stroke-linejoin: round;
+	}
+
+	.xj-track-bed {
+		stroke: var(--xj-edge);
+		stroke-width: 16;
+	}
+
+	.xj-track-line {
+		stroke: var(--xj-flow);
+		stroke-opacity: 0.55;
+		stroke-width: 2.5;
+	}
+
+	.xj-face {
+		stroke: var(--xj-steel-hi);
+		stroke-width: 1.5;
+		stroke-linejoin: round;
+	}
+
+	.xj-face--l {
+		fill: var(--xj-steel);
+	}
+
+	.xj-face--r {
+		fill: var(--xj-deep);
+	}
+
+	.xj-face-text {
+		font-family: var(--font-body);
+		font-size: 12px;
+		font-weight: 700;
+		fill: var(--xj-mist);
+	}
+
+
+	.xj-val {
+		font-family: monospace;
+		font-size: 15px;
+		font-weight: 700;
+		fill: var(--xj-white);
+	}
+	/* Notes */
+	.xj-chip {
+		--xj-chip: var(--xj-edge);
+		--xj-chip-ink: var(--xj-mist);
+	}
+
+	.xj-chip--flow {
+		--xj-chip: var(--xj-flow);
+		--xj-chip-ink: var(--xj-flow-soft);
+	}
+
+	.xj-chip--magenta {
+		--xj-chip: var(--xj-magenta);
+		--xj-chip-ink: var(--xj-magenta-soft);
+	}
+
+	.xj-chip--violet {
+		--xj-chip: var(--xj-violet);
+		--xj-chip-ink: var(--xj-violet-soft);
+	}
+
+	.xj-chip rect {
+		fill: var(--xj-panel);
+		fill-opacity: 0.94;
+		stroke: var(--xj-chip);
+		stroke-width: 1.5;
+	}
+
+	.xj-chip-text {
+		font-family: var(--font-body);
+		font-size: 12.5px;
+		font-weight: 600;
+		fill: var(--xj-chip-ink);
+	}
+
+	.xj-chip-mono {
+		font-family: monospace;
+		font-size: 12.5px;
+		fill: var(--xj-chip-ink);
+	}
+
+	.xj-particle-core {
+		fill: var(--xj-white);
+	}
+
+	/* Editor */
+	.xj-panel {
+		fill: var(--xj-panel);
+		stroke: var(--xj-edge);
+		stroke-width: 1.5;
+	}
+
+	.xj-rule {
+		fill: none;
+		stroke: var(--xj-edge);
+		stroke-width: 1.5;
+	}
+
+	.xj-dot {
+		fill: var(--xj-edge);
+	}
+
+	.xj-file {
+		font-family: monospace;
+		font-size: 13px;
+		fill: var(--xj-mist);
+	}
+
+	.xj-mono,
+	.xj-out {
+		font-family: monospace;
+		font-size: 12px;
+		white-space: pre;
+		fill: var(--xj-mist);
+	}
+
+	.xj-out {
+		fill: var(--xj-flow-soft);
+	}
+
+	.xj-out--cmd {
+		fill: var(--xj-dim);
+	}
+
+	.xj-gutter {
+		font-family: monospace;
+		font-size: 12px;
+		fill: var(--xj-dim);
+	}
+
+	.mg-canvas .xj-code :global(.tok-kw) {
+		fill: var(--xj-violet-soft);
+	}
+
+	.mg-canvas .xj-code :global(.tok-type),
+	.mg-canvas .xj-code :global(.tok-fn) {
+		fill: var(--xj-white);
+	}
+
+	.mg-canvas .xj-code :global(.tok-str),
+	.mg-canvas .xj-code :global(.tok-num) {
+		fill: var(--xj-flow);
+	}
+
+	.mg-canvas .xj-code :global(.tok-ann) {
+		fill: var(--xj-magenta-soft);
+	}
+
+	.mg-canvas .xj-code :global(.tok-punct),
+	.mg-canvas .xj-code :global(.tok-op),
+	.mg-canvas .xj-code :global(.tok-cmt) {
+		fill: var(--xj-dim);
+	}
+
+	.xj-hl rect {
+		fill: var(--xj-flow);
+		fill-opacity: 0.18;
+		stroke: var(--xj-flow);
+		stroke-opacity: 0.6;
+		stroke-width: 1.2;
+	}
+
+	.xj-hl path {
+		fill: var(--xj-flow);
+	}
+
+	/* The call tree: slots, open calls, the values and the auxiliary lane */
+	.xj-slot polygon {
+		fill: var(--xj-panel);
+		fill-opacity: 0.7;
+		stroke: var(--xj-edge);
+		stroke-width: 1.5;
+		stroke-linejoin: round;
+	}
+
+	.xj-slot--violet polygon {
+		fill: var(--xj-violet-deep);
+		stroke: var(--xj-violet);
+	}
+
+	.xj-name text {
+		font-family: monospace;
+		font-size: 15px;
+		font-weight: 700;
+		fill: var(--xj-mist);
+	}
+
+	.xj-range rect {
+		fill: none;
+		stroke: var(--xj-flow);
+		stroke-width: 2;
+		stroke-opacity: 0.8;
+	}
+
+	.xj-edge-line path {
+		fill: none;
+		stroke: var(--xj-flow);
+		stroke-opacity: 0.4;
+		stroke-width: 2;
+		stroke-linecap: round;
+	}
+
+	.xj-token .xj-val {
+		font-size: 17px;
+	}
+
+	.xj-ghost {
+		font-family: monospace;
+		font-size: 16px;
+		font-weight: 700;
+		fill: var(--xj-dim);
+	}
+
+	.xj-group {
+		font-family: monospace;
+		font-size: 13px;
+		font-weight: 700;
+		fill: var(--xj-mist);
+	}
+
+	/* Writing in place would destroy data */
+	.xj-over polygon,
+	.xj-over path {
+		fill: none;
+		stroke: var(--xj-magenta);
+		stroke-width: 3;
+		stroke-linecap: round;
+		stroke-linejoin: round;
+	}
+
+	.xj-over rect {
+		fill: var(--xj-panel);
+		stroke: var(--xj-magenta);
+		stroke-width: 1.5;
+	}
+
+	.xj-over text {
+		font-family: monospace;
+		font-size: 13px;
+		font-weight: 700;
+		fill: var(--xj-magenta-soft);
+	}
+
+	/* The cost of a million elements */
+	.xj-cost-title {
+		font-family: var(--font-body);
+		font-size: 30px;
+		font-weight: 700;
+		fill: var(--xj-white);
+	}
+
+	.xj-cost-text {
+		font-family: monospace;
+		font-size: 18px;
+		font-weight: 700;
+		fill: var(--xj-flow-soft);
+	}
+
+	.xj-cost-text--magenta {
+		fill: var(--xj-magenta-soft);
+	}
+
+	.xj-bar {
+		fill: var(--xj-flow);
+	}
+
+	.xj-bar--magenta {
+		fill: var(--xj-magenta);
+	}
+</style>

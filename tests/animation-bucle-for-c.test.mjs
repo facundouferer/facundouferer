@@ -9,7 +9,7 @@ import { resolveScript, validateScript, cueEnd } from '../src/utils/animations.t
 const SLUG = 'bucle-for-c';
 const LESSON = 'sentencia-for';
 // The lesson frontmatter slug (LESSON) differs from the file name (FILE).
-const FILE = '12-sentencia-for';
+const FILE = '13-sentencia-for';
 const COMPONENT = `src/components/animaciones/${SLUG}.astro`;
 
 test(`catalog binds ${SLUG} to c/${LESSON}`, () => {

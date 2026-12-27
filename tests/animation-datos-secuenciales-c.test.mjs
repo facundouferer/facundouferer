@@ -8,7 +8,7 @@ import { resolveScript, validateScript, cueEnd } from '../src/utils/animations.t
 
 const SLUG = 'datos-secuenciales-c';
 const LESSON = 'manejo-de-estructuras-secuenciales-de-datos';
-const FILE = '18-manejo-de-estructuras-secuenciales-de-datos';
+const FILE = '20-manejo-de-estructuras-secuenciales-de-datos';
 const COMPONENT = `src/components/animaciones/${SLUG}.astro`;
 
 test(`catalog binds ${SLUG} to c/${LESSON}`, () => {

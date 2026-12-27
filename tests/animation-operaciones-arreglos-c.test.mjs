@@ -8,7 +8,7 @@ import { resolveScript, validateScript, cueEnd } from '../src/utils/animations.t
 
 const SLUG = 'operaciones-arreglos-c';
 const LESSON = 'operaciones-con-arreglos';
-const FILE = '20-operaciones-con-arreglos';
+const FILE = '22-operaciones-con-arreglos';
 const COMPONENT = `src/components/animaciones/${SLUG}.astro`;
 
 test(`catalog binds ${SLUG} to c/${LESSON}`, () => {

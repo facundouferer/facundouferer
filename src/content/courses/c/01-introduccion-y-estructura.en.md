@@ -214,7 +214,7 @@ You need **GCC 14 or later**, or **Clang 18 or later** (with Clang the command i
 
 > **Portability:** if your compiler is older and does not recognize `-std=c23`, use `-std=c2x`. When a topic changed between C17 and C23, the lesson marks it in a box like this one.
 
-In lesson 3, [Compilation, linking and warnings](/en/courses/c/compilacion-y-enlazado), you will see in detail what each part of that command does, which stages the code goes through and how to read compiler messages.
+In lesson 4, [Compilation, linking and warnings](/en/courses/c/compilacion-y-enlazado), you will see in detail what each part of that command does, which stages the code goes through and how to read compiler messages.
 
 ### The three levels of the course
 
@@ -436,7 +436,7 @@ Hello, world
 Welcome to the C course
 ```
 
-If the compiler prints an error or a warning, read it calmly: it tells you the file, the line and what it expected to find. In lesson 3 you will learn to interpret those messages.
+If the compiler prints an error or a warning, read it calmly: it tells you the file, the line and what it expected to find. In lesson 4 you will learn to interpret those messages.
 
 ## Summary
 

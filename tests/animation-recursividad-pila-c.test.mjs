@@ -9,7 +9,7 @@ import { resolveScript, validateScript, cueEnd } from '../src/utils/animations.t
 const SLUG = 'recursividad-pila-c';
 const LESSON = 'recursividad';
 // The lesson frontmatter slug (LESSON) differs from the file name (FILE).
-const FILE = '17-recursividad';
+const FILE = '19-recursividad';
 const COMPONENT = `src/components/animaciones/${SLUG}.astro`;
 
 test(`catalog binds ${SLUG} to c/${LESSON}`, () => {

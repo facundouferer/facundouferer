@@ -9,7 +9,7 @@ import { resolveScript, validateScript, cueEnd } from '../src/utils/animations.t
 const SLUG = 'cadenas-terminador-c';
 const LESSON = 'cadenas-de-caracteres-y-operaciones';
 // The lesson frontmatter slug (LESSON) differs from the file name (FILE).
-const FILE = '21-cadenas-de-caracteres-y-operaciones';
+const FILE = '24-cadenas-de-caracteres-y-operaciones';
 const COMPONENT = `src/components/animaciones/${SLUG}.astro`;
 
 const cuesOf = (...ids) => script.steps.filter((step) => ids.includes(step.id)).flatMap((step) => step.motion.cues);

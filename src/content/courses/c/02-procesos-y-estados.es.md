@@ -192,7 +192,7 @@ doble = 12
 
 ## Tablas de traza: seguir el estado paso a paso
 
-Describir el estado después de cada acción, como hicimos arriba, funciona. Pero cuando hay varias variables y varios pasos, conviene una herramienta más ordenada: la **tabla de traza**.
+Describir el estado después de cada acción, como hicimos arriba, funciona. Pero cuando hay varias variables y varios pasos, conviene una herramienta más ordenada: la **tabla de traza**. Hacer una traza a mano también se conoce como **prueba de escritorio**, el nombre más usado en las materias de Algoritmos.
 
 Una tabla de traza tiene una columna por variable y una fila por acción. En cada fila escribes el valor de cada variable **después** de ejecutar esa acción. `?` indica un valor indeterminado o una variable que todavía no se declaró.
 
