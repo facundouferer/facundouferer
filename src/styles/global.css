@@ -815,6 +815,30 @@ html:has(.anim-player .xj-canvas) {
 .trivia-cta-title { margin: 0; font-family: var(--font-heading); font-weight: var(--font-heading-weight); font-size: 1.4rem; }
 .trivia-cta-body { margin: 0; font-size: 0.95rem; max-width: 52ch; }
 
+/* — course page: lessons on the left, game and roadmap in a sidebar on the right.
+   The sidebar comes first in the source, so on narrow screens it stays above the
+   lessons instead of below the whole list. — */
+.course-layout { display: grid; gap: var(--space-6); margin-block: var(--space-6); }
+.course-aside { display: grid; gap: var(--space-4); align-content: start; min-width: 0; }
+.course-aside .trivia-cta { margin-block: 0; }
+.course-layout .lessons-section { min-width: 0; }
+.lesson-module + .lesson-module { margin-top: var(--space-8); }
+.lesson-module-header { margin-bottom: var(--space-4); }
+.lesson-module-title { margin: 0; font-size: 1.4rem; }
+.lesson-module-desc { margin: var(--space-1) 0 0; font-size: 0.95rem; max-width: 60ch; color: color-mix(in srgb, var(--color-text) 75%, transparent); }
+@media (width >= 1024px) {
+	.course-layout { grid-template-columns: minmax(0, 1fr) 19rem; align-items: start; }
+	.course-layout .lessons-section { grid-column: 1; grid-row: 1; }
+	.course-aside {
+		grid-column: 2; position: sticky; top: calc(var(--site-header-height) + var(--space-4));
+		max-height: calc(100dvh - var(--site-header-height) - var(--space-8));
+		overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin;
+	}
+	.course-aside .trivia-cta { flex-direction: column; align-items: stretch; padding: var(--space-4); }
+	.course-aside .trivia-cta-copy { align-items: flex-start; gap: var(--space-3); min-width: 0; }
+	.course-aside .trivia-cta .btn { justify-content: center; }
+}
+
 @keyframes trivia-in { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
 @keyframes trivia-pop { from { opacity: 0; transform: scale(0.7); } to { opacity: 1; transform: scale(1); } }
 @keyframes trivia-pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.18); } }

@@ -1,4 +1,5 @@
 ---
+import { useTranslations } from '../i18n/utils';
 import { withBase } from '../utils/withBase';
 
 type Course = {
@@ -18,6 +19,7 @@ type Props = {
 };
 
 const { course, locale } = Astro.props;
+const t = useTranslations(locale);
 const title = locale === 'es' ? course.title : course.title_en;
 const description = locale === 'es' ? course.description : course.description_en;
 const href = locale === 'es' ? `/cursos/${course.slug}` : `/en/courses/${course.slug}`;
@@ -36,7 +38,7 @@ const logo = course.image ? withBase(course.image) : undefined;
 		<p class="card-description">{description}</p>
 		<div class="course-meta">
 			<span class="tag tag-accent">{course.technology}</span>
-			<span class="tag tag-neutral">{course.difficulty}</span>
+			<span class="tag tag-neutral">{t(`courses.levels.${course.difficulty}`)}</span>
 		</div>
 	</div>
 </article>

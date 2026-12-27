@@ -2,7 +2,7 @@
 import { getCollection } from 'astro:content';
 import { getLangFromUrl, useTranslations } from '../../../../i18n/utils';
 import { getCourseSlugsForLocale, getCoursesForLocale, getLessonsForCourse } from '../../../../utils/courses';
-import { resolveRoadmap } from '../../../../utils/roadmap';
+import { getLessonModules, resolveRoadmap } from '../../../../utils/roadmap';
 import { buildCourseBreadcrumbSchema } from '../../../../seo/schema';
 import BaseLayout from '../../../../layouts/BaseLayout.astro';
 import LessonsList from '../../../../components/LessonsList.astro';
@@ -39,6 +39,17 @@ const animationCounts = getAnimationCountsForCourse(courseSlug);
 const allActivities = await getCollection('activities');
 const activityCounts = getActivityCountsForCourse(allActivities, courseSlug, 'en');
 
+// The cards are grouped under the modules of the course roadmap.
+const modules = getLessonModules(roadmap);
+const lessonCards = lessons.map((l) => ({
+	slug: l.data.slug,
+	title: l.data.title,
+	description: l.data.description,
+	order: l.data.order,
+	activityCount: activityCounts[l.data.slug],
+	animationCount: animationCounts[l.data.slug],
+}));
+
 const hasTrivia = (getTriviaBank(courseSlug)?.questions.length ?? 0) > 0;
 
 const schema = buildCourseBreadcrumbSchema({
@@ -69,31 +80,43 @@ const schema = buildCourseBreadcrumbSchema({
 				<p class="course-description">{course.data.description_en}</p>
 				<div class="course-meta">
 					<span class="tag tag-accent">{course.data.technology}</span>
-					<span class="tag tag-neutral">{course.data.difficulty}</span>
+					<span class="tag tag-neutral">{t(`courses.levels.${course.data.difficulty}`)}</span>
 				</div>
 			</div>
 		</div>
 
-		{hasTrivia && <TriviaCta locale="en" course={courseSlug} />}
+		<div class="course-layout">
+			<div class="course-aside">
+				{hasTrivia && <TriviaCta locale="en" course={courseSlug} />}
+				<CourseRoadmap roadmap={roadmap} locale="en" />
+			</div>
 
-		<CourseRoadmap roadmap={roadmap} locale="en" />
-
-		<section class="lessons-section">
-			<h2 class="lessons-heading">{t('courses.lessonsLabel')} ({lessons.length})</h2>
-			<LessonsList
-				lessons={lessons.map((l) => ({
-					slug: l.data.slug,
-					title: l.data.title,
-					description: l.data.description,
-					order: l.data.order,
-					activityCount: activityCounts[l.data.slug],
-					animationCount: animationCounts[l.data.slug],
-				}))}
-				courseSlug={courseSlug}
-				locale="en"
-				variant="cards"
-			/>
-		</section>
+			<section class="lessons-section">
+				<h2 class="lessons-heading">{t('courses.lessonsLabel')} ({lessons.length})</h2>
+				{modules.length > 0 ? (
+					modules.map((module) => (
+						<section class="lesson-module" aria-labelledby={`module-${module.step}`}>
+							<header class="lesson-module-header">
+								<p class="kicker">
+									{t('courses.moduleLabel')} {module.step}{module.parentTitle && ` · ${module.parentTitle}`}
+								</p>
+								<h3 class="lesson-module-title" id={`module-${module.step}`}>{module.title}</h3>
+								{module.description && <p class="lesson-module-desc">{module.description}</p>}
+							</header>
+							<LessonsList
+								lessons={lessonCards.filter((lesson) => module.slugs.includes(lesson.slug))}
+								courseSlug={courseSlug}
+								locale="en"
+								variant="cards"
+								cardHeading="h4"
+							/>
+						</section>
+					))
+				) : (
+					<LessonsList lessons={lessonCards} courseSlug={courseSlug} locale="en" variant="cards" />
+				)}
+			</section>
+		</div>
 	</div>
 </BaseLayout>
 
@@ -134,10 +157,6 @@ const schema = buildCourseBreadcrumbSchema({
 		display: flex;
 		gap: var(--space-2);
 		flex-wrap: wrap;
-	}
-
-	.lessons-section {
-		margin-block: var(--space-6);
 	}
 
 	.lessons-heading {

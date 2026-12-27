@@ -147,3 +147,26 @@ export function resolveRoadmap(
 
 	return resolved;
 }
+
+/** One module of the course page: a roadmap leaf with the slugs of its lessons. */
+export type LessonModule = {
+	step: string;
+	title: string;
+	description?: string;
+	/** Title of the enclosing module, when the roadmap nests this one. */
+	parentTitle?: string;
+	slugs: string[];
+};
+
+/**
+ * Flattens a resolved roadmap into the modules that hold lessons, in course
+ * order, so the lesson cards can be grouped under the same modules the roadmap
+ * shows. `resolveRoadmap` already guarantees that every lesson is in exactly one.
+ */
+export function getLessonModules(nodes: ResolvedRoadmapNode[] | undefined, parentTitle?: string): LessonModule[] {
+	return (nodes ?? []).flatMap((node): LessonModule[] =>
+		node.kind === 'group'
+			? getLessonModules(node.children, node.title)
+			: [{ step: node.step, title: node.title, description: node.description, parentTitle, slugs: node.lessons.map((lesson) => lesson.slug) }],
+	);
+}
