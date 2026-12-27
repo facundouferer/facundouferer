@@ -191,6 +191,41 @@ int gcd(int a, int b) {
 }
 ```
 
+### Writing a number in another base
+
+To turn a number into binary, you divide by 2 again and again, and the remainders give the digits. The problem is that they come out **backwards**: the first remainder is the last digit.
+
+With a loop you would have to store them. With recursion it is enough to write the digit **after** the call: the stack stores them for you, and on the way back they appear in the right order.
+
+```c
+#include <stdio.h>
+
+// Requires n >= 0.
+void print_binary(int n) {
+    if (n >= 2) {
+        print_binary(n / 2);        // first, all the previous digits
+    }
+    printf("%d", n % 2);            // then, the last one
+}
+
+int main(void) {
+    print_binary(13);
+    printf("\n");
+    return 0;
+}
+```
+
+It prints `1101`. The trace of `print_binary(13)`:
+
+| Call | Before writing it calls | On the way back it writes |
+|---|---|---|
+| `print_binary(13)` | `print_binary(6)` | `1` (fourth) |
+| `print_binary(6)` | `print_binary(3)` | `0` (third) |
+| `print_binary(3)` | `print_binary(1)` | `1` (second) |
+| `print_binary(1)` | nothing: base case | `1` (first) |
+
+The position of an action changes the result. What goes **before** the call happens on the way down, and what goes **after** it happens on the way back. If the `printf` came first, the program would print `1011`.
+
 ## Fibonacci and exponential cost
 
 The Fibonacci sequence starts with `0` and `1`, and each term is the sum of the previous two: `0, 1, 1, 2, 3, 5, 8, 13, ...`. The definition is naturally recursive:
@@ -423,5 +458,63 @@ long long power(long long base, int exponent) {
 ```
 
 It is also worth documenting that it requires `exponent >= 0`: with a negative exponent it would never reach `0` either.
+
+</details>
+
+### Exercise 5: count a digit
+
+Write `int count_digit(int n, int d)`, which returns how many times the digit `d` appears in `n >= 0`. With `n = 70577` and `d = 7` it returns `3`. What does it return with `n = 0` and `d = 0`?
+
+<details><summary>Show solution</summary>
+
+```c
+#include <stdio.h>
+
+// Requires n >= 0 and d between 0 and 9.
+int count_digit(int n, int d) {
+    int last = n % 10 == d ? 1 : 0;
+    if (n < 10) {
+        return last;                                // base case: a single digit
+    }
+    return last + count_digit(n / 10, d);           // the last one plus the previous ones
+}
+
+int main(void) {
+    printf("%d\n", count_digit(70577, 7));    // 3
+    printf("%d\n", count_digit(0, 0));        // 1
+    return 0;
+}
+```
+
+With `0` and `0` it returns 1, because 0 is written with one digit. If the base case were `n == 0` and returned 0, that result would be wrong.
+
+</details>
+
+### Exercise 6: reverse a number
+
+Write `int reverse(int n, int accumulated)`, which returns the number with its digits reversed. It is called as `reverse(1234, 0)` and returns `4321`. Use it to find out whether a number is a palindrome. When is the work done, on the way down or on the way back?
+
+<details><summary>Show solution</summary>
+
+```c
+#include <stdio.h>
+
+// Requires n >= 0; the result must fit in an int.
+int reverse(int n, int accumulated) {
+    if (n == 0) {
+        return accumulated;                                 // base case
+    }
+    return reverse(n / 10, accumulated * 10 + n % 10);      // tail recursion
+}
+
+int main(void) {
+    int number = 12321;
+    printf("%d\n", reverse(1234, 0));                       // 4321
+    printf("%s\n", reverse(number, 0) == number ? "palindrome" : "not a palindrome");
+    return 0;
+}
+```
+
+On the way down. `accumulated` carries the partial result from one call to the next, and nothing is left pending on the way back. It is the same calculation you would do in a loop, with the parameter in the place of the variable.
 
 </details>

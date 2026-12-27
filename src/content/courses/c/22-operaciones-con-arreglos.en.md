@@ -29,7 +29,7 @@ Every operation in this lesson follows the same pattern, which you saw in the pr
 type operation(const int v[], size_t n);
 ```
 
-- `const int v[]` if the function only **reads** the array; `int v[]` (without `const`) if it **modifies** it. In both cases the function works on the caller's array; the `punteros-arreglos-y-estructuras` lesson (28) explains why.
+- `const int v[]` if the function only **reads** the array; `int v[]` (without `const`) if it **modifies** it. In both cases the function works on the caller's array; the `punteros-arreglos-y-estructuras` lesson (32) explains why.
 - `size_t n` is the number of elements **holding valid data**. The function cannot compute it on its own.
 - Indexes are `size_t`, the same type as `n`, so unsigned values are compared with unsigned values.
 
@@ -153,7 +153,7 @@ size_t find(const int v[], size_t n, int value) {
 }
 ```
 
-Since a `size_t` cannot be `-1`, the function uses `n` to say "not found": it is never a valid position. The caller compares `if (pos < n)`. The `busqueda-en-arreglos` lesson (25) compares this search with faster ones.
+Since a `size_t` cannot be `-1`, the function uses `n` to say "not found": it is never a valid position. The caller compares `if (pos < n)`. The `busqueda-en-arreglos` lesson (26) compares this search with faster ones.
 
 ## Copying
 
@@ -224,7 +224,7 @@ if (insert(data, n, CAPACITY, 1, 99)) {
 }
 ```
 
-The `punteros-y-direcciones` lesson (27) shows how a function can modify a variable of its caller.
+The `punteros-y-direcciones` lesson (31) shows how a function can modify a variable of its caller.
 
 ## Deleting by shifting elements
 

@@ -32,6 +32,55 @@ const REQUIRED = {
 		es: ['bandera', 'carácter anterior', 'palabra', 'costo'],
 		en: ['flag', 'previous character', 'word', 'cost'],
 	},
+	'matrices-y-tablas-estadisticas': {
+		es: ['fila', 'columna', 'total', 'porcentaje'],
+		en: ['row', 'column', 'total', 'percentage'],
+	},
+	'corte-de-control': {
+		all: ['O(n)'],
+		es: ['corte de control', 'clave', 'subtotal', 'mientras'],
+		en: ['control break', 'key', 'subtotal', 'while'],
+	},
+	'apareo-y-mezcla': {
+		all: ['O(n + m)'],
+		es: ['apareo', 'mezcla', 'ordenad'],
+		en: ['match', 'merg', 'sorted'],
+	},
+	'ordenamiento-eficiente': {
+		all: ['merge sort', 'quicksort', 'O(n log n)'],
+		es: ['divide y vencerás', 'pivote', 'estable'],
+		en: ['divide and conquer', 'pivot', 'stable'],
+	},
+	'listas-circulares-y-dobles': {
+		all: ['do {', 'O(1)'],
+		es: ['lista circular', 'centinela', 'turnos'],
+		en: ['circular list', 'sentinel', 'turns'],
+	},
+	'expresiones-y-notacion-postfija': {
+		all: ['2 3 4 * +', 'O(n)'],
+		es: ['infija', 'postfija', 'precedencia', 'asociatividad', 'postorden'],
+		en: ['infix', 'postfix', 'precedence', 'associativity', 'postorder'],
+	},
+	'arboles-balanceados-avl': {
+		all: ['AVL', 'O(log n)'],
+		es: ['factor de balance', 'rotación', 'altura'],
+		en: ['balance factor', 'rotation', 'height'],
+	},
+	'procesamiento-secuencial-de-archivos': {
+		all: ['fread', 'feof', 'ferror'],
+		es: ['corte de control', 'registro'],
+		en: ['control break', 'record'],
+	},
+	'actualizacion-de-archivos-maestros': {
+		all: ['rename'],
+		es: ['maestro', 'novedad', 'alta', 'baja', 'modificación'],
+		en: ['master', 'transaction', 'addition', 'deletion', 'modification'],
+	},
+	'archivos-indexados': {
+		all: ['fseek', 'bsearch'],
+		es: ['índice', 'posición', 'baja'],
+		en: ['index', 'position', 'deletion'],
+	},
 	'compilacion-y-enlazado': {
 		all: ['-std=c23', '-Wall', '-Wextra', '-Wpedantic', '-E', ' -c ', '.o', 'C17'],
 		es: ['preprocesador', 'enlazador', 'advertencia'],
@@ -196,3 +245,16 @@ for (const lesson of LESSONS.filter(done)) {
 		});
 	}
 }
+
+test('every numbered reference to a C lesson carries its current number', async () => {
+	for (const lesson of LESSONS.filter(present)) {
+		for (const { lang } of LOCALES) {
+			const content = await read(lesson, lang);
+			// `slug` (N) and [title](/cursos/c/slug) (N)
+			for (const [whole, code, link, number] of content.matchAll(/(?:`([a-z0-9-]+)`|\]\(\/(?:cursos|en\/courses)\/c\/([a-z0-9-]+)\))\*{0,2} \((\d{1,2})\)/g)) {
+				const slug = code ?? link;
+				if (slug in orderOf) assert.equal(Number(number), orderOf[slug], `${lesson.file}.${lang}: ${whole}`);
+			}
+		}
+	}
+});

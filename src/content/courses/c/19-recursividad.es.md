@@ -191,6 +191,41 @@ int mcd(int a, int b) {
 }
 ```
 
+### Escribir un número en otra base
+
+Para pasar un número a binario se divide por 2 una y otra vez, y los restos dan los dígitos. El problema es que salen **al revés**: el primer resto es el último dígito.
+
+Con un ciclo habría que guardarlos. Con recursividad basta con escribir el dígito **después** de la llamada: la pila los guarda por ti, y a la vuelta aparecen en el orden correcto.
+
+```c
+#include <stdio.h>
+
+// Requiere n >= 0.
+void mostrar_binario(int n) {
+    if (n >= 2) {
+        mostrar_binario(n / 2);     // primero, todos los dígitos anteriores
+    }
+    printf("%d", n % 2);            // después, el último
+}
+
+int main(void) {
+    mostrar_binario(13);
+    printf("\n");
+    return 0;
+}
+```
+
+Muestra `1101`. La traza de `mostrar_binario(13)`:
+
+| Llamada | Antes de escribir llama a | A la vuelta escribe |
+|---|---|---|
+| `mostrar_binario(13)` | `mostrar_binario(6)` | `1` (cuarto) |
+| `mostrar_binario(6)` | `mostrar_binario(3)` | `0` (tercero) |
+| `mostrar_binario(3)` | `mostrar_binario(1)` | `1` (segundo) |
+| `mostrar_binario(1)` | nada: caso base | `1` (primero) |
+
+La posición de una acción cambia el resultado. Lo que va **antes** de la llamada ocurre a la ida y lo que va **después**, a la vuelta. Si el `printf` estuviera antes, el programa mostraría `1011`.
+
 ## Fibonacci y el costo exponencial
 
 La sucesión de Fibonacci empieza con `0` y `1`, y cada término es la suma de los dos anteriores: `0, 1, 1, 2, 3, 5, 8, 13, ...`. La definición es naturalmente recursiva:
@@ -423,5 +458,63 @@ long long potencia(long long base, int exponente) {
 ```
 
 Además, conviene documentar que requiere `exponente >= 0`: con un exponente negativo tampoco se llegaría nunca a `0`.
+
+</details>
+
+### Ejercicio 5: contar un dígito
+
+Escribe `int contar_digito(int n, int d)`, que devuelve cuántas veces aparece el dígito `d` en `n >= 0`. Con `n = 70577` y `d = 7` devuelve `3`. ¿Qué devuelve con `n = 0` y `d = 0`?
+
+<details><summary>Ver solución</summary>
+
+```c
+#include <stdio.h>
+
+// Requiere n >= 0 y d entre 0 y 9.
+int contar_digito(int n, int d) {
+    int ultimo = n % 10 == d ? 1 : 0;
+    if (n < 10) {
+        return ultimo;                              // caso base: un solo dígito
+    }
+    return ultimo + contar_digito(n / 10, d);       // el último más los anteriores
+}
+
+int main(void) {
+    printf("%d\n", contar_digito(70577, 7));    // 3
+    printf("%d\n", contar_digito(0, 0));        // 1
+    return 0;
+}
+```
+
+Con `0` y `0` devuelve 1, porque el 0 se escribe con un dígito. Si el caso base fuera `n == 0` y devolviera 0, ese resultado sería incorrecto.
+
+</details>
+
+### Ejercicio 6: invertir un número
+
+Escribe `int invertir(int n, int acumulado)`, que devuelve el número con los dígitos al revés. Se llama con `invertir(1234, 0)` y devuelve `4321`. Úsala para saber si un número es capicúa. ¿En qué momento se hace el trabajo, a la ida o a la vuelta?
+
+<details><summary>Ver solución</summary>
+
+```c
+#include <stdio.h>
+
+// Requiere n >= 0; el resultado tiene que caber en un int.
+int invertir(int n, int acumulado) {
+    if (n == 0) {
+        return acumulado;                                   // caso base
+    }
+    return invertir(n / 10, acumulado * 10 + n % 10);       // recursión de cola
+}
+
+int main(void) {
+    int numero = 12321;
+    printf("%d\n", invertir(1234, 0));                      // 4321
+    printf("%s\n", invertir(numero, 0) == numero ? "capicúa" : "no es capicúa");
+    return 0;
+}
+```
+
+Se hace a la ida. `acumulado` lleva el resultado parcial de una llamada a la siguiente, y a la vuelta no queda nada pendiente. Es la misma cuenta que harías en un ciclo, con el parámetro en el lugar de la variable.
 
 </details>

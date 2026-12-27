@@ -35,10 +35,14 @@ const ORDER = [
 	['manejo-de-estructuras-secuenciales-de-datos', 2],
 	['arreglos-unidimensionales-y-multidimensionales', 2],
 	['operaciones-con-arreglos', 2],
+	['matrices-y-tablas-estadisticas', 2],
 	['cadenas-de-caracteres-y-operaciones', 2],
 	['concepto-de-estructuras', 2],
 	['busqueda-en-arreglos', 2],
 	['ordenacion-de-arreglos', 2],
+	['corte-de-control', 2],
+	['apareo-y-mezcla', 2],
+	['ordenamiento-eficiente', 2],
 	// 5. Punteros y modelo de memoria
 	['punteros-y-direcciones', 1],
 	['punteros-arreglos-y-estructuras', 1],
@@ -48,12 +52,18 @@ const ORDER = [
 	['propiedad-y-errores-de-memoria', 1],
 	// 7. Estructuras de datos dinámicas
 	['estructuras-dinamicas-listas', 2],
+	['listas-circulares-y-dobles', 2],
 	['estructuras-dinamicas-pilas', 2],
 	['estructuras-dinamicas-colas', 2],
 	['arboles-binarios', 2],
+	['expresiones-y-notacion-postfija', 2],
+	['arboles-balanceados-avl', 2],
 	// 8. Biblioteca estándar, E/S y persistencia
 	['biblioteca-estandar-y-errores', 2],
 	['archivos', 2],
+	['procesamiento-secuencial-de-archivos', 2],
+	['actualizacion-de-archivos-maestros', 2],
+	['archivos-indexados', 2],
 	// 9. Calidad, depuración y buenas prácticas
 	['depuracion-y-sanitizers', 3],
 	['pruebas-estilo-y-portabilidad', 3],

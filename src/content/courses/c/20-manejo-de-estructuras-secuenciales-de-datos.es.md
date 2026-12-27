@@ -75,7 +75,7 @@ No todas las secuencias permiten llegar a un elemento de la misma manera.
 | | Acceso directo | Acceso secuencial |
 | --- | --- | --- |
 | Llegar al elemento `k` | un solo paso, cualquiera sea `k` | `k` pasos desde el inicio |
-| Ejemplo en C | arreglo (lecciones 21 y 22) | lista enlazada (lección 32) |
+| Ejemplo en C | arreglo (lecciones 21 y 22) | lista enlazada (lección 36) |
 | Insertar en el medio | hay que correr los elementos siguientes | se "engancha" un elemento nuevo |
 
 "Aleatorio" no significa "al azar": significa que puedes pedir **cualquier** posición en el orden que quieras y llegar con el mismo costo.
@@ -86,7 +86,7 @@ La otra pregunta clave es **cuántos elementos caben** y quién lo decide.
 
 **Tamaño estático.** La cantidad máxima de elementos, la **capacidad**, se fija al escribir el programa y no cambia mientras se ejecuta. Si reservas lugar para 30 notas y llegan 31, la nota 31 no tiene dónde ir. Los arreglos de este módulo son así.
 
-**Tamaño dinámico.** La estructura pide más espacio mientras el programa corre, a medida que llegan datos. Para eso hace falta pedir memoria al sistema en tiempo de ejecución, algo que verás en la lección `memoria-dinamica` (30) y que usan las listas, pilas y colas del módulo 7.
+**Tamaño dinámico.** La estructura pide más espacio mientras el programa corre, a medida que llegan datos. Para eso hace falta pedir memoria al sistema en tiempo de ejecución, algo que verás en la lección `memoria-dinamica` (34) y que usan las listas, pilas y colas del módulo 7.
 
 Con tamaño estático aparecen dos números distintos que conviene no confundir nunca:
 
@@ -112,16 +112,16 @@ Lo que cambia de una estructura a otra es **cuánto cuesta** cada operación. In
 | Estructura | Acceso | Tamaño | Dónde se estudia |
 | --- | --- | --- | --- |
 | Arreglo | directo | estático | lecciones 21 y 22 |
-| Cadena de caracteres (un arreglo de `char` con una marca de fin) | directo | estático | lección 23 |
-| Búsqueda y ordenación sobre arreglos | directo | estático | lecciones 25 y 26 |
-| Lista enlazada, pila, cola | secuencial | dinámico | lecciones 32 a 34 |
+| Cadena de caracteres (un arreglo de `char` con una marca de fin) | directo | estático | lección 24 |
+| Búsqueda y ordenación sobre arreglos | directo | estático | lecciones 26 y 27 |
+| Lista enlazada, pila, cola | secuencial | dinámico | lecciones 36 a 39 |
 
 ## Resumen
 
 - Las variables sueltas no escalan ni se pueden recorrer con un ciclo.
 - Una estructura secuencial guarda elementos en orden bajo un solo nombre, y cada elemento se identifica por su posición.
 - Con **acceso directo** se llega a cualquier posición en un paso; con **acceso secuencial** hay que pasar por las anteriores.
-- Con **tamaño estático** la capacidad se fija al escribir el programa; con **tamaño dinámico** crece en ejecución (lección 30).
+- Con **tamaño estático** la capacidad se fija al escribir el programa; con **tamaño dinámico** crece en ejecución (lección 34).
 - Capacidad y cantidad usada son números distintos.
 
 ## Ejercicios prácticos

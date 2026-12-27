@@ -313,7 +313,7 @@ Para un `int`, la solución es elegir un tipo con rango suficiente (`long long`)
 
 ## Más allá de los tipos básicos
 
-Con estos tipos se construyen **tipos derivados**: arreglos (lección 21), cadenas (lección 23) y estructuras (lección 24), que agrupan varios valores. Todos se apoyan en lo que viste aquí: cada elemento tiene un tipo, un tamaño y un rango.
+Con estos tipos se construyen **tipos derivados**: arreglos (lección 21), cadenas (lección 24) y estructuras (lección 25), que agrupan varios valores. Todos se apoyan en lo que viste aquí: cada elemento tiene un tipo, un tamaño y un rango.
 
 ## Errores comunes
 

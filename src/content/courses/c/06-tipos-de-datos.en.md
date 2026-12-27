@@ -313,7 +313,7 @@ For an `int`, the fix is choosing a type with enough range (`long long`) or chec
 
 ## Beyond the basic types
 
-These types are used to build **derived types**: arrays (lesson 21), strings (lesson 23) and structures (lesson 24), which group several values. All of them rely on what you saw here: each element has a type, a size and a range.
+These types are used to build **derived types**: arrays (lesson 21), strings (lesson 24) and structures (lesson 25), which group several values. All of them rely on what you saw here: each element has a type, a size and a range.
 
 ## Common mistakes
 

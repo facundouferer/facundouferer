@@ -235,7 +235,7 @@ Average: 9.00
 
 Three important points:
 
-1. **The function works on the caller's array.** In `variables-parametros-y-pasaje` you saw that C always passes arguments by value: a function that modifies an `int` parameter does not change the original variable. With arrays the elements are not copied; what the function receives lets it reach the original array, which is why `add_to_all` does change `points`. The argument is still passed by value; the `punteros-arreglos-y-estructuras` lesson (28) explains exactly which value is copied.
+1. **The function works on the caller's array.** In `variables-parametros-y-pasaje` you saw that C always passes arguments by value: a function that modifies an `int` parameter does not change the original variable. With arrays the elements are not copied; what the function receives lets it reach the original array, which is why `add_to_all` does change `points`. The argument is still passed by value; the `punteros-arreglos-y-estructuras` lesson (32) explains exactly which value is copied.
 2. **`const` promises not to modify.** `average` declares `const int v[]`: if it writes `v[i] = 0;` by mistake, the compiler rejects it. Use `const` whenever the function only reads.
 3. **The count travels separately.** The function cannot find out how many elements the array has. `sizeof v` inside `average` does **not** give the size of the caller's array (Clang and GCC report a warning). So `n` is computed where the array is declared and passed as an argument.
 

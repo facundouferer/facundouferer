@@ -75,7 +75,7 @@ Not every sequence lets you reach an element the same way.
 | | Direct access | Sequential access |
 | --- | --- | --- |
 | Reaching element `k` | one step, whatever `k` is | `k` steps from the start |
-| Example in C | array (lessons 21 and 22) | linked list (lesson 32) |
+| Example in C | array (lessons 21 and 22) | linked list (lesson 36) |
 | Inserting in the middle | the following elements must be shifted | a new element is "hooked" in |
 
 "Random" does not mean "by chance": it means you can ask for **any** position in any order and reach it at the same cost.
@@ -86,7 +86,7 @@ The other key question is **how many elements fit** and who decides it.
 
 **Static size.** The maximum number of elements, the **capacity**, is fixed when the program is written and does not change while it runs. If you reserve room for 30 grades and 31 arrive, grade 31 has nowhere to go. The arrays of this module work this way.
 
-**Dynamic size.** The structure asks for more space while the program runs, as data arrives. That needs memory requested from the system at run time, which you will see in the `memoria-dinamica` lesson (30) and which the lists, stacks and queues of module 7 use.
+**Dynamic size.** The structure asks for more space while the program runs, as data arrives. That needs memory requested from the system at run time, which you will see in the `memoria-dinamica` lesson (34) and which the lists, stacks and queues of module 7 use.
 
 With a static size there are two different numbers you should never mix up:
 
@@ -112,16 +112,16 @@ What changes from one structure to another is **how much** each operation **cost
 | Structure | Access | Size | Where it is studied |
 | --- | --- | --- | --- |
 | Array | direct | static | lessons 21 and 22 |
-| Character string (a `char` array with an end mark) | direct | static | lesson 23 |
-| Searching and sorting arrays | direct | static | lessons 25 and 26 |
-| Linked list, stack, queue | sequential | dynamic | lessons 32 to 34 |
+| Character string (a `char` array with an end mark) | direct | static | lesson 24 |
+| Searching and sorting arrays | direct | static | lessons 26 and 27 |
+| Linked list, stack, queue | sequential | dynamic | lessons 36 to 39 |
 
 ## Summary
 
 - Separate variables do not scale and cannot be traversed with a loop.
 - A sequential structure keeps elements in order under a single name, and each element is identified by its position.
 - With **direct access** any position is reached in one step; with **sequential access** you go through the previous ones.
-- With **static size** the capacity is fixed when the program is written; with **dynamic size** it grows at run time (lesson 30).
+- With **static size** the capacity is fixed when the program is written; with **dynamic size** it grows at run time (lesson 34).
 - Capacity and used count are different numbers.
 
 ## Practice exercises

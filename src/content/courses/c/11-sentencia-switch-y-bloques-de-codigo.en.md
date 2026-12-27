@@ -289,7 +289,7 @@ It prints `inside: 2` and `outside: 1`. It is valid, but confusing: it looks lik
 
 ### Lifetime of a block variable
 
-A local variable of a block is **born** when execution enters the block and reaches its declaration, and it **dies** when execution leaves the block. If the block runs again, the variable is created anew and its previous value is lost. If you do not initialize it, its initial value is indeterminate: always initialize it. In lesson 18 you will see function scope and `static` variables, and in lesson 29 lifetime (storage duration) in detail.
+A local variable of a block is **born** when execution enters the block and reaches its declaration, and it **dies** when execution leaves the block. If the block runs again, the variable is created anew and its previous value is lost. If you do not initialize it, its initial value is indeterminate: always initialize it. In lesson 18 you will see function scope and `static` variables, and in lesson 33 lifetime (storage duration) in detail.
 
 ## Declaring variables inside a `case`
 

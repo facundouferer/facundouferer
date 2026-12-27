@@ -28,7 +28,7 @@ export const bank: TriviaBank = {
 		{
 			id: 'arreglos-y-estructuras',
 			title: { es: "Arreglos, cadenas y estructuras", en: "Arrays, strings and structs" },
-			lessons: ['manejo-de-estructuras-secuenciales-de-datos', 'arreglos-unidimensionales-y-multidimensionales', 'operaciones-con-arreglos', 'cadenas-de-caracteres-y-operaciones', 'concepto-de-estructuras', 'busqueda-en-arreglos', 'ordenacion-de-arreglos'],
+			lessons: ['manejo-de-estructuras-secuenciales-de-datos', 'arreglos-unidimensionales-y-multidimensionales', 'operaciones-con-arreglos', 'matrices-y-tablas-estadisticas', 'cadenas-de-caracteres-y-operaciones', 'concepto-de-estructuras', 'busqueda-en-arreglos', 'ordenacion-de-arreglos', 'corte-de-control', 'apareo-y-mezcla', 'ordenamiento-eficiente'],
 		},
 		{
 			id: 'punteros-y-memoria',
@@ -38,7 +38,7 @@ export const bank: TriviaBank = {
 		{
 			id: 'estructuras-y-c-moderno',
 			title: { es: "Estructuras dinámicas y C moderno", en: "Dynamic structures and modern C" },
-			lessons: ['estructuras-dinamicas-listas', 'estructuras-dinamicas-pilas', 'estructuras-dinamicas-colas', 'arboles-binarios', 'biblioteca-estandar-y-errores', 'archivos', 'depuracion-y-sanitizers', 'pruebas-estilo-y-portabilidad', 'c23-moderno', 'preprocesador-y-programacion-generica', 'concurrencia-threads-y-atomics', 'introduccion-a-poo-en-c', 'encapsulacion-y-abstraccion-en-c', 'objetos-metodos-y-diseno-basado-en-struct', 'polimorfismo-y-herencia-simulados-en-c'],
+			lessons: ['estructuras-dinamicas-listas', 'listas-circulares-y-dobles', 'estructuras-dinamicas-pilas', 'estructuras-dinamicas-colas', 'arboles-binarios', 'expresiones-y-notacion-postfija', 'arboles-balanceados-avl', 'biblioteca-estandar-y-errores', 'archivos', 'procesamiento-secuencial-de-archivos', 'actualizacion-de-archivos-maestros', 'archivos-indexados', 'depuracion-y-sanitizers', 'pruebas-estilo-y-portabilidad', 'c23-moderno', 'preprocesador-y-programacion-generica', 'concurrencia-threads-y-atomics', 'introduccion-a-poo-en-c', 'encapsulacion-y-abstraccion-en-c', 'objetos-metodos-y-diseno-basado-en-struct', 'polimorfismo-y-herencia-simulados-en-c'],
 		},
 	],
 	questions: [...fundamentos, ...controlDeFlujo, ...funciones, ...arreglosYEstructuras, ...punterosYMemoria, ...estructurasYCModerno],

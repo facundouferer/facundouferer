@@ -163,7 +163,7 @@ La forma general es `scanf("especificadores", &variable1, &variable2, ...)`.
 
 `printf` solo necesita **el valor** de `edad` para mostrarlo. `scanf`, en cambio, tiene que **escribir** en `edad`, y para eso necesita saber dónde está guardada. `&edad` significa **"la dirección de la variable `edad`"**: el lugar de la memoria donde vive. Con esa dirección, `scanf` puede depositar ahí el número leído.
 
-Por ahora alcanza con esta idea informal. En la lección 27 (*Punteros y direcciones*) verás qué es exactamente una dirección y cómo se trabaja con ella.
+Por ahora alcanza con esta idea informal. En la lección 31 (*Punteros y direcciones*) verás qué es exactamente una dirección y cómo se trabaja con ella.
 
 Olvidar el `&` es un error grave: `scanf` recibiría el valor de la variable en lugar de su dirección. `-Wall` lo detecta.
 

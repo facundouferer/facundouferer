@@ -402,10 +402,10 @@ Optional course roadmap (`roadmap` field, mindmap-style learning path):
   heading, no empty block. The Java and Git courses have one today; other
   courses are unaffected. The Git curriculum (six lessons, order and roadmap) is
   pinned by `tests/courses-git-curriculum.test.mjs`. The C course ("C — De Cero a
-  Profesional", 46 lessons in 11 modules) has a roadmap too:
+  Profesional", 56 lessons in 11 modules) has a roadmap too:
   its order, required topics per lesson and sequencing bans (no pointer declarations
-  before lesson 27, no `->` before 28, no `malloc` before 30, no arrays before 21,
-  no `struct` before 24) live in `tests/helpers/c-curriculum.mjs` and
+  before lesson 31, no `->` before 32, no `malloc` before 34, no arrays before 21,
+  no `struct` before 25) live in `tests/helpers/c-curriculum.mjs` and
   `tests/courses-c-curriculum.test.mjs`. The course uses ISO C23 with
   `gcc -std=c23 -Wall -Wextra -Wpedantic`; every complete program in a C lesson is
   compiled by `scripts/check-c-examples.mjs` (a ```` ```c ```` block with `main`;
@@ -669,7 +669,7 @@ The Git course has one film per lesson and no step-by-step animation (catalog ta
 `rebase-git` (`rebase-y-buenas-practicas`). Their editor shows the terminal session
 (bash) instead of Java code.
 
-The C course has one film per lesson (catalog tag `C`, 46 films, slugs ending in `-c`,
+The C course has one film per lesson (catalog tag `C`, 56 films, slugs ending in `-c`,
 e.g. `compilacion-enlazado-c`, `punteros-direcciones-c`, `memoria-dinamica-c`,
 `errores-memoria-c`, `listas-enlazadas-c`, `hilos-atomics-c`, `tabla-operaciones-c`);
 the catalog entry names the lesson (`lesson: { course: 'c', slug }`). Their editor

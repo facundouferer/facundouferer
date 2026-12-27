@@ -289,7 +289,7 @@ Muestra `adentro: 2` y `afuera: 1`. Es válido, pero confunde: parece que se mod
 
 ### Tiempo de vida de una variable de bloque
 
-Una variable local de un bloque **nace** cuando la ejecución entra en el bloque y llega a su declaración, y **muere** cuando la ejecución sale del bloque. Si el bloque se vuelve a ejecutar, la variable se crea de nuevo y su valor anterior se pierde. Si no la inicializas, su valor inicial es indeterminado: inicialízala siempre. En la lección 18 verás el alcance de las funciones y las variables `static`, y en la lección 29 el tiempo de vida (duración de almacenamiento) en detalle.
+Una variable local de un bloque **nace** cuando la ejecución entra en el bloque y llega a su declaración, y **muere** cuando la ejecución sale del bloque. Si el bloque se vuelve a ejecutar, la variable se crea de nuevo y su valor anterior se pierde. Si no la inicializas, su valor inicial es indeterminado: inicialízala siempre. En la lección 18 verás el alcance de las funciones y las variables `static`, y en la lección 33 el tiempo de vida (duración de almacenamiento) en detalle.
 
 ## Declarar variables dentro de un `case`
 

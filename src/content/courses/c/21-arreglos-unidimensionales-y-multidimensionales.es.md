@@ -235,7 +235,7 @@ Promedio: 9.00
 
 Tres cosas importantes:
 
-1. **La función trabaja sobre el arreglo del llamador.** En `variables-parametros-y-pasaje` viste que C pasa los argumentos siempre por valor: una función que modifica un parámetro `int` no cambia la variable original. Con arreglos no se copian los elementos; lo que la función recibe le permite llegar al arreglo original, y por eso `sumar_a_todos` sí cambia `puntos`. El argumento se sigue pasando por valor; la lección `punteros-arreglos-y-estructuras` (28) explica qué valor se copia exactamente.
+1. **La función trabaja sobre el arreglo del llamador.** En `variables-parametros-y-pasaje` viste que C pasa los argumentos siempre por valor: una función que modifica un parámetro `int` no cambia la variable original. Con arreglos no se copian los elementos; lo que la función recibe le permite llegar al arreglo original, y por eso `sumar_a_todos` sí cambia `puntos`. El argumento se sigue pasando por valor; la lección `punteros-arreglos-y-estructuras` (32) explica qué valor se copia exactamente.
 2. **`const` promete no modificar.** `promedio` declara `const int v[]`: si por error escribe `v[i] = 0;`, el compilador lo rechaza. Usa `const` siempre que la función solo lea.
 3. **La cantidad viaja aparte.** La función no puede averiguar cuántos elementos tiene el arreglo. `sizeof v` dentro de `promedio` **no** da el tamaño del arreglo del llamador (Clang y GCC avisan con una advertencia). Por eso se calcula `n` donde el arreglo está declarado y se pasa como argumento.
 

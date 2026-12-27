@@ -249,4 +249,60 @@ questions:
       con mucha probabilidad desbordaría la pila, aunque la función fuera
       correcta. Un ciclo es igual de claro y usa memoria constante. En los otros
       casos la profundidad es pequeña.
+  - kind: 'single-choice'
+    id: 'q13'
+    prompt: '¿Qué muestra este programa?'
+    code: |-
+      #include <stdio.h>
+
+      void mostrar(int n) {
+          if (n == 0) {
+              return;
+          }
+          mostrar(n - 1);
+          printf("%d ", n);
+      }
+
+      int main(void) {
+          mostrar(3);
+          return 0;
+      }
+    codeLanguage: 'c'
+    options:
+      - id: 'a'
+        text: '3 2 1'
+      - id: 'b'
+        text: '1 2 3'
+      - id: 'c'
+        text: '3'
+      - id: 'd'
+        text: '0 1 2 3'
+    correctOptionId: 'b'
+    explanation: >-
+      El printf está después de la llamada, así que se ejecuta a la vuelta. La
+      primera en escribir es la llamada más profunda que no es el caso base.
+  - kind: 'single-choice'
+    id: 'q14'
+    prompt: '¿Qué devuelve `f(253, 0)`?'
+    code: |-
+      int f(int n, int a) {
+          if (n == 0) {
+              return a;
+          }
+          return f(n / 10, a * 10 + n % 10);
+      }
+    codeLanguage: 'c'
+    options:
+      - id: 'a'
+        text: '253'
+      - id: 'b'
+        text: '10'
+      - id: 'c'
+        text: '352'
+      - id: 'd'
+        text: '0'
+    correctOptionId: 'c'
+    explanation: >-
+      El segundo parámetro acumula los dígitos desde el último: 3, 35 y 352.
+      Al llegar al caso base ya está el resultado completo.
 ---

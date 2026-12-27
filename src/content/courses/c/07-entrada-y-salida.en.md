@@ -163,7 +163,7 @@ The general form is `scanf("specifiers", &variable1, &variable2, ...)`.
 
 `printf` only needs **the value** of `age` to display it. `scanf`, on the other hand, has to **write** into `age`, and for that it needs to know where it is stored. `&age` means **"the address of the variable `age`"**: the place in memory where it lives. With that address, `scanf` can put the number it read there.
 
-For now this informal idea is enough. In lesson 27 (*Pointers and addresses*) you will see exactly what an address is and how to work with it.
+For now this informal idea is enough. In lesson 31 (*Pointers and addresses*) you will see exactly what an address is and how to work with it.
 
 Forgetting the `&` is a serious bug: `scanf` would receive the variable's value instead of its address. `-Wall` catches it.
 

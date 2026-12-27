@@ -29,7 +29,7 @@ Todas las operaciones de esta lección siguen el mismo molde, que viste en la le
 tipo operacion(const int v[], size_t n);
 ```
 
-- `const int v[]` si la función solo **lee** el arreglo; `int v[]` (sin `const`) si lo **modifica**. En los dos casos la función trabaja sobre el arreglo del llamador; la lección `punteros-arreglos-y-estructuras` (28) explica por qué.
+- `const int v[]` si la función solo **lee** el arreglo; `int v[]` (sin `const`) si lo **modifica**. En los dos casos la función trabaja sobre el arreglo del llamador; la lección `punteros-arreglos-y-estructuras` (32) explica por qué.
 - `size_t n` es la cantidad de elementos **con datos válidos**. La función no puede calcularla por su cuenta.
 - Los índices son `size_t`, el mismo tipo que `n`, para comparar valores sin signo con valores sin signo.
 
@@ -153,7 +153,7 @@ size_t buscar(const int v[], size_t n, int valor) {
 }
 ```
 
-Como `size_t` no puede ser `-1`, la función usa `n` para decir "no está": nunca es una posición válida. Quien llama compara `if (pos < n)`. La lección `busqueda-en-arreglos` (25) compara esta búsqueda con otras más rápidas.
+Como `size_t` no puede ser `-1`, la función usa `n` para decir "no está": nunca es una posición válida. Quien llama compara `if (pos < n)`. La lección `busqueda-en-arreglos` (26) compara esta búsqueda con otras más rápidas.
 
 ## Copiar
 
@@ -224,7 +224,7 @@ if (insertar(datos, n, CAPACIDAD, 1, 99)) {
 }
 ```
 
-La lección `punteros-y-direcciones` (27) muestra cómo una función puede modificar una variable del llamador.
+La lección `punteros-y-direcciones` (31) muestra cómo una función puede modificar una variable del llamador.
 
 ## Eliminar corriendo elementos
 
