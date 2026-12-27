@@ -17,6 +17,7 @@ roadmap:
     lessons:
       - 'introduccion-y-estructura'
       - 'procesos-y-estados'
+      - 'estrategias-de-resolucion-de-problemas'
       - 'compilacion-y-enlazado'
       - 'variables-y-constantes'
       - 'tipos-de-datos'
@@ -34,6 +35,7 @@ roadmap:
       - 'sentencia-for'
       - 'sentencia-do-while'
       - 'programacion-esquematica-y-sentencias-anidadas'
+      - 'secuencias-de-caracteres'
   - title: 'Funciones y programación modular'
     title_en: 'Functions and modular programming'
     description: 'Funciones, prototipos, archivos .h y .c, alcance, pasaje por valor y recursividad.'

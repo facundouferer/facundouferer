@@ -4,7 +4,7 @@ import { readFile, readdir } from 'node:fs/promises';
 import { existsSync } from 'node:fs';
 
 // The C course curriculum (odd/tasks/c-course-redesign.md, S4, S5, S10):
-// 44 lessons in a fixed order, a roadmap that follows it, an exercises section
+// the lessons in a fixed order, a roadmap that follows it, an exercises section
 // with solutions in every lesson, the topics each lesson owns, and no topic
 // used before the lesson that teaches it. The redesign ships by stages; a
 // lesson is enforced once its stage is done (DONE_STAGE). Lessons of later
@@ -22,6 +22,16 @@ const LOCALES = [
 // Topics each lesson must teach (S4): `all` are code tokens shared by both
 // locales; `es`/`en` are words in the lesson's language.
 const REQUIRED = {
+	'estrategias-de-resolucion-de-problemas': {
+		all: ['←', '<svg'],
+		es: ['restricciones', 'pseudocódigo', 'diagrama de flujo', 'prueba de escritorio', 'divide y vencerás', 'costo'],
+		en: ['constraints', 'pseudocode', 'flowchart', 'desk check', 'divide and conquer', 'cost'],
+	},
+	'secuencias-de-caracteres': {
+		all: ['getchar()', 'EOF', "c - '0'", 'bool'],
+		es: ['bandera', 'carácter anterior', 'palabra', 'costo'],
+		en: ['flag', 'previous character', 'word', 'cost'],
+	},
 	'compilacion-y-enlazado': {
 		all: ['-std=c23', '-Wall', '-Wextra', '-Wpedantic', '-E', ' -c ', '.o', 'C17'],
 		es: ['preprocesador', 'enlazador', 'advertencia'],

@@ -9,7 +9,7 @@ import { resolveScript, validateScript, cueEnd } from '../src/utils/animations.t
 const SLUG = 'pasaje-por-valor-c';
 const LESSON = 'variables-parametros-y-pasaje';
 // The lesson frontmatter slug (LESSON) differs from the file name (FILE).
-const FILE = '16-variables-parametros-y-pasaje';
+const FILE = '18-variables-parametros-y-pasaje';
 const COMPONENT = `src/components/animaciones/${SLUG}.astro`;
 
 test(`catalog binds ${SLUG} to c/${LESSON}`, () => {

@@ -13,12 +13,12 @@ export const bank: TriviaBank = {
 		{
 			id: 'fundamentos',
 			title: { es: "Fundamentos y compilación", en: "Fundamentals and compilation" },
-			lessons: ['introduccion-y-estructura', 'procesos-y-estados', 'compilacion-y-enlazado', 'variables-y-constantes', 'tipos-de-datos', 'entrada-y-salida', 'operadores'],
+			lessons: ['introduccion-y-estructura', 'procesos-y-estados', 'estrategias-de-resolucion-de-problemas', 'compilacion-y-enlazado', 'variables-y-constantes', 'tipos-de-datos', 'entrada-y-salida', 'operadores'],
 		},
 		{
 			id: 'control-de-flujo',
 			title: { es: "Control de flujo", en: "Control flow" },
-			lessons: ['sentencia-if-else', 'operador-ternario', 'sentencia-switch-y-bloques-de-codigo', 'sentencia-while', 'sentencia-for', 'sentencia-do-while', 'programacion-esquematica-y-sentencias-anidadas'],
+			lessons: ['sentencia-if-else', 'operador-ternario', 'sentencia-switch-y-bloques-de-codigo', 'sentencia-while', 'sentencia-for', 'sentencia-do-while', 'programacion-esquematica-y-sentencias-anidadas', 'secuencias-de-caracteres'],
 		},
 		{
 			id: 'funciones',

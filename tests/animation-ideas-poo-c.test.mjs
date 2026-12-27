@@ -8,7 +8,7 @@ import { resolveScript, validateScript, cueEnd } from '../src/utils/animations.t
 
 const SLUG = 'ideas-poo-c';
 const LESSON = 'introduccion-a-poo-en-c';
-const FILE = '41-introduccion-a-poo-en-c';
+const FILE = '43-introduccion-a-poo-en-c';
 const COMPONENT = `src/components/animaciones/${SLUG}.astro`;
 
 const cuesOf = (...ids) => script.steps.filter((step) => ids.includes(step.id)).flatMap((step) => step.motion.cues);

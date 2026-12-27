@@ -9,7 +9,7 @@ import { resolveScript, validateScript, cueEnd } from '../src/utils/animations.t
 const SLUG = 'pilas-lifo-c';
 const LESSON = 'estructuras-dinamicas-pilas';
 // The lesson frontmatter slug (LESSON) differs from the file name (FILE).
-const FILE = '31-estructuras-dinamicas-pilas';
+const FILE = '33-estructuras-dinamicas-pilas';
 const COMPONENT = `src/components/animaciones/${SLUG}.astro`;
 
 const cuesOf = (...ids) => script.steps.filter((step) => ids.includes(step.id)).flatMap((step) => step.motion.cues);

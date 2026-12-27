@@ -307,4 +307,86 @@ export const questions: TriviaQuestion[] = [
 		correctOptionId: 'b',
 		explanation: { es: 'El valor que devuelve `main` llega al sistema operativo como estado de salida, y `0` significa que todo salió bien.', en: 'The value `main` returns reaches the operating system as the exit status, and `0` means everything went fine.' },
 	},
+	{
+		id: 'c-fundamentos-022',
+		kind: 'single-choice',
+		category: 'fundamentos',
+		lesson: 'estrategias-de-resolucion-de-problemas',
+		difficulty: 1,
+		prompt: {
+			es: '¿Qué tres cosas conviene separar primero en un enunciado?',
+			en: 'Which three things should you separate first in a problem statement?',
+		},
+		options: [
+			{ id: 'a', text: { es: 'Variables, funciones y ciclos.', en: 'Variables, functions and loops.' } },
+			{ id: 'b', text: { es: 'Datos, resultados y restricciones.', en: 'Data, results and constraints.' } },
+			{ id: 'c', text: { es: 'Pseudocódigo, diagrama y programa.', en: 'Pseudocode, flowchart and program.' } },
+			{ id: 'd', text: { es: 'Entrada, teclado y pantalla.', en: 'Input, keyboard and screen.' } },
+		],
+		correctOptionId: 'b',
+		explanation: {
+			es: 'Los datos son lo que se conoce, los resultados lo que hay que obtener y las restricciones las reglas que hay que cumplir.',
+			en: 'Data is what you know, results are what you must obtain, and constraints are the rules to follow.',
+		},
+	},
+	{
+		id: 'c-fundamentos-023',
+		kind: 'single-choice',
+		category: 'fundamentos',
+		lesson: 'estrategias-de-resolucion-de-problemas',
+		difficulty: 1,
+		prompt: {
+			es: 'En un diagrama de flujo, ¿qué representa un rombo?',
+			en: 'In a flowchart, what does a diamond represent?',
+		},
+		options: [
+			{ id: 'a', text: { es: 'Una decisión.', en: 'A decision.' } },
+			{ id: 'b', text: { es: 'El inicio o el fin.', en: 'The start or the end.' } },
+			{ id: 'c', text: { es: 'Una asignación.', en: 'An assignment.' } },
+			{ id: 'd', text: { es: 'Una lectura de datos.', en: 'A data input.' } },
+		],
+		correctOptionId: 'a',
+		explanation: {
+			es: 'Del rombo salen dos caminos: uno por "sí" y otro por "no".',
+			en: 'Two paths leave the diamond: one for "yes" and one for "no".',
+		},
+	},
+	{
+		id: 'c-fundamentos-024',
+		kind: 'single-choice',
+		category: 'fundamentos',
+		lesson: 'estrategias-de-resolucion-de-problemas',
+		difficulty: 2,
+		prompt: {
+			es: 'Hay descuento desde $10 000 inclusive. ¿Con qué valor descubres que alguien escribió `total > 10000`?',
+			en: 'There is a discount from $10,000 inclusive. Which value reveals that someone wrote `total > 10000`?',
+		},
+		options: [
+			{ id: 'a', text: { es: '12000', en: '12000' } },
+			{ id: 'b', text: { es: '9999', en: '9999' } },
+			{ id: 'c', text: { es: '10000', en: '10000' } },
+			{ id: 'd', text: { es: '0', en: '0' } },
+		],
+		correctOptionId: 'c',
+		explanation: {
+			es: 'Con 10000 la condición equivocada es falsa y no aplica el descuento. Con los otros valores, las dos versiones dan lo mismo.',
+			en: 'With 10000 the wrong condition is false and no discount applies. With the other values both versions give the same result.',
+		},
+	},
+	{
+		id: 'c-fundamentos-025',
+		kind: 'true-false',
+		category: 'fundamentos',
+		lesson: 'estrategias-de-resolucion-de-problemas',
+		difficulty: 2,
+		prompt: {
+			es: 'Hacer la prueba de escritorio es ejecutar un algoritmo a mano y anotar cómo cambian sus variables.',
+			en: 'A desk check means running an algorithm by hand and writing down how its variables change.',
+		},
+		correctAnswer: true,
+		explanation: {
+			es: 'Se ejecuta lo que el algoritmo dice, no lo que se quiso decir. Así aparecen los errores antes de programar.',
+			en: 'You run what the algorithm says, not what was meant. That is how mistakes show up before coding.',
+		},
+	},
 ];

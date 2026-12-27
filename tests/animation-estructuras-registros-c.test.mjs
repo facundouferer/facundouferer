@@ -9,7 +9,7 @@ import { resolveScript, validateScript, cueEnd } from '../src/utils/animations.t
 const SLUG = 'estructuras-registros-c';
 const LESSON = 'concepto-de-estructuras';
 // The lesson frontmatter slug (LESSON) differs from the file name (FILE).
-const FILE = '22-concepto-de-estructuras';
+const FILE = '24-concepto-de-estructuras';
 const COMPONENT = `src/components/animaciones/${SLUG}.astro`;
 
 test(`catalog binds ${SLUG} to c/${LESSON}`, () => {

@@ -9,7 +9,7 @@ import { resolveScript, validateScript, cueEnd } from '../src/utils/animations.t
 const SLUG = 'punteros-arreglos-c';
 const LESSON = 'punteros-arreglos-y-estructuras';
 // The lesson frontmatter slug (LESSON) differs from the file name (FILE).
-const FILE = '26-punteros-arreglos-y-estructuras';
+const FILE = '28-punteros-arreglos-y-estructuras';
 const COMPONENT = `src/components/animaciones/${SLUG}.astro`;
 
 const cuesOf = (...ids) => script.steps.filter((step) => ids.includes(step.id)).flatMap((step) => step.motion.cues);

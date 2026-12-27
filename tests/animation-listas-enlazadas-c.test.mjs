@@ -9,7 +9,7 @@ import { resolveScript, validateScript, cueEnd } from '../src/utils/animations.t
 const SLUG = 'listas-enlazadas-c';
 const LESSON = 'estructuras-dinamicas-listas';
 // The lesson frontmatter slug (LESSON) differs from the file name (FILE).
-const FILE = '30-estructuras-dinamicas-listas';
+const FILE = '32-estructuras-dinamicas-listas';
 const COMPONENT = `src/components/animaciones/${SLUG}.astro`;
 
 // The instructions that have a module, per program (the editor lines they sit on).

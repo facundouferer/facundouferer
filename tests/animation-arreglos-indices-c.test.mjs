@@ -9,7 +9,7 @@ import { resolveScript, validateScript, cueEnd } from '../src/utils/animations.t
 const SLUG = 'arreglos-indices-c';
 const LESSON = 'arreglos-unidimensionales-y-multidimensionales';
 // The lesson frontmatter slug (LESSON) differs from the file name (FILE).
-const FILE = '19-arreglos-unidimensionales-y-multidimensionales';
+const FILE = '21-arreglos-unidimensionales-y-multidimensionales';
 const COMPONENT = `src/components/animaciones/${SLUG}.astro`;
 
 const cuesOf = (...ids) => script.steps.filter((step) => ids.includes(step.id)).flatMap((step) => step.motion.cues);

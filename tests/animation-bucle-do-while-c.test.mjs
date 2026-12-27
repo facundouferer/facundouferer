@@ -8,7 +8,7 @@ import { resolveScript, validateScript, cueEnd } from '../src/utils/animations.t
 
 const SLUG = 'bucle-do-while-c';
 const LESSON = 'sentencia-do-while';
-const FILE = '13-sentencia-do-while';
+const FILE = '14-sentencia-do-while';
 const COMPONENT = `src/components/animaciones/${SLUG}.astro`;
 
 const cuesOf = (...ids) => script.steps.filter((step) => ids.includes(step.id)).flatMap((step) => step.motion.cues);

@@ -9,7 +9,7 @@ import { resolveScript, validateScript, cueEnd } from '../src/utils/animations.t
 const SLUG = 'busqueda-binaria-c';
 const LESSON = 'busqueda-en-arreglos';
 // The lesson frontmatter slug (LESSON) differs from the file name (FILE).
-const FILE = '23-busqueda-en-arreglos';
+const FILE = '25-busqueda-en-arreglos';
 const COMPONENT = `src/components/animaciones/${SLUG}.astro`;
 
 const cuesOf = (...ids) => script.steps.filter((step) => ids.includes(step.id)).flatMap((step) => step.motion.cues);

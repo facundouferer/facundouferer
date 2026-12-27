@@ -214,7 +214,7 @@ Necesitas **GCC 14 o posterior**, o **Clang 18 o posterior** (con Clang el coman
 
 > **Portabilidad:** si tu compilador es más antiguo y no reconoce `-std=c23`, usa `-std=c2x`. Cuando un tema cambia entre C17 y C23, la lección lo marca en un recuadro como este.
 
-En la lección 3, [Compilación, enlazado y advertencias](/cursos/c/compilacion-y-enlazado), verás en detalle qué hace cada parte de ese comando, qué etapas atraviesa el código y cómo leer los mensajes del compilador.
+En la lección 4, [Compilación, enlazado y advertencias](/cursos/c/compilacion-y-enlazado), verás en detalle qué hace cada parte de ese comando, qué etapas atraviesa el código y cómo leer los mensajes del compilador.
 
 ### Los tres niveles del curso
 
@@ -436,7 +436,7 @@ Hola, mundo
 Bienvenida al curso de C
 ```
 
-Si el compilador muestra un error o una advertencia, léelo con calma: indica el archivo, la línea y qué esperaba encontrar. En la lección 3 aprenderás a interpretar esos mensajes.
+Si el compilador muestra un error o una advertencia, léelo con calma: indica el archivo, la línea y qué esperaba encontrar. En la lección 4 aprenderás a interpretar esos mensajes.
 
 ## Resumen
 

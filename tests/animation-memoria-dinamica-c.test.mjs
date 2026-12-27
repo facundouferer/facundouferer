@@ -9,7 +9,7 @@ import { resolveScript, validateScript, cueEnd } from '../src/utils/animations.t
 const SLUG = 'memoria-dinamica-c';
 const LESSON = 'memoria-dinamica';
 // The lesson frontmatter slug (LESSON) differs from the file name (FILE).
-const FILE = '28-memoria-dinamica';
+const FILE = '30-memoria-dinamica';
 const COMPONENT = `src/components/animaciones/${SLUG}.astro`;
 
 const cuesOf = (...ids) => script.steps.filter((step) => ids.includes(step.id)).flatMap((step) => step.motion.cues);
