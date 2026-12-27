@@ -3,12 +3,12 @@ course: 'c'
 lesson: 'operadores'
 slug: 'autoevaluacion-operadores'
 title: 'Autoevaluación: Operadores'
-description: 'Doce preguntas sobre división entera y resto, incremento prefijo y posfijo, precedencia, asignación compuesta, cortocircuito, orden de evaluación, comportamiento indefinido y operadores a nivel de bits.'
+description: 'Catorce preguntas sobre división entera y resto, incremento prefijo y posfijo, precedencia, asignación compuesta, cortocircuito, orden de evaluación, comportamiento indefinido y operadores a nivel de bits.'
 kind: 'quiz'
 order: 1
 lang: 'es'
 published: true
-estimatedMinutes: 20
+estimatedMinutes: 22
 questions:
   - kind: 'single-choice'
     id: 'q1'
@@ -234,4 +234,54 @@ questions:
       `a > 5` es falso, así que `&&` no evalúa `++a`: `r1` es 0. `a < 5` es
       verdadero, así que `||` tampoco evalúa `++a`: `r2` es 1. Ningún `++` se
       ejecutó y `a` sigue en 0.
+  - kind: 'single-choice'
+    id: 'q13'
+    prompt: '¿Qué muestra este programa?'
+    code: |-
+      #include <stdio.h>
+
+      int main(void) {
+          printf("%d %d\n", !5, !0);
+          return 0;
+      }
+    codeLanguage: 'c'
+    options:
+      - id: 'a'
+        text: '`-5 1`'
+      - id: 'b'
+        text: '`1 0`'
+      - id: 'c'
+        text: '`0 1`'
+      - id: 'd'
+        text: '`5 0`'
+    correctOptionId: 'c'
+    explanation: >-
+      `!` invierte el valor lógico: cualquier valor distinto de cero
+      cuenta como verdadero, así que `!5` es `0`, y `!0` es `1`.
+  - kind: 'single-choice'
+    id: 'q14'
+    prompt: '¿Qué muestra este programa?'
+    code: |-
+      #include <stdio.h>
+
+      int main(void) {
+          int a = 3;
+          int b = 2;
+          printf("%d %d\n", a > b, a == b);
+          return 0;
+      }
+    codeLanguage: 'c'
+    options:
+      - id: 'a'
+        text: '`verdadero falso`'
+      - id: 'b'
+        text: '`1 0`'
+      - id: 'c'
+        text: '`3 2`'
+      - id: 'd'
+        text: '`true false`'
+    correctOptionId: 'b'
+    explanation: >-
+      Los operadores relacionales producen un `int`: `1` si la
+      comparación es verdadera y `0` si es falsa.
 ---

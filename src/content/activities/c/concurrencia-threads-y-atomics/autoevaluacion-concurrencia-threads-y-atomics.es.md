@@ -3,12 +3,12 @@ course: 'c'
 lesson: 'concurrencia-threads-y-atomics'
 slug: 'autoevaluacion-concurrencia-threads-y-atomics'
 title: 'Autoevaluación: Concurrencia, threads y atomics'
-description: 'Doce preguntas sobre condiciones de carrera, hilos, mutex, operaciones atómicas, interbloqueo y ThreadSanitizer, con código cuyo resultado debes predecir y errores que debes detectar.'
+description: 'Catorce preguntas sobre condiciones de carrera, hilos, mutex, operaciones atómicas, interbloqueo y ThreadSanitizer, con código cuyo resultado debes predecir y errores que debes detectar.'
 kind: 'quiz'
 order: 1
 lang: 'es'
 published: true
-estimatedMinutes: 20
+estimatedMinutes: 22
 questions:
   - kind: 'single-choice'
     id: 'q1'
@@ -271,4 +271,45 @@ questions:
       `<threads.h>` es una característica opcional: algunas implementaciones,
       como macOS, no la incluyen. `pthread` funciona en macOS y Linux, así que es
       la opción práctica para un programa que debe compilar en ambos.
+  - kind: 'single-choice'
+    id: 'q13'
+    prompt: '¿Por qué `cnd_wait` se llama dentro de un `while` y no de un `if`?'
+    code: |-
+      mtx_lock(&candado);
+      while (cantidad == 0) {
+          cnd_wait(&hay_datos, &candado);
+      }
+    codeLanguage: 'c'
+    options:
+      - id: 'a'
+        text: 'Porque `cnd_wait` no suelta el mutex.'
+      - id: 'b'
+        text: 'Porque al despertar la condición puede no cumplirse, y hay que comprobarla otra vez.'
+      - id: 'c'
+        text: 'Porque `cnd_wait` espera un tiempo fijo.'
+      - id: 'd'
+        text: 'Porque así se crean varios hilos.'
+    correctOptionId: 'b'
+    explanation: >-
+      Un hilo puede despertar sin aviso (despertar espurio) u otro hilo
+      pudo consumir antes el dato. El `while` vuelve a comprobar antes
+      de seguir.
+  - kind: 'single-choice'
+    id: 'q14'
+    prompt: '¿En qué caso repartir el trabajo en hilos **no** aporta nada?'
+    options:
+      - id: 'a'
+        text: 'Procesar cuatro imágenes grandes independientes.'
+      - id: 'b'
+        text: 'Sumar partes separadas de un arreglo enorme.'
+      - id: 'c'
+        text: 'Calcular una secuencia en la que cada paso necesita el resultado del anterior.'
+      - id: 'd'
+        text: 'Buscar primos en rangos distintos.'
+    correctOptionId: 'c'
+    explanation: >-
+      Si cada paso depende del anterior, los hilos tendrían que
+      esperarse unos a otros. Conviene dividir solo trabajo
+      independiente y lo bastante grande para compensar el costo de
+      crear hilos.
 ---

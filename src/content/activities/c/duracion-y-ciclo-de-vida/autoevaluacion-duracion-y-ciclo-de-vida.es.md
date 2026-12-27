@@ -3,12 +3,12 @@ course: 'c'
 lesson: 'duracion-y-ciclo-de-vida'
 slug: 'autoevaluacion-duracion-y-ciclo-de-vida'
 title: 'Autoevaluación: Duración de almacenamiento y ciclo de vida'
-description: 'Doce preguntas sobre duración automática y estática, tiempo de vida de los objetos, la pila y el montículo como modelos, punteros colgantes y alternativas correctas para devolver resultados.'
+description: 'Catorce preguntas sobre duración automática y estática, tiempo de vida de los objetos, la pila y el montículo como modelos, punteros colgantes y alternativas correctas para devolver resultados.'
 kind: 'quiz'
 order: 1
 lang: 'es'
 published: true
-estimatedMinutes: 15
+estimatedMinutes: 17
 questions:
   - kind: 'single-choice'
     id: 'q1'
@@ -253,4 +253,28 @@ questions:
       Los parámetros son objetos locales de la función: se crean en cada
       llamada con una copia de los argumentos y dejan de existir cuando la
       función termina.
+  - kind: 'single-choice'
+    id: 'q13'
+    prompt: '¿Cuándo termina el tiempo de vida de un objeto con duración asignada?'
+    options:
+      - id: 'a'
+        text: 'Al cerrar la llave del bloque donde se pidió.'
+      - id: 'b'
+        text: 'Al terminar la función que lo creó.'
+      - id: 'c'
+        text: 'Cuando el programa lo libera.'
+      - id: 'd'
+        text: 'Cuando ningún puntero lo señala.'
+    correctOptionId: 'c'
+    explanation: >-
+      En la duración asignada el tiempo de vida no lo marca una llave:
+      el programa pide la memoria y decide cuándo devolverla. C no la
+      libera solo porque se pierda el puntero.
+  - kind: 'true-false'
+    id: 'q14'
+    prompt: 'Una variable `thread_local` tiene una copia por hilo, y cada copia vive mientras vive su hilo.'
+    correctAnswer: true
+    explanation: >-
+      Es la duración de hilo: cada copia nace al crear el hilo y
+      desaparece cuando el hilo termina.
 ---

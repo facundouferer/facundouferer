@@ -20,7 +20,7 @@ requirements:
   - 'main termina con return ESTADO_OK; y echo $? muestra 0 después de ejecutarlo.'
   - 'La salida del programa coincide exactamente con la del ejemplo.'
   - 'Se genera primero programa.o con gcc -std=c23 -Wall -Wextra -Wpedantic -c programa.c y después el ejecutable con gcc programa.o -o programa.'
-  - 'Un archivo errores.txt registra tres errores provocados a propósito (un #include mal escrito, un punto y coma que falta y una llamada a prinft compilada con -std=c89), con el mensaje obtenido y la etapa que falló en cada caso.'
+  - 'Un archivo errores.txt registra tres errores provocados a propósito (un #include mal escrito, un punto y coma que falta y una llamada a prinft compilada con -std=c89 -Wno-error=implicit-function-declaration), con el mensaje obtenido y la etapa que falló en cada caso.'
   - 'La versión final compila sin advertencias con gcc -std=c23 -Wall -Wextra -Wpedantic programa.c -o programa.'
 exampleOutput: |
   $ gcc -std=c23 -Wall -Wextra -Wpedantic -c programa.c
@@ -81,5 +81,5 @@ En este proyecto vas a escribir un programa mínimo que use macros, compilarlo d
 - [ ] La salida coincide exactamente con la de ejemplo y el estado de salida es 0.
 - [ ] Los textos de la ficha usan las macros, no copias escritas a mano.
 - [ ] Se entregan `programa.c` y `errores.txt`; los tres errores están clasificados en la etapa correcta.
-- [ ] La explicación del error de `prinft` distingue lo que pasa con `-std=c23` (error de compilación) de lo que pasa con `-std=c89` (error de enlazado).
+- [ ] La explicación del error de `prinft` distingue lo que pasa con `-std=c23` (error de compilación) de lo que pasa con `-std=c89 -Wno-error=implicit-function-declaration` (error de enlazado).
 - [ ] Compila sin advertencias con `-std=c23 -Wall -Wextra -Wpedantic`.

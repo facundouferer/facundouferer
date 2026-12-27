@@ -3,12 +3,12 @@ course: 'c'
 lesson: 'sentencia-do-while'
 slug: 'autoevaluacion-sentencia-do-while'
 title: 'Autoevaluación: Do-While'
-description: 'Once preguntas sobre do-while: cuándo se evalúa la condición, la ejecución garantizada del bloque, la comparación con while, la validación de entradas y los errores de sintaxis típicos.'
+description: 'Trece preguntas sobre do-while: cuándo se evalúa la condición, la ejecución garantizada del bloque, la comparación con while, la validación de entradas y los errores de sintaxis típicos.'
 kind: 'quiz'
 order: 1
 lang: 'es'
 published: true
-estimatedMinutes: 15
+estimatedMinutes: 17
 questions:
   - kind: 'single-choice'
     id: 'q1'
@@ -243,4 +243,55 @@ questions:
     explanation: >-
       La forma es `do { ... } while (condicion);`: primero el bloque y después
       la condición, que es justamente lo que hace que se evalúe al final.
+  - kind: 'single-choice'
+    id: 'q12'
+    prompt: '¿Qué muestra este programa?'
+    code: |-
+      #include <stdio.h>
+
+      int main(void) {
+          int i = 0;
+
+          do {
+              i++;
+              if (i == 2) {
+                  continue;
+              }
+              printf("%d ", i);
+          } while (i < 4);
+          printf("\n");
+          return 0;
+      }
+    codeLanguage: 'c'
+    options:
+      - id: 'a'
+        text: '`1 2 3 4`'
+      - id: 'b'
+        text: '`1 3 4`'
+      - id: 'c'
+        text: '`1`'
+      - id: 'd'
+        text: 'Se queda en un ciclo infinito.'
+    correctOptionId: 'b'
+    explanation: >-
+      En un `do-while`, `continue` salta a la comprobación de la
+      condición, no al comienzo del bloque. Como `i` ya se incrementó,
+      solo se omite el `printf` del 2.
+  - kind: 'single-choice'
+    id: 'q13'
+    prompt: 'En un menú, el `switch` está dentro del `do-while` y `case 0` termina con `break`. ¿Ese `break` termina el ciclo?'
+    options:
+      - id: 'a'
+        text: 'Sí: `break` sale de todas las estructuras.'
+      - id: 'b'
+        text: 'Sí, pero solo en el `case 0`.'
+      - id: 'c'
+        text: 'No: solo sale del `switch`; el ciclo termina cuando su condición es falsa.'
+      - id: 'd'
+        text: 'No: `break` vuelve al comienzo del `do`.'
+    correctOptionId: 'c'
+    explanation: >-
+      `break` sale de la estructura más cercana, que aquí es el
+      `switch`. Lo que termina el menú es la condición, por ejemplo
+      `while (opcion != 0)`.
 ---

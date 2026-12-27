@@ -8,7 +8,7 @@ lang: 'en'
 published: true
 ---
 
-> **Optional deepening path.** This lesson closes the advanced module *Modern C and C23* and is a specialization: you do not need it for the rest of the course. Concurrency is one of the hardest topics in programming; take it once you master pointers, memory and debugging.
+This lesson closes the *Modern C and C23* module. Concurrency is one of the hardest topics in programming: before you start, review pointers, memory and debugging.
 
 Until now, every program did one thing at a time: one instruction after another. A **concurrent** program has several threads of execution that advance at the same time and **share memory**. That lets you use several processor cores, but it opens a new class of bugs: bugs that appear once in a thousand runs, change from one run to the next and vanish when you try to observe them. In this lesson you learn C's tools for working with threads and, above all, how to avoid those bugs.
 

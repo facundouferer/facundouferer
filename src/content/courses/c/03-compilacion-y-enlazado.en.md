@@ -169,7 +169,7 @@ Below it, the compiler copies the line and marks the column with `^`. Always fix
 
 ### In old C: a link error
 
-Old versions of C (C89) allowed calling an undeclared function: the compiler only emitted a warning and assumed the function would exist somewhere. If you compile the same program with an old standard (for example, `gcc -std=c89 program.c -o program`), compilation finishes and the error shows up **at link time**, when the linker looks for `prinft` in the object files and libraries and cannot find it. On Linux with GCC:
+Old versions of C (C89) allowed calling an undeclared function: the compiler only emitted a warning and assumed the function would exist somewhere. If you compile the same program with an old standard (for example, `gcc -std=c89 -Wno-error=implicit-function-declaration program.c -o program`), compilation finishes and the error shows up **at link time**, when the linker looks for `prinft` in the object files and libraries and cannot find it. On Linux with GCC:
 
 ```text
 /usr/bin/ld: /tmp/ccA1b2C3.o: in function `main':
@@ -177,7 +177,7 @@ program.c:(.text+0x10): undefined reference to `prinft'
 collect2: error: ld returned 1 exit status
 ```
 
-On macOS with Clang:
+The `-Wno-error=implicit-function-declaration` option is needed with current Clang versions, including the `gcc` of macOS: without it, they treat that call as an error even with `-std=c89`. On macOS with Clang:
 
 ```text
 Undefined symbols for architecture arm64:

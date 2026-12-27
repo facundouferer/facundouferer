@@ -8,7 +8,7 @@ lang: 'es'
 published: true
 ---
 
-> **Ruta opcional de profundización.** Esta lección abre el módulo avanzado *C moderno y C23*. No es un requisito para el resto del curso: todo lo anterior funciona sin ella. Tómala cuando ya te sientas cómodo con punteros, memoria y la biblioteca estándar, o cuando necesites leer código C moderno.
+Esta lección abre el módulo *C moderno y C23*. Se apoya en lo que ya sabes de punteros, memoria y biblioteca estándar, y te prepara para leer y escribir código C moderno.
 
 A lo largo del curso viste recuadros **C moderno (C23)** dentro de cada tema. Aquí los reunimos, completamos lo que faltaba y, sobre todo, aprendes a responder una pregunta práctica: **¿esto es C estándar, es una extensión de mi compilador o es una parte opcional?** Esa distinción decide si tu programa compilará en otra máquina.
 

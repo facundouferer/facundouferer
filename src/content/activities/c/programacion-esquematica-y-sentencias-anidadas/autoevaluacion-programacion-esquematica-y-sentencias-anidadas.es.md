@@ -3,12 +3,12 @@ course: 'c'
 lesson: 'programacion-esquematica-y-sentencias-anidadas'
 slug: 'autoevaluacion-programacion-esquematica-y-sentencias-anidadas'
 title: 'Autoevaluación: Programación Esquemática'
-description: 'Once preguntas sobre secuencia, selección e iteración, refinamiento sucesivo, ciclos anidados, decisiones dentro de ciclos y errores típicos al combinar estructuras.'
+description: 'Trece preguntas sobre secuencia, selección e iteración, refinamiento sucesivo, ciclos anidados, decisiones dentro de ciclos y errores típicos al combinar estructuras.'
 kind: 'quiz'
 order: 1
 lang: 'es'
 published: true
-estimatedMinutes: 18
+estimatedMinutes: 20
 questions:
   - kind: 'single-choice'
     id: 'q1'
@@ -270,4 +270,56 @@ questions:
       Muestra `ABCC`. Con `i = 2` falta el `break`, así que después de `B` cae en
       `case 3` y muestra `C`. Con `i = 3` vuelve a mostrar `C`. Un `break`
       dentro de un `switch` solo sale del `switch`, no del `for`.
+  - kind: 'single-choice'
+    id: 'q12'
+    prompt: '¿Qué muestra este programa?'
+    code: |-
+      #include <stdio.h>
+
+      int main(void) {
+          bool encontrado = false;
+
+          for (int a = 1; a <= 3 && !encontrado; a++) {
+              for (int b = 1; b <= 3; b++) {
+                  if (a * b == 6) {
+                      printf("%d %d\n", a, b);
+                      encontrado = true;
+                      break;
+                  }
+              }
+          }
+          return 0;
+      }
+    codeLanguage: 'c'
+    options:
+      - id: 'a'
+        text: '`1 6`'
+      - id: 'b'
+        text: '`2 3`'
+      - id: 'c'
+        text: '`3 2`'
+      - id: 'd'
+        text: '`2 3` y después `3 2`'
+    correctOptionId: 'b'
+    explanation: >-
+      `break` solo sale del ciclo interno. La bandera `encontrado` en la
+      condición del externo evita que siga buscando. El primer par con
+      producto 6 es 2 y 3.
+  - kind: 'single-choice'
+    id: 'q13'
+    prompt: 'Hay que resolver: (1) mostrar la tabla del 7, (2) leer números hasta que llegue un 0, (3) mostrar un menú al menos una vez. ¿Qué ciclos convienen, en ese orden?'
+    options:
+      - id: 'a'
+        text: '`while`, `for`, `do-while`'
+      - id: 'b'
+        text: '`do-while`, `while`, `for`'
+      - id: 'c'
+        text: '`for`, `do-while`, `while`'
+      - id: 'd'
+        text: '`for`, `while`, `do-while`'
+    correctOptionId: 'd'
+    explanation: >-
+      Con una cantidad conocida de vueltas conviene `for`; si depende de
+      un dato y puede no repetirse nunca, `while`; si el bloque debe
+      ejecutarse al menos una vez, `do-while`.
 ---

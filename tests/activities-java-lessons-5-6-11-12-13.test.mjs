@@ -43,6 +43,12 @@ const BASE_DIR = 'src/content/activities/java';
 const CODE_ANALYSIS_FILE = 'autoevaluacion-lectura-de-codigo.es.md';
 const LESSONS_WITH_CODE_ANALYSIS = new Set(['09-clases-abstractas-interfaces-y-modelado']);
 
+// Lesson 10 adds a second practice project; the main project (order 1) is the one
+// that has to cover every concept of the lesson.
+const EXTRA_PROJECT_FILE = 'registro-usuarios-validacion-reintento.es.md';
+const LESSONS_WITH_EXTRA_PROJECT = new Set(['10-excepciones-y-manejo-de-errores']);
+const EXTRA_FILES = [CODE_ANALYSIS_FILE, EXTRA_PROJECT_FILE];
+
 function frontmatterValue(content, key) {
 	const match = content.match(new RegExp(`^${key}:\\s*(?:'([^']*)'|(\\d+))$`, 'm'));
 	assert.ok(match, `Expected top-level "${key}" in frontmatter`);
@@ -56,20 +62,20 @@ test('all 5 requested Java lessons have their activities directories', () => {
 	}
 });
 
-test('each lesson has exactly one project and one standard quiz activity in Spanish with correct metadata', async () => {
+test('each lesson has exactly one main project and one standard quiz activity in Spanish with correct metadata', async () => {
 	for (const lesson of LESSONS) {
 		const dir = `${BASE_DIR}/${lesson.slug}`;
 		assert.ok(existsSync(dir), `Directory missing: ${dir}`);
 		const files = await readdir(dir);
 		const esFiles = files.filter((f) => f.endsWith('.es.md'));
-		const expectedFiles = LESSONS_WITH_CODE_ANALYSIS.has(lesson.slug) ? 3 : 2;
+		const expectedFiles = LESSONS_WITH_CODE_ANALYSIS.has(lesson.slug) || LESSONS_WITH_EXTRA_PROJECT.has(lesson.slug) ? 3 : 2;
 		assert.equal(esFiles.length, expectedFiles, `Expected ${expectedFiles} activity files in ${dir}, found: ${esFiles.join(', ')}`);
 
 		let hasProject = false;
 		let hasQuiz = false;
 
 		for (const file of esFiles) {
-			if (file === CODE_ANALYSIS_FILE) continue;
+			if (EXTRA_FILES.includes(file)) continue;
 			const content = await readFile(`${dir}/${file}`, 'utf8');
 			assert.equal(frontmatterValue(content, 'course'), 'java');
 			assert.equal(frontmatterValue(content, 'lesson'), lesson.slug);
@@ -88,7 +94,8 @@ test('each lesson has exactly one project and one standard quiz activity in Span
 				hasQuiz = true;
 				assert.equal(frontmatterValue(content, 'order'), '2');
 				const questionKinds = [...content.matchAll(/-\s*kind:\s*'(single-choice|true-false)'/g)].map((m) => m[1]);
-				assert.ok(questionKinds.length >= 8 && questionKinds.length <= 12, `expected 8-12 questions in ${file}, found ${questionKinds.length}`);
+				// No upper bound: a quiz has as many questions as its lesson needs.
+				assert.ok(questionKinds.length >= 8, `expected at least 8 questions in ${file}, found ${questionKinds.length}`);
 				assert.ok(questionKinds.includes('single-choice'), `expected single-choice questions in ${file}`);
 				assert.ok(questionKinds.includes('true-false'), `expected true-false questions in ${file}`);
 
@@ -129,7 +136,7 @@ test('each project activity contains the required conceptual coverage for its le
 		for (const file of files.filter((f) => f.endsWith('.es.md'))) {
 			const content = await readFile(`${dir}/${file}`, 'utf8');
 			const kind = frontmatterValue(content, 'kind');
-			if (kind !== 'project') continue;
+			if (kind !== 'project' || EXTRA_FILES.includes(file)) continue;
 
 			for (const expected of lesson.expectedConcepts) {
 				assert.match(

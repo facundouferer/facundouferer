@@ -3,12 +3,12 @@ course: 'c'
 lesson: 'preprocesador-y-programacion-generica'
 slug: 'autoevaluacion-preprocesador-y-programacion-generica'
 title: 'Autoevaluación: Preprocesador y programación genérica'
-description: 'Doce preguntas sobre las trampas de las macros, # y ##, compilación condicional, inline y _Generic, con código cuya salida debes predecir y macros que debes corregir.'
+description: 'Trece preguntas sobre las trampas de las macros, # y ##, compilación condicional, inline y _Generic, con código cuya salida debes predecir y macros que debes corregir.'
 kind: 'quiz'
 order: 1
 lang: 'es'
 published: true
-estimatedMinutes: 20
+estimatedMinutes: 21
 questions:
   - kind: 'single-choice'
     id: 'q1'
@@ -257,4 +257,21 @@ questions:
       La selección ocurre en tiempo de compilación y depende solo del tipo de la
       expresión. Dos llamadas con tipos distintos generan código distinto, y no
       hay costo adicional al ejecutar.
+  - kind: 'single-choice'
+    id: 'q13'
+    prompt: 'Frente a un contenedor basado en `void *`, ¿qué ventaja tiene uno generado con macros para cada tipo?'
+    options:
+      - id: 'a'
+        text: 'Ocupa siempre menos código en el ejecutable.'
+      - id: 'b'
+        text: 'Es más fácil de depurar.'
+      - id: 'c'
+        text: 'El compilador verifica los tipos: guardar un dato de otro tipo produce un diagnóstico.'
+      - id: 'd'
+        text: 'No necesita memoria dinámica.'
+    correctOptionId: 'c'
+    explanation: >-
+      Con `void *` se pierde el tipo y un error se descubre al ejecutar.
+      La versión con macros es tipada, a cambio de repetir código por
+      cada tipo y de ser más difícil de leer y mantener.
 ---

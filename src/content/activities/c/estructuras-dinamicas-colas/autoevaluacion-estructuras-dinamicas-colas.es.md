@@ -3,12 +3,12 @@ course: 'c'
 lesson: 'estructuras-dinamicas-colas'
 slug: 'autoevaluacion-estructuras-dinamicas-colas'
 title: 'Autoevaluación: Colas'
-description: 'Once preguntas sobre la regla FIFO, la cola enlazada con frente y final, el invariante al vaciarse, el arreglo circular, la transferencia de propiedad y la planificación por turnos.'
+description: 'Trece preguntas sobre la regla FIFO, la cola enlazada con frente y final, el invariante al vaciarse, el arreglo circular, la transferencia de propiedad y la planificación por turnos.'
 kind: 'quiz'
 order: 1
 lang: 'es'
 published: true
-estimatedMinutes: 20
+estimatedMinutes: 22
 questions:
   - kind: 'single-choice'
     id: 'q1'
@@ -274,4 +274,38 @@ questions:
       El primer `desencolar` saca el 8 y deja la cola vacía, con `final` en
       `NULL`. El segundo falla y no toca `x`, que conserva el 8. No queda
       ningún nodo, así que tampoco hay nada que liberar.
+  - kind: 'single-choice'
+    id: 'q12'
+    prompt: 'Después de liberar todos los nodos, ¿qué debe hacer `cola_destruir` para que la cola pueda volver a usarse?'
+    options:
+      - id: 'a'
+        text: 'Poner solo `frente` en `NULL`.'
+      - id: 'b'
+        text: 'Nada: `free` reinicia los punteros.'
+      - id: 'c'
+        text: 'Reservar un nodo vacío.'
+      - id: 'd'
+        text: 'Dejar `frente` y `final` en `NULL` y, si se guarda, la cantidad en 0.'
+    correctOptionId: 'd'
+    explanation: >-
+      `free` no cambia los punteros. Si `final` conservara la dirección
+      de un nodo liberado, el próximo encolado escribiría en memoria
+      inválida.
+  - kind: 'single-choice'
+    id: 'q13'
+    prompt: '¿Por qué no alcanza con `realloc` para agrandar una cola sobre un arreglo circular?'
+    options:
+      - id: 'a'
+        text: 'Porque `realloc` borra los datos.'
+      - id: 'b'
+        text: 'Porque los elementos pueden dar la vuelta y, con otra capacidad, los índices ya no respetan el orden.'
+      - id: 'c'
+        text: 'Porque un arreglo circular nunca se llena.'
+      - id: 'd'
+        text: 'Porque `realloc` solo sirve para cadenas.'
+    correctOptionId: 'b'
+    explanation: >-
+      Los elementos pueden ocupar el final y el comienzo del arreglo. Al
+      cambiar la capacidad cambia el cálculo con `%`, así que hay que
+      copiarlos en orden, desde el frente, a un arreglo nuevo.
 ---

@@ -8,7 +8,7 @@ lang: 'en'
 published: true
 ---
 
-> **Optional deepening path.** This lesson opens the advanced module *Modern C and C23*. It is not a requirement for the rest of the course: everything before it works without it. Take it once you feel comfortable with pointers, memory and the standard library, or when you need to read modern C code.
+This lesson opens the *Modern C and C23* module. It builds on what you already know about pointers, memory and the standard library, and prepares you to read and write modern C code.
 
 Throughout the course you saw **Modern C (C23)** boxes inside each topic. Here we gather them, fill in what was missing and, above all, you learn to answer a practical question: **is this standard C, an extension of my compiler, or an optional part?** That distinction decides whether your program will compile on another machine.
 

@@ -169,7 +169,7 @@ C is also strongly associated with this paradigm. You will notice it when you st
 
 In this paradigm, programs are organized around **objects** that combine data and behavior.
 
-Languages like Java or C# are well known for this approach. C is **not** an object-oriented language; in the complementary module of the course you will see how some of those design ideas can be applied in C, and what their limits are.
+Languages like Java or C# are well known for this approach. C is **not** an object-oriented language; in the last module of the course you will see how some of those design ideas can be applied in C, and what their limits are.
 
 ### 4. Functional paradigm
 
@@ -222,9 +222,9 @@ The course moves through three levels:
 
 1. **Learning to program** (modules 1 and 2): logic, algorithms, data and control flow.
 2. **Mastering C** (modules 3 to 8): functions, derived types, pointers, memory, the standard library and modular organization.
-3. **Professional practice** (modules 9 to 11): debugging, testing, portability, tools and modern C.
+3. **Professional practice** (modules 9 to 11): debugging, testing, portability, tools, modern C and software design in C.
 
-The last two modules, **Modern C and C23** and **Software design in C**, are **optional**: they go deeper for those who want to, but they are not required to complete the course.
+The last two modules, **Modern C and C23** and **Software design in C**, are **part of the course**: they build on the previous modules to write up-to-date C and organize large programs.
 
 Each lesson starts with its objectives and prerequisites and ends with practice exercises with solutions. Each lesson also has a self-assessment and a project to practice.
 
@@ -361,7 +361,7 @@ In C, statements end with `;`. That semicolon is not decorative: it is part of t
 
 `return 0;` means that `main` finished and returned the value `0`.
 
-That value is handed to the operating system, and `0` is the convention for "everything went fine". `return` does not show anything on the screen. That is why `main` ends with `return 0;`.
+That value is handed to the operating system, and `0` is the convention for "everything went fine". It is called the **exit status**: in the terminal, after running the program, you can see it with `echo $?`. `return` does not show anything on the screen. That is why `main` ends with `return 0;`.
 
 ## Comments in C
 

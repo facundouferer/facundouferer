@@ -3,12 +3,12 @@ course: 'c'
 lesson: 'biblioteca-estandar-y-errores'
 slug: 'autoevaluacion-biblioteca-estandar-y-errores'
 title: 'Autoevaluación: Biblioteca estándar y manejo de errores'
-description: 'Once preguntas sobre las cabeceras de la biblioteca estándar, <ctype.h>, getchar y EOF, strtol, errno, códigos de salida, la limpieza con goto cleanup y qsort con bsearch.'
+description: 'Quince preguntas sobre las cabeceras de la biblioteca estándar, <ctype.h>, getchar y EOF, strtol, errno, códigos de salida, la limpieza con goto cleanup y qsort con bsearch.'
 kind: 'quiz'
 order: 1
 lang: 'es'
 published: true
-estimatedMinutes: 20
+estimatedMinutes: 24
 questions:
   - kind: 'single-choice'
     id: 'q1'
@@ -273,4 +273,82 @@ questions:
       solo para errores de programación (algo que nunca debería pasar). La
       entrada del usuario y los fallos del entorno se validan con `if` y se
       informan con un código de retorno o un mensaje en `stderr`.
+  - kind: 'single-choice'
+    id: 'q12'
+    prompt: 'Una conversión con `strtol` falló y `errno` vale `ERANGE`. ¿Qué hace `perror("strtol")`?'
+    options:
+      - id: 'a'
+        text: 'Termina el programa con `EXIT_FAILURE`.'
+      - id: 'b'
+        text: 'Muestra `strtol` en `stdout` y pone `errno` en 0.'
+      - id: 'c'
+        text: 'Escribe en `stderr` el texto `strtol`, dos puntos y la descripción del error.'
+      - id: 'd'
+        text: 'Devuelve una cadena con la descripción.'
+    correctOptionId: 'c'
+    explanation: >-
+      `perror` informa por la salida de errores. La que devuelve la
+      descripción como cadena es `strerror`, y ninguna de las dos
+      termina el programa.
+  - kind: 'single-choice'
+    id: 'q13'
+    prompt: '¿Qué muestra este programa?'
+    code: |-
+      #include <stdio.h>
+      #include <stdlib.h>
+
+      int main(void) {
+          char *fin;
+          double x = strtod("3.75kg", &fin);
+          printf("%.2f [%s]\n", x, fin);
+          return 0;
+      }
+    codeLanguage: 'c'
+    options:
+      - id: 'a'
+        text: '`3.75`'
+      - id: 'b'
+        text: '`3.75 [kg]`'
+      - id: 'c'
+        text: '`0.00 [3.75kg]`'
+      - id: 'd'
+        text: '`3.00 [.75kg]`'
+    correctOptionId: 'b'
+    explanation: >-
+      `strtod` convierte todo lo que puede y deja `fin` en el primer
+      carácter que no usó. Si `*fin` no es `\0`, queda texto sin
+      convertir.
+  - kind: 'single-choice'
+    id: 'q14'
+    prompt: 'Un programa detecta un error y termina con `return EXIT_FAILURE;` en `main`. ¿Para qué sirve?'
+    options:
+      - id: 'a'
+        text: 'Para mostrar el mensaje de error en pantalla.'
+      - id: 'b'
+        text: 'Para que el sistema operativo o un script sepan que falló; se consulta con `echo $?`.'
+      - id: 'c'
+        text: 'Para reiniciar el programa.'
+      - id: 'd'
+        text: 'Para liberar la memoria reservada.'
+    correctOptionId: 'b'
+    explanation: >-
+      El código de salida es la respuesta del programa a quien lo
+      ejecutó. `EXIT_SUCCESS` indica éxito y `EXIT_FAILURE`, un fallo.
+  - kind: 'single-choice'
+    id: 'q15'
+    prompt: '`convertir_entero` devuelve `CONVERSION_OK`, `CONVERSION_SIN_DIGITOS`, `CONVERSION_BASURA` o `CONVERSION_FUERA_DE_RANGO`. ¿Qué corresponde a `"12abc"`?'
+    options:
+      - id: 'a'
+        text: '`CONVERSION_OK`'
+      - id: 'b'
+        text: '`CONVERSION_SIN_DIGITOS`'
+      - id: 'c'
+        text: '`CONVERSION_FUERA_DE_RANGO`'
+      - id: 'd'
+        text: '`CONVERSION_BASURA`'
+    correctOptionId: 'd'
+    explanation: >-
+      Hay dígitos y 12 cabe en un `int`, pero sobran caracteres. Un
+      código de retorno con nombre le dice al llamador qué falló, algo
+      que un `bool` no puede.
 ---

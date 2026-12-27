@@ -5,8 +5,8 @@ import { existsSync } from 'node:fs';
 import { ACTIVITIES_DONE_STAGE, LESSONS, TAUGHT_AT, activityStage, orderOf } from './helpers/c-curriculum.mjs';
 
 // S8 of odd/tasks/c-course-redesign.md: every C lesson has, in Spanish,
-// src/content/activities/c/<lesson>/autoevaluacion-<lesson>.es.md (a 10-12
-// question quiz mixing concepts, output prediction and error detection) and
+// src/content/activities/c/<lesson>/autoevaluacion-<lesson>.es.md (a quiz of at
+// least 10 questions, with no upper limit so it can cover the whole lesson mixing concepts, output prediction and error detection) and
 // one code project, both using only topics taught up to that lesson.
 
 // Whole words only: \b treats accented letters as non-word characters.
@@ -41,9 +41,9 @@ for (const lesson of LESSONS.filter((lesson) => activityStage(lesson) <= ACTIVIT
 		assert.match(content, /^estimatedMinutes: \d+$/m);
 	});
 
-	test(`${lesson.slug} quiz has 10-12 questions with valid answers and code to read`, async () => {
+	test(`${lesson.slug} quiz has at least 10 questions with valid answers and code to read`, async () => {
 		const blocks = questions(await readFile(quizPath(lesson), 'utf8'));
-		assert.ok(blocks.length >= 10 && blocks.length <= 12, `found ${blocks.length} questions`);
+		assert.ok(blocks.length >= 10, `found ${blocks.length} questions`);
 		const ids = blocks.map((block) => block.match(/^\s+id: '([^']+)'$/m)?.[1]);
 		assert.equal(new Set(ids).size, blocks.length, 'question ids must be unique');
 		let singles = 0;

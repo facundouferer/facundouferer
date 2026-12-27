@@ -3,12 +3,12 @@ course: 'c'
 lesson: 'sentencia-while'
 slug: 'autoevaluacion-sentencia-while'
 title: 'Autoevaluación: While'
-description: 'Once preguntas sobre iteración con while: estado inicial, condición y actualización, seguimiento de ciclos, ciclos infinitos, break y continue.'
+description: 'Catorce preguntas sobre iteración con while: estado inicial, condición y actualización, seguimiento de ciclos, ciclos infinitos, break y continue.'
 kind: 'quiz'
 order: 1
 lang: 'es'
 published: true
-estimatedMinutes: 15
+estimatedMinutes: 18
 questions:
   - kind: 'single-choice'
     id: 'q1'
@@ -260,4 +260,90 @@ questions:
       Es al revés: `while` es especialmente útil cuando la repetición depende
       de una condición y no sabes cuántas vueltas habrá, como dividir un número
       hasta llegar a 1 o leer datos hasta un valor de corte.
+  - kind: 'single-choice'
+    id: 'q12'
+    prompt: 'El usuario ingresa `4 7 -1`. ¿Qué muestra este programa?'
+    code: |-
+      #include <stdio.h>
+
+      int main(void) {
+          int nota;
+          int suma = 0;
+
+          if (scanf("%d", &nota) != 1) {
+              return 1;
+          }
+          while (nota != -1) {
+              suma += nota;
+              if (scanf("%d", &nota) != 1) {
+                  return 1;
+              }
+          }
+          printf("%d\n", suma);
+          return 0;
+      }
+    codeLanguage: 'c'
+    options:
+      - id: 'a'
+        text: '`10`'
+      - id: 'b'
+        text: '`11`'
+      - id: 'c'
+        text: '`4`'
+      - id: 'd'
+        text: '`12`'
+    correctOptionId: 'b'
+    explanation: >-
+      `-1` es el centinela: avisa que no hay más datos y no se procesa.
+      La lectura adelantada hace que la condición lo vea antes de
+      sumarlo, así que solo se suman 4 y 7.
+  - kind: 'single-choice'
+    id: 'q13'
+    prompt: '¿Qué condición repite la lectura mientras se ingresen enteros y se detiene con el primer dato inválido o con el fin de la entrada?'
+    options:
+      - id: 'a'
+        text: '`while (scanf("%d", &n) != 1)`'
+      - id: 'b'
+        text: '`while (n != EOF)`'
+      - id: 'c'
+        text: '`while (scanf("%d", &n) == 1)`'
+      - id: 'd'
+        text: '`while (scanf("%d", &n))`'
+    correctOptionId: 'c'
+    explanation: >-
+      `scanf` devuelve 1 si cargó el entero, 0 si el dato es inválido y
+      `EOF` si la entrada terminó. Solo el primer caso debe continuar.
+      La última opción falla con `EOF`, que es distinto de cero y cuenta
+      como verdadero.
+  - kind: 'single-choice'
+    id: 'q14'
+    prompt: 'Este programa debería sumar los números del 1 al 5, pero muestra `10`. ¿Cómo se corrige?'
+    code: |-
+      #include <stdio.h>
+
+      int main(void) {
+          int i = 1;
+          int suma = 0;
+
+          while (i < 5) {
+              suma += i;
+              i++;
+          }
+          printf("%d\n", suma);
+          return 0;
+      }
+    codeLanguage: 'c'
+    options:
+      - id: 'a'
+        text: 'Cambiar la condición por `i <= 5`.'
+      - id: 'b'
+        text: 'Iniciar `suma` en 5.'
+      - id: 'c'
+        text: 'Cambiar `i++` por `i--`.'
+      - id: 'd'
+        text: 'Iniciar `i` en 0.'
+    correctOptionId: 'a'
+    explanation: >-
+      Es un error por uno: con `i < 5` la última vuelta usa `i = 4` y el
+      5 no se suma. Con `i <= 5` el resultado es 15.
 ---

@@ -292,4 +292,19 @@ export const questions: TriviaQuestion[] = [
 		correctOptionId: 'd',
 		explanation: { es: '`b++` vale el valor anterior (5), y después `b` pasa a 6.', en: '`b++` yields the previous value (5), and then `b` becomes 6.' },
 	},
+	{
+		id: 'c-fundamentos-021',
+		category: 'fundamentos',
+		lesson: 'introduccion-y-estructura',
+		difficulty: 2,
+		kind: 'single-choice',
+		prompt: { es: 'Ejecutas un programa que termina con `return 0;`. ¿Qué muestra después `echo $?` en la terminal?', en: 'You run a program that ends with `return 0;`. What does `echo $?` show afterwards in the terminal?' },
+		options: [
+			{ id: 'a', text: { es: 'El tiempo que tardó', en: 'How long it took' } },
+			{ id: 'b', text: { es: 'Su estado de salida: `0`', en: 'Its exit status: `0`' } },
+			{ id: 'c', text: { es: 'La última línea que mostró', en: 'The last line it printed' } },
+		],
+		correctOptionId: 'b',
+		explanation: { es: 'El valor que devuelve `main` llega al sistema operativo como estado de salida, y `0` significa que todo salió bien.', en: 'The value `main` returns reaches the operating system as the exit status, and `0` means everything went fine.' },
+	},
 ];

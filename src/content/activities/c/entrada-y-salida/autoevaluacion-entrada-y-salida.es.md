@@ -3,12 +3,12 @@ course: 'c'
 lesson: 'entrada-y-salida'
 slug: 'autoevaluacion-entrada-y-salida'
 title: 'Autoevaluación: Entrada y Salida'
-description: 'Once preguntas sobre especificadores de printf y scanf, ancho y precisión, el & de scanf, la validación con el valor de retorno, el búfer de entrada y el espacio antes de %c.'
+description: 'Trece preguntas sobre especificadores de printf y scanf, ancho y precisión, el & de scanf, la validación con el valor de retorno, el búfer de entrada y el espacio antes de %c.'
 kind: 'quiz'
 order: 1
 lang: 'es'
 published: true
-estimatedMinutes: 15
+estimatedMinutes: 17
 questions:
   - kind: 'single-choice'
     id: 'q1'
@@ -220,4 +220,38 @@ questions:
       un `double` y en `printf` se muestra con `%f`. Además, cada `scanf` debe
       compararse con la cantidad de valores pedidos para no seguir con datos que
       nunca se leyeron.
+  - kind: 'single-choice'
+    id: 'q12'
+    prompt: 'El usuario escribió `hola` y `scanf("%d", &n)` falló. ¿Qué hay que hacer antes de volver a pedir el número?'
+    options:
+      - id: 'a'
+        text: 'Nada: `scanf` ya borró el texto inválido.'
+      - id: 'b'
+        text: 'Volver a declarar `n`.'
+      - id: 'c'
+        text: 'Descartar el resto de la línea con `getchar` hasta encontrar `\n` o `EOF`.'
+      - id: 'd'
+        text: 'Mostrar una línea vacía con `printf("\n")`.'
+    correctOptionId: 'c'
+    explanation: >-
+      Cuando `scanf` falla, los caracteres quedan en el búfer y la
+      próxima lectura vuelve a encontrarlos. Hay que consumirlos uno por
+      uno hasta el final de la línea.
+  - kind: 'single-choice'
+    id: 'q13'
+    prompt: 'Después de leer un entero, ¿para qué sirve el espacio inicial en `scanf(" %c", &inicial)`?'
+    options:
+      - id: 'a'
+        text: 'Para guardar un espacio en `inicial`.'
+      - id: 'b'
+        text: 'Para leer dos caracteres.'
+      - id: 'c'
+        text: 'Es un error: no compila.'
+      - id: 'd'
+        text: 'Para saltar los espacios y saltos de línea pendientes antes de leer el carácter.'
+    correctOptionId: 'd'
+    explanation: >-
+      `%c` no salta los espacios en blanco por su cuenta. El espacio del
+      formato consume el `\n` que dejó la lectura anterior y así
+      `inicial` recibe la letra.
 ---

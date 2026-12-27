@@ -8,7 +8,7 @@ lang: 'es'
 published: true
 ---
 
-Esta lección abre el módulo complementario **Diseño de software en C**. Es optativo: no hace falta para dominar el lenguaje, pero te muestra cómo se organizan programas grandes escritos en C, como bibliotecas, sistemas operativos o motores de juegos.
+Esta lección abre el módulo **Diseño de software en C**, que te muestra cómo se organizan programas grandes escritos en C, como bibliotecas, sistemas operativos o motores de juegos.
 
 Hay que empezar por la verdad técnica completa: **C es un lenguaje procedural**. No es un lenguaje orientado a objetos y no tiene clases, herencia ni métodos como mecanismos del lenguaje. Lo que vas a estudiar en este módulo son **técnicas de diseño** que toman prestadas algunas ideas de la programación orientada a objetos (POO) y las construyen con herramientas que ya conoces: `struct`, funciones, punteros, punteros a función y módulos `.h`/`.c`. Cada técnica tiene un costo y un límite, y parte del trabajo es saber cuándo no usarla.
 

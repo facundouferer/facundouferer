@@ -3,12 +3,12 @@ course: 'c'
 lesson: 'memoria-dinamica'
 slug: 'autoevaluacion-memoria-dinamica'
 title: 'Autoevaluación: Memoria dinámica: malloc, calloc, realloc y free'
-description: 'Doce preguntas sobre malloc, calloc, realloc y free, la comprobación de cada reserva, el cálculo de tamaños, el arreglo que crece y los errores de tamaño más frecuentes.'
+description: 'Trece preguntas sobre malloc, calloc, realloc y free, la comprobación de cada reserva, el cálculo de tamaños, el arreglo que crece y los errores de tamaño más frecuentes.'
 kind: 'quiz'
 order: 1
 lang: 'es'
 published: true
-estimatedMinutes: 18
+estimatedMinutes: 19
 questions:
   - kind: 'single-choice'
     id: 'q1'
@@ -254,4 +254,22 @@ questions:
       Con `malloc(cantidad * tamaño)` la multiplicación la haces tú y puede
       desbordar en silencio, reservando un bloque mucho más chico. `calloc`
       recibe los dos factores por separado y detecta ese caso.
+  - kind: 'single-choice'
+    id: 'q13'
+    prompt: 'Una estructura con `datos`, `cantidad` y `capacidad` administra un arreglo dinámico. ¿Qué debe hacer su función de limpieza?'
+    options:
+      - id: 'a'
+        text: 'Solo `free(datos)`.'
+      - id: 'b'
+        text: 'Poner `datos` en `NULL` y después llamar a `free(datos)`.'
+      - id: 'c'
+        text: 'Solo poner `cantidad` en 0.'
+      - id: 'd'
+        text: 'Llamar a `free(datos)` y dejar `datos` en `NULL`, `cantidad` en 0 y `capacidad` en 0.'
+    correctOptionId: 'd'
+    explanation: >-
+      Liberar sin reiniciar deja un puntero colgante y una capacidad
+      falsa. Con los tres campos reiniciados, la estructura queda vacía
+      y se puede volver a usar. Si `datos` se pone en `NULL` antes de
+      liberar, el bloque se pierde.
 ---

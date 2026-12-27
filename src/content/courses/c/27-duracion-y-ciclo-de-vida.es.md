@@ -106,13 +106,13 @@ A veces el tamaño de los datos se conoce recién cuando el programa corre, o un
 
 ## Duración de hilo
 
-Un programa puede ejecutar varios hilos a la vez. Una variable declarada con `thread_local` tiene **duración de hilo**: cada hilo tiene su propia copia, que vive mientras vive ese hilo. La verás en el módulo avanzado de concurrencia; aquí solo la nombramos para completar el mapa.
+Un programa puede ejecutar varios hilos a la vez. Una variable declarada con `thread_local` tiene **duración de hilo**: cada hilo tiene su propia copia, que vive mientras vive ese hilo. La verás en la lección de concurrencia; aquí solo la nombramos para completar el mapa.
 
 > **C básico:** hasta C17 la palabra se escribe `_Thread_local` (o `thread_local` si incluyes `<threads.h>`).
 
 > **C moderno (C23):** `thread_local` pasa a ser una palabra clave del lenguaje; no necesitas ningún encabezado.
 
-> **Portabilidad:** `<threads.h>` es opcional en el estándar y no todas las plataformas lo traen; la concurrencia se estudia en el módulo avanzado.
+> **Portabilidad:** `<threads.h>` es opcional en el estándar y no todas las plataformas lo traen; la concurrencia se estudia en el módulo *C moderno y C23*.
 
 ## La pila y el montículo: modelos para razonar
 
@@ -311,7 +311,7 @@ Funciona, pero tiene desventajas serias:
 - Todo objeto tiene un **tiempo de vida** determinado por su duración de almacenamiento.
 - **Duración automática:** variables locales y parámetros; terminan en la llave de cierre de su bloque.
 - **Duración estática:** globales y locales `static`; viven todo el programa y se inicializan una vez.
-- **Duración asignada:** la decide el programa; próxima lección. **Duración de hilo:** módulo avanzado.
+- **Duración asignada:** la decide el programa; próxima lección. **Duración de hilo:** módulo *C moderno y C23*.
 - La pila y el montículo son modelos útiles, no requisitos del estándar.
 - Un **puntero colgante** apunta a un objeto muerto; usarlo es **comportamiento indefinido**, aunque parezca funcionar.
 - Para devolver resultados: por valor, en un búfer del llamador o, con sus límites, en un `static`.

@@ -3,12 +3,12 @@ course: 'c'
 lesson: 'depuracion-y-sanitizers'
 slug: 'autoevaluacion-depuracion-y-sanitizers'
 title: 'Autoevaluación: Depuración y sanitizers'
-description: 'Doce preguntas sobre el método de depuración, las advertencias del compilador, el depurador, AddressSanitizer, UndefinedBehaviorSanitizer y assert, con código para leer y errores para detectar.'
+description: 'Dieciséis preguntas sobre el método de depuración, las advertencias del compilador, el depurador, AddressSanitizer, UndefinedBehaviorSanitizer y assert, con código para leer y errores para detectar.'
 kind: 'quiz'
 order: 1
 lang: 'es'
 published: true
-estimatedMinutes: 20
+estimatedMinutes: 24
 questions:
   - kind: 'single-choice'
     id: 'q1'
@@ -270,4 +270,80 @@ questions:
       Verificar una vez no basta: el mismo error puede volver con un cambio
       futuro. La comprobación de regresión, por ejemplo con `assert`, lo
       detecta cada vez.
+  - kind: 'single-choice'
+    id: 'q13'
+    prompt: '¿Para qué se compila con `-g` antes de usar el depurador?'
+    options:
+      - id: 'a'
+        text: 'Para que el programa sea más rápido.'
+      - id: 'b'
+        text: 'Para activar AddressSanitizer.'
+      - id: 'c'
+        text: 'Para incluir los nombres de variables y los números de línea en el ejecutable.'
+      - id: 'd'
+        text: 'Para que el compilador corrija los errores.'
+    correctOptionId: 'c'
+    explanation: >-
+      Sin información de depuración, el depurador no puede relacionar
+      las instrucciones con tu código. `-O0` lo complementa: evita que
+      el optimizador reordene o elimine variables.
+  - kind: 'single-choice'
+    id: 'q14'
+    prompt: 'El depurador está detenido en `total = sumar(a, b);` y quieres ver qué ocurre dentro de `sumar`. ¿Qué comando usas?'
+    options:
+      - id: 'a'
+        text: '`next`'
+      - id: 'b'
+        text: '`continue`'
+      - id: 'c'
+        text: '`step`'
+      - id: 'd'
+        text: '`backtrace`'
+    correctOptionId: 'c'
+    explanation: >-
+      `step` entra en la función llamada; `next` la ejecuta completa y
+      pasa a la línea siguiente; `continue` sigue hasta el próximo punto
+      de interrupción.
+  - kind: 'single-choice'
+    id: 'q15'
+    prompt: 'Según este informe, ¿qué ocurrió?'
+    code: |-
+      ERROR: AddressSanitizer: stack-buffer-overflow
+      READ of size 4
+          #0 in promedio promedio.c:6
+          #1 in main promedio.c:14
+        This frame has 1 object(s):
+          [32, 48) 'notas' (line 12)
+    codeLanguage: 'bash'
+    options:
+      - id: 'a'
+        text: 'Se leyó `notas` antes de inicializarlo, en la línea 12.'
+      - id: 'b'
+        text: 'La línea 6 leyó fuera de `notas`, un arreglo declarado en la línea 12.'
+      - id: 'c'
+        text: 'La línea 12 liberó `notas` dos veces.'
+      - id: 'd'
+        text: 'La línea 6 escribió en memoria ya liberada.'
+    correctOptionId: 'b'
+    explanation: >-
+      `READ` indica una lectura y `stack-buffer-overflow`, que fue fuera
+      de un arreglo local. La línea 6 es la del acceso; la 12, la de la
+      declaración del objeto afectado.
+  - kind: 'single-choice'
+    id: 'q16'
+    prompt: 'Al depurar con mensajes, ¿por qué conviene escribirlos en `stderr`?'
+    options:
+      - id: 'a'
+        text: 'Porque `stdout` no muestra números.'
+      - id: 'b'
+        text: 'Porque no se mezclan con la salida normal del programa si esta se redirige a un archivo.'
+      - id: 'c'
+        text: 'Porque `stderr` corrige los errores.'
+      - id: 'd'
+        text: 'Porque así no hace falta recompilar.'
+    correctOptionId: 'b'
+    explanation: >-
+      Los resultados van por `stdout` y los diagnósticos por `stderr`.
+      Con `./programa > salida.txt`, los mensajes siguen apareciendo en
+      la pantalla.
 ---

@@ -169,7 +169,7 @@ Debajo, el compilador copia la línea y marca la columna con `^`. Corrige siempr
 
 ### En C antiguo: error de enlazado
 
-Las versiones antiguas de C (C89) permitían llamar a una función no declarada: el compilador emitía solo una advertencia y suponía que la función existiría en algún lado. Si compilas el mismo programa con un estándar antiguo (por ejemplo, `gcc -std=c89 programa.c -o programa`), la compilación termina y el error aparece **en el enlazado**, cuando el enlazador busca `prinft` en los objetos y en las bibliotecas y no la encuentra. En Linux con GCC:
+Las versiones antiguas de C (C89) permitían llamar a una función no declarada: el compilador emitía solo una advertencia y suponía que la función existiría en algún lado. Si compilas el mismo programa con un estándar antiguo (por ejemplo, `gcc -std=c89 -Wno-error=implicit-function-declaration programa.c -o programa`), la compilación termina y el error aparece **en el enlazado**, cuando el enlazador busca `prinft` en los objetos y en las bibliotecas y no la encuentra. En Linux con GCC:
 
 ```text
 /usr/bin/ld: /tmp/ccA1b2C3.o: in function `main':
@@ -177,7 +177,7 @@ programa.c:(.text+0x10): undefined reference to `prinft'
 collect2: error: ld returned 1 exit status
 ```
 
-En macOS con Clang:
+La opción `-Wno-error=implicit-function-declaration` hace falta con los Clang actuales, incluido el `gcc` de macOS: sin ella, tratan esa llamada como error incluso con `-std=c89`. En macOS con Clang:
 
 ```text
 Undefined symbols for architecture arm64:

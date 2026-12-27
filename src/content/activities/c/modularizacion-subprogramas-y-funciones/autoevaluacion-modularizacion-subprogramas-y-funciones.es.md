@@ -3,12 +3,12 @@ course: 'c'
 lesson: 'modularizacion-subprogramas-y-funciones'
 slug: 'autoevaluacion-modularizacion-subprogramas-y-funciones'
 title: 'Autoevaluación: Modularización, subprogramas y funciones'
-description: 'Doce preguntas sobre declaración y definición, prototipos, funciones void y return, encabezados con guardas de inclusión, compilación separada, errores de enlazado y funciones static.'
+description: 'Trece preguntas sobre declaración y definición, prototipos, funciones void y return, encabezados con guardas de inclusión, compilación separada, errores de enlazado y funciones static.'
 kind: 'quiz'
 order: 1
 lang: 'es'
 published: true
-estimatedMinutes: 20
+estimatedMinutes: 21
 questions:
   - kind: 'single-choice'
     id: 'q1'
@@ -255,4 +255,20 @@ questions:
       Si el nombre necesita varios "y", probablemente son varias funciones. La
       que calcula, separada de la entrada y la salida, se puede reutilizar y
       probar en cualquier contexto.
+  - kind: 'single-choice'
+    id: 'q13'
+    prompt: 'Dada `void mostrar_linea(void);`, ¿qué llamada es incorrecta?'
+    options:
+      - id: 'a'
+        text: '`mostrar_linea();`'
+      - id: 'b'
+        text: '`int n = mostrar_linea();`'
+      - id: 'c'
+        text: '`if (x > 0) { mostrar_linea(); }`'
+      - id: 'd'
+        text: 'Dos llamadas seguidas: `mostrar_linea(); mostrar_linea();`'
+    correctOptionId: 'b'
+    explanation: >-
+      Una función `void` realiza una acción y no devuelve ningún valor,
+      así que no hay nada que asignar. Se llama como una sentencia.
 ---

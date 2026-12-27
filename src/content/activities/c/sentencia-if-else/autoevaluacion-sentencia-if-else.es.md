@@ -3,12 +3,12 @@ course: 'c'
 lesson: 'sentencia-if-else'
 slug: 'autoevaluacion-sentencia-if-else'
 title: 'Autoevaluación: If-Else'
-description: 'Once preguntas sobre if, if-else, bloques con llaves, decisiones anidadas y los errores clásicos: = en lugar de ==, punto y coma después de la condición y sangría engañosa.'
+description: 'Quince preguntas sobre if, if-else, bloques con llaves, decisiones anidadas y los errores clásicos: = en lugar de ==, punto y coma después de la condición y sangría engañosa.'
 kind: 'quiz'
 order: 1
 lang: 'es'
 published: true
-estimatedMinutes: 15
+estimatedMinutes: 19
 questions:
   - kind: 'single-choice'
     id: 'q1'
@@ -252,4 +252,101 @@ questions:
       verdadero. `35 > 20` ya es verdadero, así que `Caluroso` nunca se alcanza
       con este orden. Para corregirlo, la condición más exigente (`temp > 30`)
       tiene que ir primero.
+  - kind: 'single-choice'
+    id: 'q12'
+    prompt: '¿Qué muestra este programa?'
+    code: |-
+      #include <stdio.h>
+
+      int main(void) {
+          int n = -5;
+
+          if (n > 0)
+              if (n > 100)
+                  printf("Grande\n");
+          else
+              printf("Negativo\n");
+          return 0;
+      }
+    codeLanguage: 'c'
+    options:
+      - id: 'a'
+        text: '`Negativo`'
+      - id: 'b'
+        text: 'Nada.'
+      - id: 'c'
+        text: '`Grande`'
+      - id: 'd'
+        text: 'No compila.'
+    correctOptionId: 'b'
+    explanation: >-
+      El `else` pertenece al `if` más cercano sin `else`, que es el
+      interno, aunque la sangría sugiera otra cosa. Como `n > 0` es
+      falso, no se ejecuta nada del `if` externo. Usar siempre llaves
+      evita la confusión.
+  - kind: 'single-choice'
+    id: 'q13'
+    prompt: '¿Qué muestra este programa?'
+    code: |-
+      #include <stdio.h>
+
+      int main(void) {
+          double suma = 0.1 + 0.2;
+
+          if (suma == 0.3) {
+              printf("Iguales\n");
+          } else {
+              printf("Distintos\n");
+          }
+          return 0;
+      }
+    codeLanguage: 'c'
+    options:
+      - id: 'a'
+        text: '`Iguales`'
+      - id: 'b'
+        text: '`Distintos`'
+      - id: 'c'
+        text: 'No compila: `==` no acepta `double`.'
+      - id: 'd'
+        text: '`Iguales` y `Distintos`'
+    correctOptionId: 'b'
+    explanation: >-
+      Los `double` guardan aproximaciones: `0.1 + 0.2` no da exactamente
+      `0.3`. Para comparar decimales se verifica que la diferencia sea
+      muy pequeña.
+  - kind: 'single-choice'
+    id: 'q14'
+    prompt: '¿Qué condición comprueba sin riesgo si el promedio `total / n` es mayor que 5, aunque `n` pueda valer 0?'
+    options:
+      - id: 'a'
+        text: '`total / n > 5 && n != 0`'
+      - id: 'b'
+        text: '`total / n > 5 || n != 0`'
+      - id: 'c'
+        text: '`n != 0 && total / n > 5`'
+      - id: 'd'
+        text: '`n == 0 && total / n > 5`'
+    correctOptionId: 'c'
+    explanation: >-
+      `&&` evalúa primero la izquierda y, si es falsa, no evalúa la
+      derecha. Con `n != 0` adelante, la división nunca se hace cuando
+      `n` vale 0.
+  - kind: 'single-choice'
+    id: 'q15'
+    prompt: 'Hay que mostrar `Libre` (nota menor que 4), `Regular` (de 4 a 6) o `Promocionado` (7 o más). ¿Qué estructura conviene?'
+    options:
+      - id: 'a'
+        text: 'Una cadena `if` / `else if` / `else`, porque se decide por rangos.'
+      - id: 'b'
+        text: 'Un `switch`, porque hay tres resultados.'
+      - id: 'c'
+        text: 'Tres `if` separados sin `else` y sin límites superiores.'
+      - id: 'd'
+        text: 'Un solo `if` sin `else`.'
+    correctOptionId: 'a'
+    explanation: >-
+      `else if` prueba los rangos en orden y se detiene en el primero
+      que se cumple. `switch` compara con valores exactos, no con
+      rangos.
 ---

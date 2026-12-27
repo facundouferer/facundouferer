@@ -3,12 +3,12 @@ course: 'c'
 lesson: 'sentencia-for'
 slug: 'autoevaluacion-sentencia-for'
 title: 'Autoevaluación: For'
-description: 'Once preguntas sobre las tres partes del for y su orden de ejecución, seguimiento de contadores, equivalencia con while, errores de límite y el punto y coma después del encabezado.'
+description: 'Trece preguntas sobre las tres partes del for y su orden de ejecución, seguimiento de contadores, equivalencia con while, errores de límite y el punto y coma después del encabezado.'
 kind: 'quiz'
 order: 1
 lang: 'es'
 published: true
-estimatedMinutes: 15
+estimatedMinutes: 17
 questions:
   - kind: 'single-choice'
     id: 'q1'
@@ -259,4 +259,44 @@ questions:
       condición y actualización. `for` las junta en una línea y conviene cuando
       hay un contador claro; `while` conviene cuando la repetición depende de
       una condición.
+  - kind: 'single-choice'
+    id: 'q12'
+    prompt: 'Este fragmento no compila. ¿Por qué?'
+    code: |-
+      for (int i = 0; i < 3; i++) {
+          printf("%d\n", i);
+      }
+      printf("%d\n", i);
+    codeLanguage: 'c'
+    options:
+      - id: 'a'
+        text: 'Porque `printf` no puede ir después de un ciclo.'
+      - id: 'b'
+        text: 'Porque `i` se declaró en el `for` y solo existe dentro de él.'
+      - id: 'c'
+        text: 'Porque falta un `break`.'
+      - id: 'd'
+        text: 'Porque `i` vale 3 y ya no es válida.'
+    correctOptionId: 'b'
+    explanation: >-
+      Una variable declarada en la primera parte del `for` tiene como
+      alcance el propio ciclo. Para usarla después, hay que declararla
+      antes del `for`.
+  - kind: 'single-choice'
+    id: 'q13'
+    prompt: '¿Qué ocurre con el ciclo `for (size_t i = 3; i >= 0; i--)`?'
+    options:
+      - id: 'a'
+        text: 'Da cuatro vueltas: 3, 2, 1 y 0.'
+      - id: 'b'
+        text: 'No se ejecuta nunca.'
+      - id: 'c'
+        text: 'Da tres vueltas y termina.'
+      - id: 'd'
+        text: 'Nunca termina, porque `i >= 0` siempre es verdadero.'
+    correctOptionId: 'd'
+    explanation: >-
+      `size_t` no tiene signo: al restar 1 a 0, da la vuelta al valor
+      máximo, que también es mayor o igual que 0. Una forma correcta es
+      `for (size_t i = n; i-- > 0; )`.
 ---

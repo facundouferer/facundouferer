@@ -3,12 +3,12 @@ course: 'c'
 lesson: 'introduccion-y-estructura'
 slug: 'autoevaluacion-introduccion-y-estructura'
 title: 'Autoevaluación: Introducción a C'
-description: 'Once preguntas sobre qué es un programa, lenguajes y paradigmas, la estructura de un programa en C, comentarios y errores de sintaxis frecuentes.'
+description: 'Catorce preguntas sobre qué es un programa, lenguajes y paradigmas, la estructura de un programa en C, comentarios y errores de sintaxis frecuentes.'
 kind: 'quiz'
 order: 1
 lang: 'es'
 published: true
-estimatedMinutes: 12
+estimatedMinutes: 15
 questions:
   - kind: 'single-choice'
     id: 'q1'
@@ -195,4 +195,53 @@ questions:
       Un comentario útil aclara una intención que el código no deja ver. Repetir
       lo obvio no agrega información; si el código necesita comentarios para
       explicarlo todo, suele ser mejor elegir nombres más claros y ordenarlo.
+  - kind: 'single-choice'
+    id: 'q12'
+    prompt: 'Guardaste tu programa en `hola.c`. ¿Qué par de comandos lo compila con el estándar del curso y después lo ejecuta?'
+    options:
+      - id: 'a'
+        text: '`gcc hola.c` y después `run hola.c`'
+      - id: 'b'
+        text: '`gcc -std=c23 -Wall -Wextra -Wpedantic hola.c -o hola` y después `./hola`'
+      - id: 'c'
+        text: '`./hola.c` y después `gcc hola`'
+      - id: 'd'
+        text: '`gcc -std=c23 hola` y después `./hola.c`'
+    correctOptionId: 'b'
+    explanation: >-
+      El compilador recibe el archivo fuente `hola.c` y `-o hola` le da
+      nombre al ejecutable. Lo que se ejecuta es ese archivo nuevo,
+      `./hola`, no el código fuente.
+  - kind: 'single-choice'
+    id: 'q13'
+    prompt: '¿Para qué sirve la opción `-std=c23` del comando de compilación?'
+    options:
+      - id: 'a'
+        text: 'Para que el programa se ejecute más rápido.'
+      - id: 'b'
+        text: 'Para incluir `stdio.h` automáticamente.'
+      - id: 'c'
+        text: 'Para indicarle al compilador qué versión del estándar de C usar.'
+      - id: 'd'
+        text: 'Para guardar el ejecutable con el nombre `c23`.'
+    correctOptionId: 'c'
+    explanation: >-
+      C tiene varias versiones de su estándar. `-std=c23` pide la que
+      usa el curso, así todos compilan con las mismas reglas.
+  - kind: 'single-choice'
+    id: 'q14'
+    prompt: '¿Qué nombre expresa mejor la intención de una variable que guarda el precio de un producto?'
+    options:
+      - id: 'a'
+        text: '`p`'
+      - id: 'b'
+        text: '`dato1`'
+      - id: 'c'
+        text: '`x2`'
+      - id: 'd'
+        text: '`precio_producto`'
+    correctOptionId: 'd'
+    explanation: >-
+      Los cuatro nombres son válidos para el compilador, pero solo
+      `precio_producto` le dice a quien lee qué guarda la variable.
 ---

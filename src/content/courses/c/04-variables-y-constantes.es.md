@@ -282,7 +282,7 @@ Regla práctica:
 
 Por convención, las constantes se escriben en MAYÚSCULAS con guiones bajos, sobre todo las macros, para que se distingan de las variables a simple vista.
 
-> **C moderno (C23):** C23 agrega `constexpr`, que declara constantes con tipo que el compilador conoce en tiempo de compilación, y reemplaza muchos usos de `#define`. Lo verás en detalle en el módulo avanzado (*C moderno y C23*); en este curso básico usamos `const` y `#define`.
+> **C moderno (C23):** C23 agrega `constexpr`, que declara constantes con tipo que el compilador conoce en tiempo de compilación, y reemplaza muchos usos de `#define`. Lo verás en detalle en el módulo *C moderno y C23*; hasta entonces usamos `const` y `#define`.
 
 ## Ejemplo completo
 
