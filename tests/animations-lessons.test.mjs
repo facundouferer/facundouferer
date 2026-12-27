@@ -235,6 +235,8 @@ test('new animation components contain no raw hex colors (tokens only)', async (
 		'bucle-for-c.astro',
 		'bucle-do-while-c.astro',
 		'refinamiento-anidados-c.astro',
+		'del-enunciado-al-algoritmo-c.astro',
+		'secuencias-caracteres-c.astro',
 		'compilacion-enlazado-c.astro',
 		'tipos-conversiones-c.astro',
 		'pasaje-por-valor-c.astro',

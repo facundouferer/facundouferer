@@ -2,7 +2,7 @@
 
 Objective: make `/cursos/c` teach algorithmics, with C as the vehicle, and cover what UTN first-year courses ask for.
 Branch: `feat/c-algorithmics` · Delivery: ask-on-risk · Tests: `npm test`, `npx astro check`.
-Status: T0, T9, T10 done and published (PR 65); T1-T8 authorized 2026-12-27 (L18), T1 in progress.
+Status: T0, T9, T10 done and published (PR 65); T1-T8 authorized 2026-12-27 (L18); T1 done, T3 next.
 
 ## Specs
 
@@ -41,7 +41,7 @@ Status: T0, T9, T10 done and published (PR 65); T1-T8 authorized 2026-12-27 (L18
 - [x] T0 (S2) Modules 10 and 11 presented as part of the course: inline, uncommitted
 - [x] T9 (S9, S10) Audit the 44 projects and films against their lessons, then fix what the audit proves: four read-only explorers in parallel (mapping), fixes inline
 - [x] T10 (S12) Fix the 8 test failures already present on `main`: inline
-- [ ] T1 (S6, S7, S8) Problem solving first: N1, N2 and the edits to lessons 2 and 8 to 14
+- [x] T1 (S6, S7, S8) Problem solving first: N1, N2 and the edits to lessons 2 and 8 to 14
 - [ ] T2 (S6, S8) Arrays: N3
 - [ ] T3 (S6, S8) Classic schemes: N4, N5
 - [ ] T4 (S6, S7, S8) Efficient sorting: N6 and the extra recursion practice
@@ -75,3 +75,5 @@ Cost to plan for: lesson files are numbered, so each insertion renames the later
 - **L17** (2026-12-27, user): "Cuando termines todo, quiero que subas todos los cambios." Pushed on `feat/course-page-and-c-content`. `.atl/` left out: the repository is public and the regenerated registry adds descriptions of internal skills.
 - **L18** (2026-12-27, user): "Empezá con algoritmia". Authorizes T1-T8. Order of deliveries: T1, T3, T5, T2, T4, T6, T7, T8. Publishing still needs its own approval.
 - **L19** Lessons are renumbered per delivery, because the curriculum test does not allow gaps. T1: N1 is lesson 3 and N2 is lesson 16; 191 "lesson N" mentions updated by script, 6 by hand. Films of N1 and N2 delegated to two parallel writers (independent, disjoint files); everything else inline.
+- **L20** T1 done, local commits on `feat/c-algorithmics`, not published. Lessons 3 and 16 (es, en), 2 quizzes of 15 questions, 2 projects, 8 trivia questions, pseudocode in lessons 9 to 14, 2 films. Film 16 had tracks crossing modules they do not visit; rearranged and pinned by a test. Checks: suite 1573 + 627 pass, lesson programs compile without warnings, `astro check` 0 errors. Every film step seen in Spanish (film 16 steps 1, 2, 3 and 5 before the track fix), one step of each in English.
+- **L21** Finding: the 80 animation thumbnails still use the old terracotta and green palette instead of the current site tokens. Out of scope here.

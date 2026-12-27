@@ -770,6 +770,21 @@ export const animations: Animation[] = [
 		lesson: { course: 'c', slug: 'programacion-esquematica-y-sentencias-anidadas' },
 	},
 	{
+		slug: 'secuencias-caracteres-c',
+		image: '/img/animations/secuencias-caracteres-c.svg',
+		tag: { es: 'C', en: 'C' },
+		title: {
+			es: 'Un texto, carácter por carácter',
+			en: 'A text, character by character',
+		},
+		description: {
+			es: 'Un corto de dos minutos que cuenta palabras con getchar: la ventana que avanza por la secuencia, por qué no alcanza con contar espacios, la bandera y el final.',
+			en: 'A two-minute short that counts words with getchar: the window that moves along the sequence, why counting spaces is not enough, the flag and the end.',
+		},
+		minutes: 2,
+		lesson: { course: 'c', slug: 'secuencias-de-caracteres' },
+	},
+	{
 		slug: 'datos-secuenciales-c',
 		image: '/img/animations/datos-secuenciales-c.svg',
 		tag: { es: 'C', en: 'C' },
@@ -1098,6 +1113,21 @@ export const animations: Animation[] = [
 		},
 		minutes: 2,
 		lesson: { course: 'c', slug: 'procesos-y-estados' },
+	},
+	{
+		slug: 'del-enunciado-al-algoritmo-c',
+		image: '/img/animations/del-enunciado-al-algoritmo-c.svg',
+		tag: { es: 'C', en: 'C' },
+		title: {
+			es: 'Del enunciado al algoritmo',
+			en: 'From statement to algorithm',
+		},
+		description: {
+			es: 'Un corto de dos minutos que resuelve un problema completo antes de programar: datos y restricciones, división en partes, pseudocódigo, diagrama de flujo y prueba de escritorio en el borde.',
+			en: 'A two-minute short that solves a whole problem before coding: data and constraints, splitting into parts, pseudocode, flowchart and a desk check on the edge.',
+		},
+		minutes: 2,
+		lesson: { course: 'c', slug: 'estrategias-de-resolucion-de-problemas' },
 	},
 	{
 		slug: 'variables-constantes-c',

@@ -1,0 +1,1048 @@
+---
+/**
+ * Scene for "A text, character by character" (lesson c/secuencias-de-caracteres), a
+ * short film played on one persistent motion canvas. The captions and cues live in
+ * `src/data/animations/secuencias-caracteres-c.ts`.
+ *
+ * The editor on the left is a fixed overlay: the lesson's word counting program, a
+ * bar on the running line and the console below. The viewport on the right holds the
+ * camera: the input line as an isometric tape with a window that only moves forward,
+ * the loop that reads it (one module per instruction, labelled with its editor line),
+ * the flag as a platform with an outside and an inside, and the desk check.
+ *
+ * Palette: films are the approved exception to the Organic palette (DESIGN.md §8).
+ * The colors are the `--xj-*` tokens declared once in the style block; nothing else
+ * in the file uses a raw color.
+ */
+import AnimationPlayer from '../animations/AnimationPlayer.astro';
+import type { Animation } from '../../data/animations';
+import { script } from '../../data/animations/secuencias-caracteres-c';
+import { resolveScript } from '../../utils/animations';
+import { highlightCode } from '../../utils/highlightCode';
+
+type Props = {
+	lang: 'es' | 'en';
+	animation: Animation;
+};
+
+const { lang, animation } = Astro.props;
+const isEs = lang === 'es';
+const resolved = resolveScript(script, lang);
+const t = (es: string, en: string) => (isEs ? es : en);
+
+// ── The lesson's word counting program, verbatim in each language ─────────
+const programEs = String.raw`#include <stdio.h>
+
+int main(void) {
+    int palabras = 0;
+    bool en_palabra = false;
+
+    printf("Texto: ");
+    int c = getchar();
+    while (c != '\n' && c != EOF) {
+        if (c == ' ' || c == '\t') {
+            en_palabra = false;
+        } else if (!en_palabra) {
+            palabras++;
+            en_palabra = true;
+        }
+        c = getchar();
+    }
+
+    printf("Palabras: %d\n", palabras);
+    return 0;
+}`;
+const programEn = String.raw`#include <stdio.h>
+
+int main(void) {
+    int words = 0;
+    bool in_word = false;
+
+    printf("Text: ");
+    int c = getchar();
+    while (c != '\n' && c != EOF) {
+        if (c == ' ' || c == '\t') {
+            in_word = false;
+        } else if (!in_word) {
+            words++;
+            in_word = true;
+        }
+        c = getchar();
+    }
+
+    printf("Words: %d\n", words);
+    return 0;
+}`;
+const source = isEs ? programEs : programEn;
+const names = {
+	words: t('palabras', 'words'),
+	flag: t('en_palabra', 'in_word'),
+	file: t('palabras.c', 'words.c'),
+	exe: t('./palabras', './words'),
+	prompt: t('Texto: ', 'Text: '),
+	out: t('Palabras', 'Words'),
+};
+const input = t('el  sol', 'my  sun');
+const chars = [...input, '\\n'].map((char) => (char === ' ' ? '␣' : char));
+
+/** The tokenizer renders HTML spans; inside an SVG <text> they must be tspans. */
+const lines = highlightCode(source, 'c').map((html, index) => ({
+	n: index + 1,
+	html: html.replaceAll('<span', '<tspan').replaceAll('</span>', '</tspan>'),
+}));
+
+// The console: a run typed by hand, so the input follows the prompt.
+type Row = { id: string; row: number; text: string; cmd?: boolean };
+const runs = [
+	{ n: 1, typed: input, result: 2 },
+	{ n: 2, typed: '', result: 0 },
+	{ n: 3, typed: t(' el sol ', ' my sun '), result: 2 },
+];
+const outputs: Row[] = runs.flatMap((item) => [
+	{ id: `cmd-${item.n}`, row: 0, text: `$ ${names.exe}`, cmd: true },
+	{ id: `in-${item.n}`, row: 1, text: `${names.prompt}${item.typed}` },
+	{ id: `out-${item.n}`, row: 2, text: `${names.out}: ${item.result}` },
+]);
+
+// ── Editor geometry (canvas units, outside the camera) ────────────────────
+const ED = { x: 20, y: 20, w: 580, h: 680 };
+const CODE_X = 72;
+const GUTTER_X = 59;
+const CODE_TOP = 72;
+const LINE_H = 22;
+const BAR = { x: 28, w: 564 };
+const BAR_CX = BAR.x + BAR.w / 2;
+const lineMid = (n: number) => CODE_TOP + (n - 1) * LINE_H + LINE_H / 2;
+const CONSOLE_TOP = 556;
+const outY = (row: number) => 604 + row * 24;
+
+// ── World (camera space). At zoom 1 it spans x 318..962, y 20..700 ────────
+type Point = { x: number; y: number };
+const VP = { x: 616, y: 20, w: 644, h: 680 };
+/** The camera centers its target on the canvas; this shift moves that center to the viewport. */
+const VIEW_SHIFT = VP.x + VP.w / 2 - 640;
+const round = (value: number) => Math.round(value * 10) / 10;
+const point = (x: number, y: number): Point => ({ x: round(x), y: round(y) });
+const poly = (points: Point[]) => points.map((p) => `${p.x},${p.y}`).join(' ');
+
+/** An isometric box: top rhombus centered on (x, y) with half sizes w, d and height h. */
+function box(x: number, y: number, w: number, d: number, h: number) {
+	const back = point(x, y - d);
+	const right = point(x + w, y);
+	const front = point(x, y + d);
+	const left = point(x - w, y);
+	const down = (p: Point) => point(p.x, p.y + h);
+	return {
+		x,
+		y,
+		top: poly([back, right, front, left]),
+		base: poly([back, right, front, left].map(down)),
+		leftFace: poly([left, front, down(front), down(left)]),
+		rightFace: poly([front, right, down(right), down(front)]),
+	};
+}
+
+// The tape: one tile per character, running down to the right.
+const STEP = { x: 56, y: 32 };
+const tileAt = (i: number) => point(390 + i * STEP.x, 82 + i * STEP.y);
+/** A tile is a parallelogram slice of the tape: long along the reading direction. */
+const tileShape = (p: Point) => [point(p.x - 2, p.y - 31), point(p.x + 50, p.y - 1), point(p.x + 2, p.y + 31), point(p.x - 50, p.y + 1)];
+const tiles = chars.map((char, i) => {
+	const p = tileAt(i);
+	const shape = tileShape(p);
+	const down = (q: Point) => point(q.x, q.y + 10);
+	return {
+		i,
+		char,
+		...p,
+		top: poly(shape),
+		leftFace: poly([shape[3], shape[2], down(shape[2]), down(shape[3])]),
+		rightFace: poly([shape[2], shape[1], down(shape[1]), down(shape[2])]),
+	};
+});
+const WINDOW = poly(tileShape({ x: 0, y: 0 }));
+const WINDOW_LID = poly(tileShape({ x: 0, y: -20 }));
+
+// Instruction modules: one per instruction, labelled with its editor line. Each track
+// follows the program's real flow, so no track may cross a module it does not visit.
+const spots: Record<number, Point> = {
+	8: { x: 388, y: 348 },
+	9: { x: 388, y: 440 },
+	10: { x: 482, y: 382 },
+	11: { x: 482, y: 454 },
+	12: { x: 594, y: 392 },
+	13: { x: 608, y: 460 },
+	14: { x: 594, y: 528 },
+	16: { x: 482, y: 528 },
+	19: { x: 388, y: 528 },
+};
+const modules = Object.entries(spots).map(([n, p]) => ({ n: Number(n), id: `m-${n}`, g: box(p.x, p.y, 30, 17, 13) }));
+const path = (...ns: number[]) => ns.map((n, i) => `${i ? 'L' : 'M'}${spots[n].x} ${spots[n].y + 8}`).join(' ');
+const tracks = [
+	{ id: 'lane-in', d: path(8, 9) },
+	{ id: 'ring', d: `${path(9, 10, 12, 16)} Z` },
+	{ id: 'lane-out', d: path(9, 19) },
+	{ id: 'lane-space', d: path(10, 11, 16) },
+	{ id: 'lane-start', d: path(12, 13, 14, 16) },
+];
+
+// Variables: a cell whose value changes in place; the front shows the declaring line.
+const cellC = { x: 780, y: 108, g: box(780, 108, 36, 21, 16) };
+const cellW = { x: 902, y: 210, g: box(902, 210, 36, 21, 16) };
+const cellValues = [
+	...chars.map((char, i) => ({ id: `vc-${i}`, cell: cellC, text: char })),
+	...[0, 1, 2].map((k) => ({ id: `vw-${k}`, cell: cellW, text: String(k) })),
+];
+
+// The flag: a platform with an outside and an inside, split by a violet gate.
+const OUT = { x: 710, y: 434 };
+const IN = { x: 850, y: 434 };
+const zones = [
+	{ g: box(OUT.x, OUT.y, 66, 30, 9), label: t('fuera: falso', 'outside: false'), x: OUT.x },
+	{ g: box(IN.x, IN.y, 66, 30, 9), label: t('dentro: verdadero', 'inside: true'), x: IN.x },
+];
+
+// The desk check, one column per processed character.
+const TABLE = { x: 348, y: 564, label: 108, col: 68, row: 27 };
+const colX = (i: number) => TABLE.x + TABLE.label + i * TABLE.col + TABLE.col / 2;
+const rowY = (row: number) => TABLE.y + row * TABLE.row + 18;
+const flagWord = (inside: boolean) => (inside ? t('verdadero', 'true') : t('falso', 'false'));
+const rows = chars.slice(0, -1).map((char, i) => ({
+	i,
+	char,
+	inside: char !== '␣',
+	words: i < 4 ? 1 : 2,
+}));
+
+// Where things stop.
+const anchors = [
+	...tiles.map((tile) => ({ id: `a-t${tile.i}`, x: tile.x, y: tile.y })),
+	...modules.map((module) => ({ id: `a-m${module.n}`, x: module.g.x, y: module.g.y - 14 })),
+	{ id: 'a-out', x: OUT.x, y: OUT.y - 8 },
+	{ id: 'a-in', x: IN.x, y: IN.y - 8 },
+];
+const at = (id: string) => anchors.find((anchor) => anchor.id === id) ?? { x: 0, y: 0 };
+
+// Camera shots: a rectangle the size of the canvas at zoom `s`, centered on a point.
+const shotAt = (id: string, x: number, y: number, s: number) => ({ id, x: round(x - 640 / s), y: round(y - 360 / s), w: round(1280 / s), h: round(720 / s) });
+const shots = [
+	shotAt('shot-tape', 590, 210, 1.24),
+	shotAt('shot-near', 646, 386, 1.06),
+	shotAt('shot-all', 640, 360, 1),
+];
+
+// Floating notes, centered on (x, y).
+type Chip = { id: string; lines: string[]; x: number; y: number; tone: 'flow' | 'violet' | 'magenta'; mono?: boolean };
+const chips: Chip[] = [
+	{ id: 'eof', lines: [t('EOF: valor negativo,', 'EOF: a negative value,'), t('no es un carácter', 'not a character')], x: 866, y: 168, tone: 'magenta' },
+	{ id: 'calc-spaces', lines: [t('2 espacios + 1 = 3', '2 spaces + 1 = 3')], x: 640, y: 600, tone: 'magenta' },
+	{ id: 'calc-words', lines: [t('pero hay 2 palabras', 'but there are 2 words')], x: 640, y: 640, tone: 'flow' },
+	{ id: 'rule', lines: [t(`c no es espacio y ${names.flag} es falso`, `c is not a space and ${names.flag} is false`)], x: 700, y: 610, tone: 'violet' },
+	{ id: 'false', lines: [t('\\n: condición falsa', '\\n: condition false')], x: 424, y: 290, tone: 'magenta', mono: true },
+	{ id: 'case-empty', lines: [t(`línea vacía → ${names.out}: 0`, `empty line → ${names.out}: 0`)], x: 640, y: 596, tone: 'flow', mono: true },
+	{ id: 'case-edges', lines: [t(`␣el␣sol␣ → ${names.out}: 2`, `␣my␣sun␣ → ${names.out}: 2`)], x: 640, y: 636, tone: 'violet', mono: true },
+	{ id: 'once', lines: [t('cada carácter: una sola lectura', 'each character: read only once')], x: 640, y: 600, tone: 'flow' },
+	{ id: 'memory', lines: [t(`memoria constante: c, ${names.words}, ${names.flag}`, `constant memory: c, ${names.words}, ${names.flag}`)], x: 640, y: 640, tone: 'violet' },
+];
+const chipWidth = (chip: Chip) => Math.round(Math.max(...chip.lines.map((text) => text.length)) * (chip.mono ? 8.1 : 7.2) + 30);
+
+// The naive scene: the two words of the tape, underlined.
+const words = [
+	{ id: 'word-1', from: 0, to: 1, label: t('palabra 1', 'word 1') },
+	{ id: 'word-2', from: 4, to: 6, label: t('palabra 2', 'word 2') },
+].map((word) => {
+	const a = point(tileAt(word.from).x - 64, tileAt(word.from).y + 19);
+	const b = point(tileAt(word.to).x - 16, tileAt(word.to).y + 47);
+	return { ...word, d: `M${a.x} ${a.y} L${b.x} ${b.y}`, x: round((a.x + b.x) / 2 - 24), y: round((a.y + b.y) / 2 + 30) };
+});
+---
+
+<AnimationPlayer lang={lang} slug={animation.slug} title={animation.title[lang]} steps={resolved.steps}>
+	<div slot="scene" data-scene="journey" data-motion class="scene-canvas">
+		<svg class="mg-canvas xj-canvas" viewBox="0 0 1280 720" preserveAspectRatio="xMidYMid meet" aria-hidden="true" focusable="false">
+			<defs>
+				<clipPath id="sq-clip-view">
+					<rect x={VP.x} y={VP.y} width={VP.w} height={VP.h} rx="18"></rect>
+				</clipPath>
+				<linearGradient id="sq-g-top" x1="0" y1="0" x2="1" y2="1">
+					<stop offset="0" class="xj-stop-steel-hi"></stop>
+					<stop offset="1" class="xj-stop-steel"></stop>
+				</linearGradient>
+				<radialGradient id="sq-g-pool-flow">
+					<stop offset="0" class="xj-stop-flow" stop-opacity="0.2"></stop>
+					<stop offset="1" class="xj-stop-flow" stop-opacity="0"></stop>
+				</radialGradient>
+				<radialGradient id="sq-g-pool-violet">
+					<stop offset="0" class="xj-stop-violet" stop-opacity="0.2"></stop>
+					<stop offset="1" class="xj-stop-violet" stop-opacity="0"></stop>
+				</radialGradient>
+				<radialGradient id="sq-g-particle">
+					<stop offset="0" class="xj-stop-white"></stop>
+					<stop offset="0.28" class="xj-stop-flow"></stop>
+					<stop offset="1" class="xj-stop-flow" stop-opacity="0"></stop>
+				</radialGradient>
+			</defs>
+
+			<!-- VIEWPORT: the tape, the loop, the flag and the desk check -->
+			<g clip-path="url(#sq-clip-view)">
+				<rect class="xj-view" x={VP.x} y={VP.y} width={VP.w} height={VP.h}></rect>
+				<ellipse cx={VP.x + VP.w - 120} cy={VP.y + 120} rx="420" ry="320" fill="url(#sq-g-pool-flow)"></ellipse>
+				<ellipse cx={VP.x + 80} cy={VP.y + VP.h - 40} rx="400" ry="300" fill="url(#sq-g-pool-violet)"></ellipse>
+
+				<g transform={`translate(${VIEW_SHIFT} 0)`}>
+					<g class="mg-camera" data-camera>
+						{
+							tracks.map((track) => (
+								<g data-el={track.id} class="xj-track">
+									<path class="mg-stroke xj-track-bed" pathLength="1" d={track.d} />
+									<path class="mg-stroke xj-track-line" pathLength="1" d={track.d} />
+								</g>
+							))
+						}
+
+						<!-- The sequence: one tile per character -->
+						{
+							tiles.map((tile) => (
+								<g data-el={`t-${tile.i}`}>
+									<polygon class="xj-face xj-face--l" points={tile.leftFace} />
+									<polygon class="xj-face xj-face--r" points={tile.rightFace} />
+									<polygon class="xj-face xj-face--t" points={tile.top} fill="url(#sq-g-top)" />
+								</g>
+							))
+						}
+						{
+							[2, 3].map((i) => (
+								<g data-el={`bad-${i}`} class="xj-bad">
+									<polygon points={tiles[i].top} />
+								</g>
+							))
+						}
+						{
+							tiles.map((tile) => (
+								<>
+									<text data-el={`sp-${tile.i}`} class="xj-char xj-char--spent" x={tile.x} y={tile.y + 7} text-anchor="middle">
+										{tile.char}
+									</text>
+									<text data-el={`gl-${tile.i}`} class="xj-char" x={tile.x} y={tile.y + 7} text-anchor="middle">
+										{tile.char}
+									</text>
+								</>
+							))
+						}
+						{
+							words.map((word) => (
+								<g data-el={word.id} class="xj-word">
+									<path d={word.d} />
+									<text x={word.x} y={word.y} text-anchor="middle">
+										{word.label}
+									</text>
+								</g>
+							))
+						}
+
+						<!-- The window: it only moves forward. Placement lives on data-x/data-y. -->
+						<g data-el="win" class="xj-window" data-x={at('a-t0').x} data-y={at('a-t0').y}>
+							<g>
+								<polygon class="xj-window-glow" points={WINDOW} />
+								<polygon class="xj-window-frame" points={WINDOW} />
+								<path class="xj-window-post" d="M-50 1v-20 M50 -1v-20 M-2 -31v-20 M2 31v-20" />
+								<polygon class="xj-window-frame" points={WINDOW_LID} />
+							</g>
+						</g>
+
+						<!-- Instruction modules: one per instruction, labelled with its editor line -->
+						{
+							modules.map((module) => (
+								<g data-el={module.id}>
+									<polygon class="xj-shadow" points={module.g.base} transform="translate(5 7)" />
+									<polygon class="xj-face xj-face--l" points={module.g.leftFace} />
+									<polygon class="xj-face xj-face--r" points={module.g.rightFace} />
+									<polygon class="xj-face xj-face--t" points={module.g.top} fill="url(#sq-g-top)" />
+									<text class="xj-face-text" x={module.g.x} y={module.g.y + 4.5} text-anchor="middle">
+										{module.n}
+									</text>
+								</g>
+							))
+						}
+
+						<!-- The flag: outside and inside, split by a gate -->
+						<g data-el="flag">
+							{
+								zones.map((zone) => (
+									<>
+										<polygon class="xj-shadow" points={zone.g.base} transform="translate(5 7)" />
+										<polygon class="xj-zone" points={zone.g.leftFace} />
+										<polygon class="xj-zone" points={zone.g.rightFace} />
+										<polygon class="xj-zone xj-zone--t" points={zone.g.top} />
+										<text class="xj-zone-text" x={zone.x} y={OUT.y + 54} text-anchor="middle">
+											{zone.label}
+										</text>
+									</>
+								))
+							}
+							<rect class="xj-pill" x="713" y="345" width="134" height="26" rx="13" />
+							<text class="xj-pill-text" x="780" y="362.5" text-anchor="middle">
+								{names.flag} · 5
+							</text>
+						</g>
+						<g data-el="gate" class="xj-gate">
+							<path class="xj-gate-glow" d="M780 456 V396" />
+							<path class="xj-gate-core" d="M780 456 V396 M766 404 L794 388" />
+						</g>
+						<g data-el="mark" class="xj-marker" data-x={at('a-out').x} data-y={at('a-out').y}>
+							<g>
+								<circle class="xj-marker-halo" cy="-4" r="17" />
+								<circle class="xj-marker-core" cy="-4" r="10" />
+							</g>
+						</g>
+
+						<!-- Variables -->
+						{
+							[
+								{ id: 'c', cell: cellC, name: 'int c', line: 8 },
+								{ id: 'w', cell: cellW, name: names.words, line: 4 },
+							].map((item) => (
+								<>
+									<g data-el={`cell-${item.id}`}>
+										<polygon class="xj-shadow" points={item.cell.g.base} transform="translate(5 7)" />
+										<polygon class="xj-face xj-face--l" points={item.cell.g.leftFace} />
+										<polygon class="xj-face xj-face--r" points={item.cell.g.rightFace} />
+										<polygon class="xj-face xj-face--t" points={item.cell.g.top} fill="url(#sq-g-top)" />
+										<text class="xj-face-text" x={item.cell.x} y={item.cell.y + 34} text-anchor="middle">
+											{item.line}
+										</text>
+									</g>
+									<g data-el={`name-${item.id}`}>
+										<rect class="xj-pill" x={item.cell.x - 44} y={item.cell.y - 55} width="88" height="24" rx="12" />
+										<text class="xj-pill-text" x={item.cell.x} y={item.cell.y - 38.5} text-anchor="middle">
+											{item.name}
+										</text>
+									</g>
+								</>
+							))
+						}
+						{
+							cellValues.map((value) => (
+								<text data-el={value.id} class="xj-val" x={value.cell.x} y={value.cell.y + 6} text-anchor="middle">
+									{value.text}
+								</text>
+							))
+						}
+
+						<!-- Desk check -->
+						<g data-el="table" class="xj-table">
+							<rect x={TABLE.x} y={TABLE.y} width={TABLE.label + rows.length * TABLE.col} height={TABLE.row * 3} rx="10" />
+							<path d={`M${TABLE.x} ${TABLE.y + TABLE.row} h${TABLE.label + rows.length * TABLE.col} M${TABLE.x} ${TABLE.y + TABLE.row * 2} h${TABLE.label + rows.length * TABLE.col} M${TABLE.x + TABLE.label} ${TABLE.y} v${TABLE.row * 3}`} />
+							{
+								['c', names.flag, names.words].map((label, row) => (
+									<text x={TABLE.x + 12} y={rowY(row)}>
+										{label}
+									</text>
+								))
+							}
+						</g>
+						{
+							rows.map((row) => (
+								<>
+									<text data-el={`tc-${row.i}`} class:list={['xj-td', !row.inside && 'xj-td--space']} x={colX(row.i)} y={rowY(0)} text-anchor="middle">
+										{row.char}
+									</text>
+									<text data-el={`tf-${row.i}`} class:list={['xj-td', row.inside && 'xj-td--violet']} x={colX(row.i)} y={rowY(1)} text-anchor="middle">
+										{flagWord(row.inside)}
+									</text>
+									<text data-el={`tw-${row.i}`} class="xj-td" x={colX(row.i)} y={rowY(2)} text-anchor="middle">
+										{row.words}
+									</text>
+								</>
+							))
+						}
+
+						<!-- The sequence only moves forward: Lucide "move-right", turned along the tape -->
+						<g data-el="forward" class="xj-forward">
+							<g transform="translate(596 112) rotate(29.7)">
+								<circle r="25" />
+								<svg x="-15" y="-15" width="30" height="30" viewBox="0 0 24 24" stroke-width="2.75">
+									<path d="M18 8l4 4l-4 4M2 12h20"></path>
+								</svg>
+							</g>
+						</g>
+
+						{
+							chips.map((chip) => (
+								<g data-el={chip.id} class:list={['xj-chip', `xj-chip--${chip.tone}`]}>
+									<rect x={chip.x - chipWidth(chip) / 2} y={chip.y - 14} width={chipWidth(chip)} height={28 + (chip.lines.length - 1) * 18} rx="14" />
+									{chip.lines.map((text, index) => (
+										<text class={chip.mono ? 'xj-chip-mono' : 'xj-chip-text'} x={chip.x} y={chip.y + 4.5 + index * 18} text-anchor="middle">
+											{text}
+										</text>
+									))}
+								</g>
+							))
+						}
+
+						<!-- The execution flow -->
+						<g data-el="fx" class="xj-particle" data-x={at('a-m8').x} data-y={at('a-m8').y}>
+							<circle r="20" fill="url(#sq-g-particle)"></circle>
+							<circle class="xj-particle-core" r="4.5"></circle>
+						</g>
+
+						{anchors.map((anchor) => <circle data-anchor={anchor.id} cx={anchor.x} cy={anchor.y} r="1" fill="none" />)}
+						{shots.map((item) => <rect data-anchor={item.id} x={item.x} y={item.y} width={item.w} height={item.h} fill="none" />)}
+					</g>
+				</g>
+			</g>
+			<rect class="xj-frame" x={VP.x} y={VP.y} width={VP.w} height={VP.h} rx="18"></rect>
+
+			<!-- EDITOR: the program, with the running line highlighted -->
+			<g class="xj-editor">
+				<rect class="xj-panel" x={ED.x} y={ED.y} width={ED.w} height={ED.h} rx="18"></rect>
+				<path class="xj-rule" d={`M${ED.x} ${ED.y + 40} H${ED.x + ED.w}`}></path>
+				<circle class="xj-dot" cx={ED.x + 22} cy={ED.y + 20} r="4.5"></circle>
+				<circle class="xj-dot" cx={ED.x + 38} cy={ED.y + 20} r="4.5"></circle>
+				<circle class="xj-dot" cx={ED.x + 54} cy={ED.y + 20} r="4.5"></circle>
+				<text data-el="file" data-base="shown" class="xj-file" x={ED.x + 76} y={ED.y + 25}>{names.file}</text>
+				<path class="xj-rule" d={`M${ED.x} ${CONSOLE_TOP} H${ED.x + ED.w}`}></path>
+				<text class="xj-kicker" x={ED.x + 20} y={CONSOLE_TOP + 22}>{t('SALIDA', 'OUTPUT')}</text>
+
+				<g data-el="hl" class="xj-hl" data-x={BAR_CX} data-y={lineMid(8)}>
+					<g>
+						<rect x={-BAR.w / 2} y={-LINE_H / 2} width={BAR.w} height={LINE_H} rx="6"></rect>
+						<path d={`M${-BAR.w / 2 + 5} -5 l7 5 l-7 5 z`}></path>
+					</g>
+				</g>
+
+				<g data-el="ed" data-base="shown" class="xj-code">
+					{
+						lines.map((item) => (
+							<g>
+								<text class="xj-gutter" x={GUTTER_X} y={lineMid(item.n) + 5} text-anchor="end">
+									{item.n}
+								</text>
+								<text class="xj-mono" x={CODE_X} y={lineMid(item.n) + 5} xml:space="preserve" set:html={item.html} />
+							</g>
+						))
+					}
+				</g>
+
+				{
+					outputs.map((row) => (
+						<text data-el={row.id} class:list={['xj-out', row.cmd && 'xj-out--cmd']} x={ED.x + 20} y={outY(row.row)} xml:space="preserve">
+							{row.text}
+						</text>
+					))
+				}
+				{lines.map((item) => <circle data-anchor={`ln-${item.n}`} cx={BAR_CX} cy={lineMid(item.n)} r="1" fill="none" />)}
+			</g>
+		</svg>
+	</div>
+</AnimationPlayer>
+
+<style>
+	@import '../../styles/animation-scene.css';
+
+	/* Palette of this animation only (DESIGN.md §8): a deep blue ground, a light
+	   blue execution flow, violet for a check that lets the flow through, and
+	   magenta for the closed gate, the sentinel, the missing update and the
+	   off-by-one. Every rule below reads these tokens; no other color is written
+	   in this file. */
+	:global(.anim-player[data-slug='secuencias-caracteres-c']) {
+		--xj-ink: #000d1a;
+		--xj-panel: #011627;
+		--xj-deep: #00203a;
+		--xj-deep-hi: #063356;
+		--xj-edge: #124568;
+		--xj-steel: #0e3c60;
+		--xj-steel-hi: #1c6394;
+		--xj-flow: #5fd4ff;
+		--xj-flow-soft: #bdeeff;
+		--xj-magenta: #f7038a;
+		--xj-magenta-soft: #ff8fcb;
+		--xj-magenta-deep: #7d0447;
+		--xj-violet: #8b5cf6;
+		--xj-violet-soft: #c9b8ff;
+		--xj-violet-deep: #35257a;
+		--xj-white: #ffffff;
+		--xj-mist: #b4c9db;
+		--xj-dim: #6787a1;
+	}
+
+	/* The film's ground paints the whole player (and so the page); captions over it turn light. */
+	:global(.anim-player[data-slug='secuencias-caracteres-c']) {
+		background: var(--xj-ink);
+	}
+
+	@media (width >= 900px) {
+		:global(.anim-player[data-slug='secuencias-caracteres-c'] .anim-subtitle) {
+			color: var(--xj-white);
+		}
+
+		:global(.anim-player[data-slug='secuencias-caracteres-c'] .anim-subtitle code) {
+			background: color-mix(in srgb, var(--xj-flow) 18%, transparent);
+			color: var(--xj-flow-soft);
+		}
+	}
+
+	/* Gradient stops */
+	.xj-stop-steel {
+		stop-color: var(--xj-steel);
+	}
+
+	.xj-stop-steel-hi {
+		stop-color: var(--xj-steel-hi);
+	}
+
+	.xj-stop-deep-hi {
+		stop-color: var(--xj-deep-hi);
+	}
+
+	.xj-stop-panel {
+		stop-color: var(--xj-panel);
+	}
+
+	.xj-stop-flow {
+		stop-color: var(--xj-flow);
+	}
+
+	.xj-stop-violet {
+		stop-color: var(--xj-violet);
+	}
+
+	.xj-stop-white {
+		stop-color: var(--xj-white);
+	}
+
+	/* Viewport */
+	.xj-view {
+		fill: var(--xj-deep);
+	}
+
+	.xj-frame {
+		fill: none;
+		stroke: var(--xj-edge);
+		stroke-width: 1.5;
+	}
+
+	.xj-legend text,
+	.xj-kicker {
+		font-family: var(--font-body);
+		font-size: 11.5px;
+		font-weight: 700;
+		letter-spacing: 0.08em;
+		fill: var(--xj-dim);
+	}
+
+	.xj-legend text {
+		font-size: 12.5px;
+		letter-spacing: 0;
+		fill: var(--xj-mist);
+	}
+
+	.xj-legend-ground {
+		fill: var(--xj-panel);
+		fill-opacity: 0.88;
+	}
+
+	.xj-legend-flow {
+		fill: var(--xj-flow);
+	}
+
+	.xj-legend-gate {
+		fill: none;
+		stroke: var(--xj-violet);
+		stroke-width: 3;
+		stroke-linecap: round;
+	}
+
+	.xj-legend-cell {
+		fill: var(--xj-steel);
+		stroke: var(--xj-steel-hi);
+		stroke-width: 1.5;
+	}
+
+	/* Plates, tracks, modules and cells */
+	.xj-plate {
+		stroke: var(--xj-edge);
+		stroke-width: 1.5;
+		stroke-linejoin: round;
+	}
+
+	.xj-plate--l {
+		fill: var(--xj-panel);
+	}
+
+	.xj-plate--r {
+		fill: var(--xj-ink);
+	}
+
+	.xj-plate-shadow,
+	.xj-shadow {
+		fill: var(--xj-ink);
+		opacity: 0.5;
+	}
+
+	.xj-track-bed,
+	.xj-track-line {
+		fill: none;
+		stroke-linecap: round;
+		stroke-linejoin: round;
+	}
+
+	.xj-track-bed {
+		stroke: var(--xj-edge);
+		stroke-width: 16;
+	}
+
+	.xj-track-line {
+		stroke: var(--xj-flow);
+		stroke-opacity: 0.55;
+		stroke-width: 2.5;
+	}
+
+	.xj-face {
+		stroke: var(--xj-steel-hi);
+		stroke-width: 1.5;
+		stroke-linejoin: round;
+	}
+
+	.xj-face--l {
+		fill: var(--xj-steel);
+	}
+
+	.xj-face--r {
+		fill: var(--xj-deep);
+	}
+
+	.xj-face-text {
+		font-family: var(--font-body);
+		font-size: 12px;
+		font-weight: 700;
+		fill: var(--xj-mist);
+	}
+
+	.xj-gone polygon {
+		fill: none;
+		stroke: var(--xj-magenta);
+		stroke-width: 2;
+		stroke-dasharray: 5 4;
+		stroke-linejoin: round;
+	}
+
+	.xj-name rect {
+		fill: var(--xj-panel);
+		stroke: var(--xj-edge);
+		stroke-width: 1.5;
+	}
+
+	.xj-name text {
+		font-family: monospace;
+		font-size: 13px;
+		font-weight: 700;
+		fill: var(--xj-white);
+	}
+
+	.xj-val {
+		font-family: monospace;
+		font-size: 15px;
+		font-weight: 700;
+		fill: var(--xj-white);
+	}
+
+	.xj-val--flow {
+		fill: var(--xj-flow-soft);
+	}
+
+	.xj-val--magenta {
+		fill: var(--xj-magenta-soft);
+	}
+
+	/* Notes */
+	.xj-chip {
+		--xj-chip: var(--xj-edge);
+		--xj-chip-ink: var(--xj-mist);
+	}
+
+	.xj-chip--flow {
+		--xj-chip: var(--xj-flow);
+		--xj-chip-ink: var(--xj-flow-soft);
+	}
+
+	.xj-chip--magenta {
+		--xj-chip: var(--xj-magenta);
+		--xj-chip-ink: var(--xj-magenta-soft);
+	}
+
+	.xj-chip--violet {
+		--xj-chip: var(--xj-violet);
+		--xj-chip-ink: var(--xj-violet-soft);
+	}
+
+	.xj-chip rect {
+		fill: var(--xj-panel);
+		fill-opacity: 0.94;
+		stroke: var(--xj-chip);
+		stroke-width: 1.5;
+	}
+
+	.xj-chip-text {
+		font-family: var(--font-body);
+		font-size: 12.5px;
+		font-weight: 600;
+		fill: var(--xj-chip-ink);
+	}
+
+	.xj-chip-mono {
+		font-family: monospace;
+		font-size: 12.5px;
+		fill: var(--xj-chip-ink);
+	}
+
+	.xj-particle-core {
+		fill: var(--xj-white);
+	}
+
+	/* Editor */
+	.xj-panel {
+		fill: var(--xj-panel);
+		stroke: var(--xj-edge);
+		stroke-width: 1.5;
+	}
+
+	.xj-rule {
+		fill: none;
+		stroke: var(--xj-edge);
+		stroke-width: 1.5;
+	}
+
+	.xj-dot {
+		fill: var(--xj-edge);
+	}
+
+	.xj-file {
+		font-family: monospace;
+		font-size: 13px;
+		fill: var(--xj-mist);
+	}
+
+	.xj-mono,
+	.xj-out {
+		font-family: monospace;
+		font-size: 13px;
+		white-space: pre;
+		fill: var(--xj-mist);
+	}
+
+	.xj-out {
+		fill: var(--xj-flow-soft);
+	}
+
+	.xj-out--cmd {
+		fill: var(--xj-dim);
+	}
+
+	.xj-gutter {
+		font-family: monospace;
+		font-size: 12px;
+		fill: var(--xj-dim);
+	}
+
+	.mg-canvas .xj-code :global(.tok-kw) {
+		fill: var(--xj-violet-soft);
+	}
+
+	.mg-canvas .xj-code :global(.tok-type),
+	.mg-canvas .xj-code :global(.tok-fn) {
+		fill: var(--xj-white);
+	}
+
+	.mg-canvas .xj-code :global(.tok-str),
+	.mg-canvas .xj-code :global(.tok-num) {
+		fill: var(--xj-flow);
+	}
+
+	.mg-canvas .xj-code :global(.tok-ann) {
+		fill: var(--xj-magenta-soft);
+	}
+
+	.mg-canvas .xj-code :global(.tok-punct),
+	.mg-canvas .xj-code :global(.tok-op),
+	.mg-canvas .xj-code :global(.tok-cmt) {
+		fill: var(--xj-dim);
+	}
+
+	.xj-hl rect {
+		fill: var(--xj-flow);
+		fill-opacity: 0.18;
+		stroke: var(--xj-flow);
+		stroke-opacity: 0.6;
+		stroke-width: 1.2;
+	}
+
+	.xj-hl path {
+		fill: var(--xj-flow);
+	}
+
+	/* The tape, the window that reads it and the two words */
+	.xj-char {
+		font-family: monospace;
+		font-size: 20px;
+		font-weight: 700;
+		fill: var(--xj-white);
+	}
+
+	.xj-char--spent {
+		fill: var(--xj-mist);
+	}
+
+	.xj-bad polygon {
+		fill: var(--xj-magenta);
+		fill-opacity: 0.3;
+		stroke: var(--xj-magenta);
+		stroke-width: 2.5;
+		stroke-linejoin: round;
+	}
+
+	.xj-word path {
+		fill: none;
+		stroke: var(--xj-flow);
+		stroke-width: 4;
+		stroke-linecap: round;
+	}
+
+	.xj-word text {
+		font-family: var(--font-body);
+		font-size: 14px;
+		font-weight: 700;
+		fill: var(--xj-flow-soft);
+	}
+
+	.xj-window polygon,
+	.xj-window-post {
+		fill: none;
+		stroke-linejoin: round;
+		stroke-linecap: round;
+	}
+
+	.xj-window-glow {
+		stroke: var(--xj-flow);
+		stroke-width: 11;
+		stroke-opacity: 0.22;
+	}
+
+	.xj-window-frame {
+		stroke: var(--xj-flow);
+		stroke-width: 2.5;
+	}
+
+	.xj-window-post {
+		stroke: var(--xj-flow);
+		stroke-opacity: 0.5;
+		stroke-width: 1.5;
+	}
+
+	.xj-forward circle {
+		fill: var(--xj-panel);
+		stroke: var(--xj-flow);
+		stroke-width: 2;
+	}
+
+	.xj-forward svg {
+		fill: none;
+		stroke: var(--xj-flow);
+		stroke-linecap: round;
+		stroke-linejoin: round;
+		overflow: visible;
+	}
+
+	/* The flag */
+	.xj-zone {
+		fill: var(--xj-violet-deep);
+		stroke: var(--xj-violet);
+		stroke-width: 1.5;
+		stroke-linejoin: round;
+	}
+
+	.xj-zone--t {
+		fill: var(--xj-panel);
+	}
+
+	.xj-zone-text {
+		font-family: var(--font-body);
+		font-size: 13px;
+		font-weight: 700;
+		fill: var(--xj-violet-soft);
+	}
+
+	.xj-gate path {
+		fill: none;
+		stroke: var(--xj-violet);
+		stroke-linecap: round;
+		stroke-linejoin: round;
+	}
+
+	.xj-gate-glow {
+		stroke-width: 12;
+		stroke-opacity: 0.22;
+	}
+
+	.xj-gate-core {
+		stroke-width: 4;
+	}
+
+	.xj-marker-halo {
+		fill: var(--xj-violet);
+		fill-opacity: 0.25;
+	}
+
+	.xj-marker-core {
+		fill: var(--xj-violet);
+		stroke: var(--xj-white);
+		stroke-width: 2.5;
+	}
+
+	.xj-pill {
+		fill: var(--xj-panel);
+		stroke: var(--xj-edge);
+		stroke-width: 1.5;
+	}
+
+	.xj-pill-text {
+		font-family: monospace;
+		font-size: 13px;
+		font-weight: 700;
+		fill: var(--xj-white);
+	}
+
+	/* Desk check */
+	.xj-table rect {
+		fill: var(--xj-panel);
+		stroke: var(--xj-edge);
+		stroke-width: 1.5;
+	}
+
+	.xj-table path {
+		fill: none;
+		stroke: var(--xj-edge);
+		stroke-width: 1.5;
+	}
+
+	.xj-table text,
+	.xj-td {
+		font-family: monospace;
+		font-size: 12px;
+		font-weight: 700;
+		fill: var(--xj-mist);
+	}
+
+	.xj-td {
+		font-size: 11.5px;
+		fill: var(--xj-flow-soft);
+	}
+
+	.xj-td--space {
+		font-size: 18px;
+	}
+
+	.xj-td--violet {
+		fill: var(--xj-violet-soft);
+	}
+</style>
