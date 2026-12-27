@@ -31,7 +31,7 @@ test('script is valid: six scenes played as motion steps on one canvas', () => {
 	);
 	assert.deepEqual(
 		script.steps.map((step) => step.id),
-		['build', 'sum', 'limit', 'row', 'sequential', 'direct', 'fixed', 'grow', 'close'],
+		['build', 'sum', 'limit', 'row', 'sequential', 'direct', 'fixed', 'grow', 'insert', 'close'],
 	);
 	for (const step of script.steps) {
 		assert.equal(step.scene, 'journey', `${step.id} plays on the single canvas`);
@@ -175,6 +175,25 @@ test('the same five grades leave their boxes for the row, and the full row rejec
 	assert.ok(has('fixed', { do: 'enter', el: 'lb-full' }));
 	// The growing row gets a new slot for each arriving item.
 	for (const n of [0, 1, 2, 3]) assert.ok(has('grow', { do: 'enter', el: `g-${n}` }));
+});
+
+test('inserting in the middle shifts the array items but only relinks the list', () => {
+	const cues = script.steps.find((step) => step.id === 'insert').motion.cues;
+	const moves = cues.filter((cue) => cue.do === 'move').map((cue) => `${cue.el}>${cue.to}`);
+	// Last item first, then the new one takes the freed position; no list item moves.
+	assert.deepEqual(moves, ['tk-new>a-wait', 'tk-5>a-s5', 'tk-4>a-s4', 'tk-3>a-s3', 'tk-new>a-s2']);
+	const drawn = cues.filter((cue) => cue.do === 'draw').map((cue) => cue.el);
+	assert.ok(drawn.includes('ln-a') && drawn.includes('ln-b'), 'the new node is hooked on both sides');
+	assert.ok(cues.some((cue) => cue.do === 'exit' && cue.el === 'ln-1'), 'the old middle link is released');
+	const counts = cues.filter((cue) => cue.el?.startsWith('lb-used')).map((cue) => `${cue.do} ${cue.el}`);
+	assert.deepEqual(counts.slice(-2), ['exit lb-used5', 'enter lb-used6'], 'the used count grows with the insertion');
+	for (const [lang, shift, hook, cheap] of [
+		['es', 'obliga a correr los que siguen', 'nadie se mueve', 'qué operaciones quieres baratas'],
+		['en', 'forces the items after it to move', 'nothing moves', 'which operations should be cheap'],
+	]) {
+		const all = narration(lang);
+		for (const concept of [shift, hook, cheap]) assert.ok(all.includes(concept), `${lang} narration should mention ${concept}`);
+	}
 });
 
 test('every scene and cue target exists in the component', async () => {

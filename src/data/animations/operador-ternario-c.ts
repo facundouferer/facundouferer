@@ -134,16 +134,9 @@ const type = timed(
 		'Se aplican las conversiones aritméticas habituales: el resultado es `double`.',
 		'The usual arithmetic conversions apply: the result is a `double`.',
 	),
-	say('Se elige el 90, pero sale como 90.0.', 'The 90 is chosen, but it comes out as 90.0.'),
-);
-const print = timed(
 	say(
-		'`printf` muestra 0 -1 90.0: cada valor salió de un ternario.',
-		'`printf` prints 0 -1 90.0: every value came out of a ternary.',
-	),
-	say(
-		'Mantén las dos ramas del mismo tipo siempre que puedas.',
-		'Keep both branches of the same type whenever you can.',
+		'Se elige el 90, pero sale como 90.0: usa el mismo tipo en las dos ramas.',
+		'The 90 is chosen, but it comes out as 90.0: use the same type in both.',
 	),
 );
 const nested = timed(
@@ -158,6 +151,16 @@ const nested = timed(
 	say(
 		'Un nivel en cadena se sigue; más niveles son un acertijo: usa `else if`.',
 		'One chained level can be followed; more are a puzzle: use `else if`.',
+	),
+);
+const precedence = timed(
+	say(
+		'Ojo: `base + conEnvio ? 500 : 0` es `(base + conEnvio) ? 500 : 0` y da 500.',
+		'Beware: `base + withShipping ? 500 : 0` is `(base + withShipping) ? 500 : 0`: 500.',
+	),
+	say(
+		'Con paréntesis, `base + (conEnvio ? 500 : 0)`, `total` vale 1500.',
+		'With parentheses, `base + (withShipping ? 500 : 0)`, `total` is 1500.',
 	),
 );
 const recap = timed(
@@ -318,36 +321,19 @@ export const script: AnimationScript = {
 					glide(type.start(2) + 2200, 't-90d', 'a-precio', 800),
 					{ at: type.start(2) + 3000, do: 'exit', el: 't-90d', dur: 300 },
 					{ at: type.start(2) + 3000, do: 'enter', el: 'v-precio' },
+					...clear(type.start(2) + 3200, 'on-13', 'lb-type'),
+					...run(type.start(2) + 3300, 14),
+					{ at: type.start(2) + 3900, do: 'enter', el: 't-c14a' },
+					{ at: type.start(2) + 3900, do: 'enter', el: 't-c14b' },
+					{ at: type.start(2) + 3900, do: 'enter', el: 't-c14c' },
+					glide(type.start(2) + 4000, 't-c14a', 'a-in14', 900),
+					glide(type.start(2) + 4100, 't-c14b', 'a-in14', 900),
+					glide(type.start(2) + 4200, 't-c14c', 'a-in14', 800),
+					...clear(type.start(2) + 5100, 't-c14a', 't-c14b', 't-c14c'),
+					{ at: type.start(2) + 5200, do: 'type', el: 'o-14', dur: 700 },
 				),
 			},
 		},
-		{
-			id: 'print',
-			chapter: 'type',
-			scene: 'ternary',
-			title: { es: 'Tres valores, un printf', en: 'Three values, one printf' },
-			subtitles: print.list,
-			motion: {
-				cues: seq(
-					...clear(0, 'on-13', 'lb-type'),
-					...run(200, 14),
-					{ at: 900, do: 'enter', el: 't-c14a' },
-					{ at: 1000, do: 'enter', el: 't-c14b' },
-					{ at: 1100, do: 'enter', el: 't-c14c' },
-					glide(1200, 't-c14a', 'a-in14', 1100),
-					glide(1400, 't-c14b', 'a-in14', 1100),
-					glide(1600, 't-c14c', 'a-in14', 1000),
-					{ at: 2700, do: 'exit', el: 't-c14a', dur: 300 },
-					{ at: 2700, do: 'exit', el: 't-c14b', dur: 300 },
-					{ at: 2700, do: 'exit', el: 't-c14c', dur: 300 },
-					{ at: 2800, do: 'type', el: 'o-14', dur: 700 },
-					{ at: print.start(1) + 300, do: 'pulse', el: 'pt-13' },
-					{ at: print.start(1) + 900, do: 'pulse', el: 'pf-13' },
-					{ at: print.start(1) + 1600, do: 'pulse', el: 'v-precio' },
-				),
-			},
-		},
-
 		// ─── Scene 6. When not to use it ────────────────────────────────────
 		{
 			id: 'nested',
@@ -375,6 +361,46 @@ export const script: AnimationScript = {
 			},
 		},
 		{
+			id: 'precedence',
+			chapter: 'nested',
+			scene: 'ternary',
+			title: { es: 'Precedencia: pon paréntesis', en: 'Precedence: add parentheses' },
+			subtitles: precedence.list,
+			motion: {
+				cues: seq(
+					...clear(0, 'on-15', 'on-16', 'lb-chain'),
+					shot(0, 'shot-prec', 1800),
+					...run(100, 17),
+					...clear(900, 'on-17'),
+					// Without parentheses the sum is the condition.
+					...run(1000, 18),
+					{ at: 1500, do: 'enter', el: 'warn-18' },
+					{ at: 1600, do: 'enter', el: 'gr-18' },
+					...choose(2000, 18),
+					{ at: 3700, do: 'enter', el: 't-r19' },
+					glide(3800, 't-r19', 'a-mal', 800),
+					{ at: 4600, do: 'exit', el: 't-r19', dur: 300 },
+					{ at: 4600, do: 'enter', el: 'v-mal' },
+					// With parentheses the ternary chooses first, then the sum.
+					...clear(precedence.start(1) - 200, 'on-18'),
+					...run(precedence.start(1), 19),
+					{ at: precedence.start(1) + 500, do: 'enter', el: 'gr-19' },
+					...choose(precedence.start(1) + 700, 19),
+					{ at: precedence.start(1) + 2300, do: 'enter', el: 't-r20' },
+					glide(precedence.start(1) + 2400, 't-r20', 'a-sum', 700),
+					{ at: precedence.start(1) + 3100, do: 'exit', el: 't-r20', dur: 300 },
+					{ at: precedence.start(1) + 3100, do: 'enter', el: 'lb-sum' },
+					{ at: precedence.start(1) + 3300, do: 'enter', el: 't-1500' },
+					glide(precedence.start(1) + 3400, 't-1500', 'a-total', 700),
+					{ at: precedence.start(1) + 4100, do: 'exit', el: 't-1500', dur: 300 },
+					{ at: precedence.start(1) + 4100, do: 'enter', el: 'v-total' },
+					...clear(precedence.start(1) + 4200, 'on-19'),
+					...run(precedence.start(1) + 4200, 20, 500),
+					{ at: precedence.start(1) + 4900, do: 'type', el: 'o-18', dur: 600 },
+				),
+			},
+		},
+		{
 			id: 'recap',
 			chapter: 'nested',
 			scene: 'ternary',
@@ -382,8 +408,8 @@ export const script: AnimationScript = {
 			subtitles: recap.list,
 			motion: {
 				cues: seq(
-					...clear(0, 'on-15', 'on-16', 'lb-chain'),
-					...run(200, 17),
+					...clear(0, 'on-20'),
+					...run(200, 21),
 					shot(700, 'shot-all', 3200),
 					{ at: 1600, do: 'enter', el: 'lb-ok' },
 					{ at: 2200, do: 'pulse', el: 'k-5' },

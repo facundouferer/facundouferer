@@ -85,7 +85,7 @@ const write = timed(
 );
 const bytes = timed(
 	say('Se guardan tal como están en memoria: es un archivo binario.', 'They are stored as they are in memory: a binary file.'),
-	say('Como texto, 3500 son cuatro caracteres; en binario, los bytes del `int`.', 'As text, 3500 is four characters; in binary, the bytes of the `int`.'),
+	say('Como texto, `3500.00` son siete caracteres; en binario, los 8 bytes del `double`.', 'As text, `3500.00` is seven characters; in binary, the 8 bytes of the `double`.'),
 );
 const read = timed(
 	say('Se abre con `"rb"` y `fread` lee la cabecera: un elemento, `n = 3`.', 'It is opened with `"rb"` and `fread` reads the header: one element, `n = 3`.'),
@@ -98,6 +98,7 @@ const eof = timed(
 	say('Recién ahora se pregunta por qué: `feof` es el fin; `ferror`, un error.', 'Only now do we ask why: `feof` is the end; `ferror`, an error.'),
 );
 const close = timed(
+	say('Se cuentan los registros: 3, como `n`. Con menos, se informa: incompleto.', 'Records are counted: 3, like `n`. With fewer, the file is reported incomplete.'),
 	say('Por fin de archivo, error o cabecera incompleta, todos pasan por `fclose`.', 'By end of file, error or incomplete header, all paths go through `fclose`.'),
 	say('Un `fopen` exitoso, un `fclose`: después, el `FILE *` ya no es válido.', 'One `fopen`, one `fclose`: after it, the `FILE *` is no longer valid.'),
 );
@@ -298,7 +299,7 @@ export const script: AnimationScript = {
 						return [
 							{ at, do: 'enter', el: `pk-${n}` },
 							...(n > 1 ? [{ at, do: 'exit' as const, el: 'slot-on', dur: 300 }] : []),
-							...(n > 1 ? [bar(at, 12)] : []),
+							...(n > 1 ? [bar(at, 12), { at, do: 'exit' as const, el: `ct-${n - 1}`, dur: 300 }] : []),
 							{ at: at + 200, do: 'move', el: `pk-${n}`, to: 'a-slot', dur: 900 },
 							{ at: at + 200, do: 'move', el: 'cur', to: `a-cur-${n + 1}`, dur: 900 },
 							{ at: at + 1200, do: 'exit', el: `pk-${n}`, dur: 300 },
@@ -306,6 +307,9 @@ export const script: AnimationScript = {
 							...(n === 1 ? [{ at: at + 1200, do: 'type' as const, el: 'ed-13', dur: 500 }] : []),
 							bar(at + 1200, 13),
 							{ at: at + 1300, do: 'type', el: `or-${n}`, dur: 600 },
+							...(n === 1 ? [{ at: at + 1700, do: 'type' as const, el: 'ed-14', dur: 250 }, { at: at + 1800, do: 'type' as const, el: 'ed-15', dur: 250 }] : []),
+							bar(at + 1650, 14),
+							{ at: at + 1700, do: 'enter', el: `ct-${n}` },
 							{ at: at + 1900, do: 'pulse', el: 'm-12' },
 						];
 					}),
@@ -324,7 +328,7 @@ export const script: AnimationScript = {
 			subtitles: eof.list,
 			motion: {
 				cues: seq(
-					clear(0, 'cr-1', 'slot-on'),
+					clear(0, 'cr-1', 'slot-on', 'ct-3'),
 					shot(0, 'shot-eof', 1600),
 					{ at: 300, do: 'enter', el: 'lp-feof' },
 					{ at: 300, do: 'enter', el: 'lp-ferror' },
@@ -338,11 +342,12 @@ export const script: AnimationScript = {
 					{ at: eof.start(1) + 500, do: 'enter', el: 'on-12x' },
 					{ at: eof.start(1) + 600, do: 'enter', el: 'cr-0' },
 					{ at: eof.start(1) + 1100, do: 'pulse', el: 'm-12' },
-					...note(eof.start(1) + 2600, 14),
 					// Only now: which of the two indicators is on?
 					{ at: eof.start(2), do: 'exit', el: 'cr-0', dur: 400 },
-					...exec(eof.start(2), 15, 700),
-					...exec(eof.start(2) + 1300, 16, 700),
+					...exec(eof.start(2), 16, 700),
+					...exec(eof.start(2) + 1300, 17, 700),
+					...note(eof.start(2) + 2100, 18),
+					{ at: eof.start(2) + 2100, do: 'type', el: 'ed-19', dur: 500 },
 					{ at: eof.start(2) + 2100, do: 'enter', el: 'lp-feof-on' },
 					{ at: eof.start(2) + 2200, do: 'type', el: 'or-4', dur: 700 },
 					{ at: eof.start(2) + 3300, do: 'enter', el: 'lb-alt' },
@@ -362,23 +367,32 @@ export const script: AnimationScript = {
 			subtitles: close.list,
 			motion: {
 				cues: seq(
-					clear(0, 'lp-feof', 'lp-ferror', 'lp-feof-on', 'lb-eof', 'eof-wall', 'cur', 'on-12x', 'on-15', 'on-16'),
+					clear(0, 'lp-feof', 'lp-ferror', 'lp-feof-on', 'lb-eof', 'eof-wall', 'cur', 'on-12x', 'on-16', 'on-17'),
 					shot(0, 'shot-mods', 1800),
-					...exec(400, 17, 1500),
+					// The count read is compared with the header: fewer records is an error.
+					{ at: 300, do: 'enter', el: 'lb-count' },
+					bar(300, 17),
+					{ at: close.start(0) + 2600, do: 'exit', el: 'lb-count', dur: 300 },
+					{ at: close.start(0) + 2900, do: 'enter', el: 'lb-short' },
+					bar(close.start(0) + 2900, 19),
+					{ at: close.start(1), do: 'exit', el: 'lb-short', dur: 300 },
+					...exec(close.start(1), 20, 1500),
 					// Header incomplete, end of file, read error: three ways out, one fclose.
-					{ at: 1900, do: 'draw', el: 'cv-1', dur: 900 },
-					{ at: 1900, do: 'pulse', el: 'm-11' },
-					{ at: 2800, do: 'draw', el: 'cv-2', dur: 900 },
-					{ at: 2800, do: 'pulse', el: 'm-12' },
-					{ at: 3700, do: 'draw', el: 'cv-3', dur: 900 },
-					{ at: 3700, do: 'pulse', el: 'm-15' },
-					{ at: 4600, do: 'enter', el: 'cv-note' },
+					{ at: close.start(1) + 1500, do: 'draw', el: 'cv-1', dur: 900 },
+					{ at: close.start(1) + 1500, do: 'pulse', el: 'm-11' },
+					{ at: close.start(1) + 2400, do: 'draw', el: 'cv-2', dur: 900 },
+					{ at: close.start(1) + 2400, do: 'pulse', el: 'm-12' },
+					{ at: close.start(1) + 3300, do: 'draw', el: 'cv-3', dur: 900 },
+					{ at: close.start(1) + 3300, do: 'pulse', el: 'm-16' },
+					{ at: close.start(1) + 4200, do: 'enter', el: 'cv-note' },
 					// fclose releases the channel: the FILE * is no longer valid.
-					shot(close.start(1), 'shot-chan', 1800),
-					{ at: close.start(1) + 300, do: 'exit', el: 'fl-chan', dur: 600 },
-					{ at: close.start(1) + 300, do: 'exit', el: 'ch-file', dur: 400 },
-					{ at: close.start(1) + 1000, do: 'enter', el: 'inv' },
-					{ at: close.start(1) + 1700, do: 'pulse', el: 'inv' },
+					// The note would end up under the legend in this shot; it returns in the wide one.
+					{ at: close.start(2), do: 'exit', el: 'cv-note', dur: 300 },
+					shot(close.start(2), 'shot-chan', 1800),
+					{ at: close.start(2) + 300, do: 'exit', el: 'fl-chan', dur: 600 },
+					{ at: close.start(2) + 300, do: 'exit', el: 'ch-file', dur: 400 },
+					{ at: close.start(2) + 1000, do: 'enter', el: 'inv' },
+					{ at: close.start(2) + 1700, do: 'pulse', el: 'inv' },
 				),
 			},
 		},
@@ -393,7 +407,7 @@ export const script: AnimationScript = {
 					clear(0, 'inv'),
 					{ at: 0, do: 'exit', el: 'hl', dur: 500 },
 					// The camera pulls back to reveal the whole system and every path taken.
-					{ at: 100, do: 'camera', to: 'all', dur: 3200 },
+					shot(100, 'shot-all', 3200),
 					{ at: 500, do: 'flow', el: 'cv-1' },
 					{ at: 500, do: 'flow', el: 'cv-2' },
 					{ at: 500, do: 'flow', el: 'cv-3' },
@@ -401,12 +415,13 @@ export const script: AnimationScript = {
 					{ at: 1200, do: 'enter', el: 'disk-on' },
 					{ at: 1500, do: 'pulse', el: 'z-mem' },
 					{ at: 1900, do: 'pulse', el: 'z-disk' },
+					{ at: 2600, do: 'enter', el: 'cv-note' },
 					{ at: whole.start(1) + 300, do: 'pulse', el: 'm-3' },
 					{ at: whole.start(1) + 600, do: 'pulse', el: 'm-6' },
 					{ at: whole.start(1) + 900, do: 'pulse', el: 'm-7' },
 					{ at: whole.start(1) + 1200, do: 'pulse', el: 'm-11' },
 					{ at: whole.start(1) + 1500, do: 'pulse', el: 'm-12' },
-					{ at: whole.start(1) + 1800, do: 'pulse', el: 'm-17' },
+					{ at: whole.start(1) + 1800, do: 'pulse', el: 'm-20' },
 				),
 			},
 		},

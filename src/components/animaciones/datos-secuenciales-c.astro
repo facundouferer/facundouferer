@@ -176,6 +176,13 @@ const grows = Array.from({ length: 4 }, (_, index) => {
 });
 const GROW = (index: number) => grows[index].g.center;
 
+// Inserting in the middle of the list: a new node stands aside and only the links change.
+const NEW_GROUND = (() => {
+	const [left, right] = [slotGround(1), slotGround(2)];
+	return { x: (left.x + right.x) / 2 + BEHIND.x + 74, y: (left.y + right.y) / 2 + BEHIND.y - 42 };
+})();
+const newNode = slab(NEW_GROUND, 0.46, 0.46, 20);
+
 // Where the particle stops and where value tokens rest.
 const START = lift(slab(slotGround(-1.15), 0.2, 0.2, 0).center, 18);
 const anchors = [
@@ -189,6 +196,8 @@ const anchors = [
 	{ id: 'a-in', x: SLOT(7).x + 120, y: SLOT(7).y - 90 },
 	{ id: 'a-full', ...lift(slab(slotGround(8.1), 0.2, 0.2, 20).center, 4) },
 	{ id: 'a-in2', x: GROW(3).x + 120, y: GROW(3).y - 70 },
+	{ id: 'a-new', ...lift(newNode.center, 4) },
+	{ id: 'a-wait', x: SLOT(2).x - 30, y: SLOT(2).y + 66 },
 ];
 const at = (id: string) => anchors.find((anchor) => anchor.id === id) ?? { x: 0, y: 0 };
 
@@ -200,6 +209,7 @@ const shots = [
 	{ id: 'shot-row', cx: 560, cy: 250, s: 1.3 },
 	{ id: 'shot-cap', cx: 660, cy: 300, s: 1.1 },
 	{ id: 'shot-grow', cx: 690, cy: 230, s: 1.1 },
+	{ id: 'shot-insert', cx: 665, cy: 250, s: 1.0 },
 ].map((item) => ({
 	id: item.id,
 	x: round(item.cx - 640 / item.s),
@@ -221,6 +231,13 @@ const routes = [
 const linkPath = (from: Point, to: Point) => arc(lift(from, 14), lift(to, 14), 26);
 const links = [0, 1, 2, 3].map((index) => linkPath(SLOT(index), SLOT(index + 1)));
 const gLinks = [0, 1, 2].map((index) => linkPath(GROW(index), GROW(index + 1)));
+
+/** The same links one by one, so that inserting can replace just the middle one. */
+const insertLinks = [
+	...gLinks.map((d, index) => ({ id: `ln-${index}`, d })),
+	{ id: 'ln-a', d: linkPath(GROW(1), newNode.center) },
+	{ id: 'ln-b', d: linkPath(newNode.center, GROW(2)) },
+];
 
 /** A ring around a run of slots, at the height of their tops. */
 const ringAround = (from: number, to: number, pad: number) => {
@@ -255,12 +272,15 @@ const chips: Chip[] = [
 	{ id: 'lb-one', text: t('1 paso', '1 step'), x: SLOT(2).x, y: 62, align: 'middle', tone: 'violet' },
 	{ id: 'lb-cap', text: t('capacidad 8', 'capacity 8'), x: 760, y: 430, align: 'middle', tone: 'violet' },
 	{ id: 'lb-used5', text: t('cantidad usada 5', 'used count 5'), x: 640, y: 400, align: 'middle', tone: 'flow' },
+	{ id: 'lb-used6', text: t('cantidad usada 6', 'used count 6'), x: 640, y: 400, align: 'middle', tone: 'flow' },
 	{ id: 'lb-used8', text: t('cantidad usada 8', 'used count 8'), x: 640, y: 400, align: 'middle', tone: 'flow' },
 	{ id: 'lb-full', text: t('sin lugar', 'no room'), x: at('a-full').x, y: at('a-full').y - 44, align: 'middle', tone: 'magenta' },
 	{ id: 'lb-grow', text: t('crece en ejecución', 'grows at run time'), x: 800, y: 60, align: 'middle', tone: 'violet' },
 	{ id: 'lb-mem', text: 'memoria-dinamica', x: 860, y: 246, align: 'middle', tone: 'violet', mono: true, icon: 'arrow' },
 	{ id: 'map-array', text: t('arreglo: directo, estático', 'array: direct, static'), x: 650, y: 378, align: 'middle', tone: 'flow' },
 	{ id: 'map-list', text: t('lista enlazada: secuencial, dinámica', 'linked list: sequential, dynamic'), x: 800, y: 60, align: 'middle', tone: 'violet' },
+	{ id: 'lb-shift', text: t('arreglo: 3 datos se corren', 'array: 3 items move'), x: 530, y: 340, align: 'middle', tone: 'magenta' },
+	{ id: 'lb-link', text: t('lista: 0 datos se corren', 'list: 0 items move'), x: 880, y: 150, align: 'middle', tone: 'violet' },
 	{ id: 'lb-next', text: t('lección siguiente: arreglos', 'next lesson: arrays'), x: 640, y: 636, align: 'middle', tone: 'violet', icon: 'arrow' },
 ];
 const chipWidth = (chip: Chip) => Math.round(chip.text.length * (chip.mono ? 7.9 : 6.7) + (chip.icon ? 42 : 24));
@@ -274,6 +294,8 @@ const tokens = [
 	{ id: 'tk-7', text: '8', tone: 'flow', home: 'a-in' },
 	{ id: 'tk-8', text: '7', tone: 'flow', home: 'a-in' },
 	{ id: 'tk-9', text: '6', tone: 'magenta', home: 'a-in' },
+	{ id: 'tk-new', text: '5', tone: 'magenta', home: 'a-wait' },
+	{ id: 'tn-new', text: '5', tone: 'violet', home: 'a-new' },
 	...[9, 4, 7, 10].map((value, index) => ({ id: `tg-${index}`, text: String(value), tone: 'violet', home: 'a-in2' })),
 ];
 
@@ -325,6 +347,21 @@ const LEGEND_Y = VP.y + VP.h - 22;
 									<polygon class="xj-slot xj-slot--violet xj-slot--l" points={slot.g.leftFace} />
 									<polygon class="xj-slot xj-slot--violet xj-slot--r" points={slot.g.rightFace} />
 									<polygon class="xj-slot xj-slot--violet xj-slot--t" points={slot.g.top} />
+								</g>
+							))
+						}
+
+						<!-- The node inserted in the middle of the list, and its links -->
+						<g data-el="g-new">
+							<polygon class="xj-shadow" points={newNode.base} transform="translate(6 9)" />
+							<polygon class="xj-slot xj-slot--violet xj-slot--l" points={newNode.leftFace} />
+							<polygon class="xj-slot xj-slot--violet xj-slot--r" points={newNode.rightFace} />
+							<polygon class="xj-slot xj-slot--violet xj-slot--t" points={newNode.top} />
+						</g>
+						{
+							insertLinks.map((link) => (
+								<g data-el={link.id} class="xj-flowline xj-flowline--violet xj-links">
+									<path class="mg-stroke xj-flowline-core" pathLength="1" d={link.d} />
 								</g>
 							))
 						}

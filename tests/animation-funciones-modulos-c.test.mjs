@@ -36,7 +36,7 @@ test('script is valid: six scenes played as motion steps on one canvas', () => {
 	);
 	assert.deepEqual(
 		script.steps.map((step) => step.id),
-		['header', 'include', 'guard', 'compile', 'link', 'missing', 'contract', 'hidden'],
+		['header', 'include', 'guard', 'compile', 'link', 'call', 'missing', 'contract', 'hidden'],
 	);
 	for (const step of script.steps) {
 		assert.equal(step.scene, 'project', `${step.id} plays on the single canvas`);
@@ -174,8 +174,8 @@ test('the prototype is copied into main.c, guarded, compiled apart and linked', 
 	assert.ok(idsOf(link, 'draw').includes('rt-res'));
 	assert.ok(firstAt(link, 'exit', 'ch-ref') > firstAt(link, 'draw', 'rt-res'), 'the reference is resolved by the link');
 	assert.ok(idsOf(link, 'enter').includes('ch-res'));
-	for (const id of ['z-x', 'ch-run']) assert.ok(idsOf(link, 'enter').includes(id), `link shows ${id}`);
-	assert.deepEqual(idsOf(link, 'type').filter((id) => id.startsWith('rb-')), ['rb-0', 'rb-1', 'rb-2', 'rb-3']);
+	assert.ok(idsOf(link, 'enter').includes('z-x'), 'link builds the executable');
+	assert.deepEqual(idsOf(link, 'type').filter((id) => id.startsWith('rb-')), ['rb-0']);
 
 	// Without calculadora.o the reference stays pending and the linker reports it.
 	const missing = cuesOf('missing');
@@ -197,6 +197,26 @@ test('the prototype is copied into main.c, guarded, compiled apart and linked', 
 	// The camera pulls back to the whole system at the end.
 	const lastShot = script.steps.at(-1).motion.cues.filter((cue) => cue.do === 'camera').at(-1);
 	assert.deepEqual(lastShot.to, ['shot-all']);
+});
+
+test('the call copies the arguments into the parameters and returns the result to main', () => {
+	const call = cuesOf('call');
+	assert.deepEqual(stopsOf(call, 'tv-a'), ['a-pa']);
+	assert.deepEqual(stopsOf(call, 'tv-b'), ['a-pb']);
+	assert.deepEqual(stopsOf(call, 'tv-r'), ['a-ret']);
+	assert.ok(firstAt(call, 'move', 'tv-r') > firstAt(call, 'move', 'tv-b'), 'the result returns after the arguments arrived');
+	assert.ok(!idsOf(call, 'exit').includes('vars-main'), 'main keeps its variables: the values are copies');
+	// Execution goes main (line 8) -> add (lines 7, 8) -> main, which prints.
+	assert.deepEqual(stopsOf(call, 'hl'), ['lm-5', 'lm-8', 'lc-7', 'lc-8', 'lm-8']);
+	assert.deepEqual(idsOf(call, 'type'), ['rb-1', 'rb-2', 'rb-3']);
+	assert.ok(firstAt(call, 'enter', 'ch-run') > firstAt(call, 'move', 'tv-r'), 'main prints what came back');
+	for (const [lang, args, back] of [
+		['es', 'los argumentos 5 y 3 se copian en `a` y `b`', '`return` devuelve 8 a quien la llamó'],
+		['en', 'the arguments 5 and 3 are copied into `a` and `b`', '`return` hands 8 back to the caller'],
+	]) {
+		assert.ok(narration(lang).includes(args), `${lang} narrates the copy`);
+		assert.ok(narration(lang).includes(back), `${lang} narrates the return`);
+	}
 });
 
 test('every key line runs on its editor line and lights its own module', () => {

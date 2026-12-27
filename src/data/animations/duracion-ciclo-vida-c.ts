@@ -59,9 +59,10 @@ function countCall(at: number, from: number, before: number, output: string): Mo
 	return [
 		line(at, from),
 		...enter(at + 400, 'fr-call', 'lb-contar'),
+		...enter(at + 700, 'c-local'),
 		flow(at + 500, 'a-call'),
 		line(at + 900, 5),
-		...enter(at + 1100, 'c-local', 'v-local-0'),
+		...enter(at + 1100, 'v-local-0'),
 		flow(at + 1600, 'a-static', 700),
 		line(at + 1600, 6),
 		...exit(at + 2300, 400, `v-veces-${before}`),
@@ -86,7 +87,7 @@ const map = timed(
 );
 const call = timed(
 	say('`main` llama a `contar()`: un marco nuevo aparece en la pila, sobre el de `main`.', '`main` calls `count()`: a new frame appears on the stack, above the one of `main`.'),
-	say('`local` tiene duración automática: nace en su declaración, con valor 0.', '`local` has automatic storage duration: it is born at its declaration, with value 0.'),
+	say('`local` tiene duración automática: nace al entrar al bloque y recibe 0 en su declaración.', '`local` has automatic storage duration: it is born on entering the block and gets 0 at its declaration.'),
 	say('`contar` devuelve 11. En la llave de cierre, `local` muere y el marco desaparece.', '`count` returns 11. At the closing brace, `local` dies and the frame disappears.'),
 );
 const again = timed(
@@ -171,8 +172,9 @@ export const script: AnimationScript = {
 					enter(2000, 'fr-call', 'lb-contar'),
 					flow(2100, 'a-call'),
 					line(2100, 3),
+					enter(2600, 'c-local'),
 					line(call.start(1), 5),
-					enter(call.start(1) + 300, 'c-local'),
+					{ at: call.start(1) + 300, do: 'pulse', el: 'c-local' },
 					enter(call.start(1) + 700, 'v-local-0'),
 					enter(call.start(1) + 900, 'lb-born'),
 					line(call.start(1) + 1800, 6),

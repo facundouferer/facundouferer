@@ -58,9 +58,14 @@ const hops = (at: number, from: number, to: number, each = 650): MotionCue[] =>
 		];
 	}).flat();
 
+/** The flow starts once every module is standing. */
+const BUILD_AT = 1800;
+
+/** The row gets its name once the five grades have landed. */
+const ROW_AT = 4800;
+
 // ─── Captions ───────────────────────────────────────────────────────────────
 const build = timed(
-	say('Cada módulo es una instrucción y muestra su línea del editor.', 'Each module is an instruction and shows its editor line.'),
 	say('Las líneas 4 a 8 crean cinco variables sueltas, cada una con su nombre.', 'Lines 4 to 8 create five separate variables, each with its own name.'),
 );
 const sum = timed(
@@ -70,11 +75,10 @@ const sum = timed(
 const limit = timed(
 	say('Pero no escala: 30 notas serían 30 variables y 30 términos.', 'But it does not scale: 30 grades mean 30 variables and 30 terms.'),
 	say('Un ciclo no puede pasar de `nota1` a `nota2`: son nombres, no posiciones.', 'A loop cannot move from `grade1` to `grade2`: names, not positions.'),
-	say('Y la cantidad queda fija en el código: 31 alumnos obligan a reescribirlo.', 'And the count is fixed in the code: with 31 students, rewrite it.'),
+	say('Y la cantidad queda fija en el código.', 'And the count is fixed in the code.'),
 );
 const row = timed(
-	say('Una estructura secuencial guarda los datos uno detrás de otro, en orden.', 'A sequential structure stores the data one after another, in order.'),
-	say('El conjunto tiene un solo nombre, `notas`, y cada dato tiene su posición.', 'The collection has a single name, `grades`, and each item has a position.'),
+	say('Una estructura secuencial guarda datos uno detrás de otro, con un solo nombre.', 'A sequential structure stores data one after another, under a single name.'),
 	say('En C las posiciones empiezan en 0. Son números: un ciclo puede generarlas.', 'In C positions start at 0. They are numbers: a loop can generate them.'),
 );
 const sequential = timed(
@@ -82,8 +86,7 @@ const sequential = timed(
 	say('Como una fila tomada de la mano: llegar al elemento k cuesta k pasos.', 'Like a line holding hands: reaching element k takes k steps.'),
 );
 const direct = timed(
-	say('Acceso directo: se va al 4 sin mirar los anteriores; se sabe dónde está.', 'Direct access: you go straight to 4, because you know where it is.'),
-	say('Como casilleros numerados: cualquier posición cuesta un solo paso.', 'Like numbered lockers: any position costs a single step.'),
+	say('Acceso directo: se va al 4 en un solo paso, sin mirar los anteriores.', 'Direct access: you reach 4 in a single step, without visiting the others.'),
 	say('Se llama también acceso aleatorio: no al azar, a cualquier posición.', 'It is also called random access: not by chance, but to any position.'),
 );
 const fixed = timed(
@@ -94,6 +97,11 @@ const fixed = timed(
 const grow = timed(
 	say('Tamaño dinámico: la estructura pide más espacio mientras corre.', 'Dynamic size: the structure asks for more space as it runs.'),
 	say('Eso es pedir memoria en ejecución: lo verás en `memoria-dinamica`.', 'That means requesting memory at run time: see `memoria-dinamica`.'),
+);
+const insert = timed(
+	say('Insertar en el medio de un arreglo obliga a correr los que siguen.', 'Inserting mid-array forces the items after it to move over.'),
+	say('En una lista enlazada se engancha el nuevo: nadie se mueve.', 'In a linked list the new one is hooked in: nothing moves.'),
+	say('Elegir estructura es decidir qué operaciones quieres baratas.', 'Choosing a structure: which operations should be cheap.'),
 );
 const close = timed(
 	say('El arreglo es una secuencia de acceso directo y tamaño estático.', 'The array is a sequence with direct access and static size.'),
@@ -107,7 +115,7 @@ export const script: AnimationScript = {
 		{ id: 'sequence', label: { es: 'Una secuencia', en: 'A sequence' } },
 		{ id: 'access', label: { es: 'Secuencial o directo', en: 'Sequential or direct' } },
 		{ id: 'size', label: { es: 'Tamaño fijo o que crece', en: 'Fixed or growing size' } },
-		{ id: 'next', label: { es: 'Hacia los arreglos', en: 'Towards arrays' } },
+		{ id: 'next', label: { es: 'Costos y arreglos', en: 'Costs and arrays' } },
 	],
 	steps: [
 		// ─── Scene 1. Separate variables ────────────────────────────────────
@@ -128,22 +136,22 @@ export const script: AnimationScript = {
 					{ at: 1400, do: 'enter', el: 'm-10' },
 					{ at: 1600, do: 'enter', el: 'm-12' },
 					{ at: 1800, do: 'enter', el: 'm-13' },
-					{ at: build.start(1), do: 'enter', el: 'hl' },
-					{ at: build.start(1), do: 'enter', el: 'p' },
-					{ at: build.start(1) + 300, do: 'enter', el: 'on-4' },
-					{ at: build.start(1) + 400, do: 'enter', el: 'c-1' },
-					...runTo(build.start(1) + 700, 5, 600),
-					{ at: build.start(1) + 1300, do: 'enter', el: 'on-5' },
-					{ at: build.start(1) + 1400, do: 'enter', el: 'c-2' },
-					...runTo(build.start(1) + 1500, 6, 600),
-					{ at: build.start(1) + 2100, do: 'enter', el: 'on-6' },
-					{ at: build.start(1) + 2200, do: 'enter', el: 'c-3' },
-					...runTo(build.start(1) + 2300, 7, 600),
-					{ at: build.start(1) + 2900, do: 'enter', el: 'on-7' },
-					{ at: build.start(1) + 3000, do: 'enter', el: 'c-4' },
-					...runTo(build.start(1) + 3100, 8, 600),
-					{ at: build.start(1) + 3700, do: 'enter', el: 'on-8' },
-					{ at: build.start(1) + 3800, do: 'enter', el: 'c-5' },
+					{ at: BUILD_AT, do: 'enter', el: 'hl' },
+					{ at: BUILD_AT, do: 'enter', el: 'p' },
+					{ at: BUILD_AT + 300, do: 'enter', el: 'on-4' },
+					{ at: BUILD_AT + 400, do: 'enter', el: 'c-1' },
+					...runTo(BUILD_AT + 700, 5, 600),
+					{ at: BUILD_AT + 1300, do: 'enter', el: 'on-5' },
+					{ at: BUILD_AT + 1400, do: 'enter', el: 'c-2' },
+					...runTo(BUILD_AT + 1500, 6, 600),
+					{ at: BUILD_AT + 2100, do: 'enter', el: 'on-6' },
+					{ at: BUILD_AT + 2200, do: 'enter', el: 'c-3' },
+					...runTo(BUILD_AT + 2300, 7, 600),
+					{ at: BUILD_AT + 2900, do: 'enter', el: 'on-7' },
+					{ at: BUILD_AT + 3000, do: 'enter', el: 'c-4' },
+					...runTo(BUILD_AT + 3100, 8, 600),
+					{ at: BUILD_AT + 3700, do: 'enter', el: 'on-8' },
+					{ at: BUILD_AT + 3800, do: 'enter', el: 'c-5' },
 				),
 			},
 		},
@@ -232,6 +240,7 @@ export const script: AnimationScript = {
 					{ at: 0, do: 'exit', el: 'no-pass', dur: 400 },
 					{ at: 0, do: 'exit', el: 'fl-try', dur: 400 },
 					{ at: 0, do: 'exit', el: 'sc-vars', dur: 400 },
+					{ at: 0, do: 'exit', el: 'hx-sum', dur: 400 },
 					{ at: 0, do: 'exit', el: 'p', dur: 300 },
 					...[1, 2, 3, 4, 5].map((n): MotionCue => ({ at: 100, do: 'exit', el: `fl-${n}`, dur: 400 })),
 					shot(300, 'shot-gather', 2400),
@@ -246,21 +255,21 @@ export const script: AnimationScript = {
 						{ at: 1900 + index * 300, do: 'enter', el: `tk-${n}` },
 						{ at: 2100 + index * 300, do: 'move', el: `tk-${n}`, to: `a-s${index}`, dur: 1500 },
 					]),
-					{ at: row.start(1), do: 'exit', el: 'c-1', dur: 600 },
-					{ at: row.start(1) + 100, do: 'exit', el: 'c-2', dur: 600 },
-					{ at: row.start(1) + 200, do: 'exit', el: 'c-3', dur: 600 },
-					{ at: row.start(1) + 300, do: 'exit', el: 'c-4', dur: 600 },
-					{ at: row.start(1) + 400, do: 'exit', el: 'c-5', dur: 600 },
-					shot(row.start(1) + 200, 'shot-row', 2000),
-					{ at: row.start(1) + 800, do: 'draw', el: 'row-ring', dur: 1000 },
-					{ at: row.start(1) + 900, do: 'enter', el: 'lb-name' },
-					{ at: row.start(1) + 1500, do: 'enter', el: 'pos' },
-					{ at: row.start(1) + 2200, do: 'pulse', el: 'lb-name' },
+					{ at: ROW_AT, do: 'exit', el: 'c-1', dur: 600 },
+					{ at: ROW_AT + 100, do: 'exit', el: 'c-2', dur: 600 },
+					{ at: ROW_AT + 200, do: 'exit', el: 'c-3', dur: 600 },
+					{ at: ROW_AT + 300, do: 'exit', el: 'c-4', dur: 600 },
+					{ at: ROW_AT + 400, do: 'exit', el: 'c-5', dur: 600 },
+					shot(ROW_AT + 200, 'shot-row', 2000),
+					{ at: ROW_AT + 800, do: 'draw', el: 'row-ring', dur: 1000 },
+					{ at: ROW_AT + 900, do: 'enter', el: 'lb-name' },
+					{ at: ROW_AT + 1500, do: 'enter', el: 'pos' },
+					{ at: ROW_AT + 2200, do: 'pulse', el: 'lb-name' },
 					// A loop can generate 0, 1, 2, 3, 4: the flow visits every position.
-					{ at: row.start(2), do: 'move', el: 'p', to: 'a-start', dur: 1 },
-					{ at: row.start(2) + 100, do: 'enter', el: 'p' },
-					{ at: row.start(2) + 300, do: 'pulse', el: 'pos' },
-					...hops(row.start(2) + 700, 0, 4, 450),
+					{ at: row.start(1), do: 'move', el: 'p', to: 'a-start', dur: 1 },
+					{ at: row.start(1) + 100, do: 'enter', el: 'p' },
+					{ at: row.start(1) + 300, do: 'pulse', el: 'pos' },
+					...hops(row.start(1) + 700, 0, 4, 450),
 				),
 			},
 		},
@@ -301,13 +310,11 @@ export const script: AnimationScript = {
 					{ at: 2400, do: 'pulse', el: 's-4' },
 					{ at: 2600, do: 'enter', el: 'lb-one' },
 					{ at: direct.start(1) + 200, do: 'pulse', el: 'pos' },
-					{ at: direct.start(1) + 600, do: 'move', el: 'p', to: 'a-s1', dur: 900 },
-					{ at: direct.start(1) + 1500, do: 'pulse', el: 's-1' },
-					{ at: direct.start(1) + 1800, do: 'move', el: 'p', to: 'a-s3', dur: 800 },
-					{ at: direct.start(1) + 2600, do: 'pulse', el: 's-3' },
-					{ at: direct.start(2) + 200, do: 'move', el: 'p', to: 'a-s0', dur: 900 },
-					{ at: direct.start(2) + 1100, do: 'pulse', el: 's-0' },
-					{ at: direct.start(2) + 1500, do: 'pulse', el: 'lb-one' },
+					{ at: direct.start(1) + 400, do: 'move', el: 'p', to: 'a-s1', dur: 800 },
+					{ at: direct.start(1) + 1200, do: 'pulse', el: 's-1' },
+					{ at: direct.start(1) + 1600, do: 'move', el: 'p', to: 'a-s3', dur: 800 },
+					{ at: direct.start(1) + 2400, do: 'pulse', el: 's-3' },
+					{ at: direct.start(1) + 3000, do: 'pulse', el: 'lb-one' },
 				),
 			},
 		},
@@ -376,7 +383,44 @@ export const script: AnimationScript = {
 			},
 		},
 
-		// ─── Scene 6. Towards arrays ────────────────────────────────────────
+		// ─── Scene 6. The cost of inserting, then towards arrays ────────────
+		{
+			id: 'insert',
+			chapter: 'next',
+			scene: 'journey',
+			title: { es: 'Insertar: correr o enganchar', en: 'Inserting: shift or relink' },
+			subtitles: insert.list,
+			motion: {
+				cues: seq(
+					...['lb-grow', 'lb-mem', 'lb-used8', 'row-ring', 'tk-6', 'tk-7', 'tk-8'].map((el): MotionCue => ({ at: 0, do: 'exit', el, dur: 400 })),
+					shot(100, 'shot-insert', 1800),
+					{ at: 500, do: 'enter', el: 'lb-used5' },
+					{ at: 600, do: 'draw', el: 'ln-0', dur: 600 },
+					{ at: 700, do: 'draw', el: 'ln-1', dur: 600 },
+					{ at: 800, do: 'draw', el: 'ln-2', dur: 600 },
+					// Array: to free position 2, the last item moves first, one by one.
+					{ at: 1600, do: 'move', el: 'tk-new', to: 'a-wait', dur: 1 },
+					{ at: 1700, do: 'enter', el: 'tk-new' },
+					{ at: 2200, do: 'move', el: 'tk-5', to: 'a-s5', dur: 700 },
+					{ at: 3000, do: 'move', el: 'tk-4', to: 'a-s4', dur: 700 },
+					{ at: 3800, do: 'move', el: 'tk-3', to: 'a-s3', dur: 700 },
+					{ at: 4600, do: 'move', el: 'tk-new', to: 'a-s2', dur: 800 },
+					{ at: 5400, do: 'enter', el: 'lb-shift' },
+					// One more item is in use now.
+					{ at: 5400, do: 'exit', el: 'lb-used5', dur: 300 },
+					{ at: 5700, do: 'enter', el: 'lb-used6' },
+					// List: a new node is created and only two links change.
+					{ at: insert.start(1) + 100, do: 'enter', el: 'g-new' },
+					{ at: insert.start(1) + 500, do: 'enter', el: 'tn-new' },
+					{ at: insert.start(1) + 1400, do: 'draw', el: 'ln-b', dur: 800 },
+					{ at: insert.start(1) + 2300, do: 'exit', el: 'ln-1', dur: 400 },
+					{ at: insert.start(1) + 2500, do: 'draw', el: 'ln-a', dur: 800 },
+					{ at: insert.start(1) + 3400, do: 'enter', el: 'lb-link' },
+					{ at: insert.start(2) + 300, do: 'pulse', el: 'lb-shift' },
+					{ at: insert.start(2) + 1400, do: 'pulse', el: 'lb-link' },
+				),
+			},
+		},
 		{
 			id: 'close',
 			chapter: 'next',
@@ -385,9 +429,7 @@ export const script: AnimationScript = {
 			subtitles: close.list,
 			motion: {
 				cues: seq(
-					{ at: 0, do: 'exit', el: 'lb-grow', dur: 400 },
-					{ at: 0, do: 'exit', el: 'lb-mem', dur: 400 },
-					{ at: 0, do: 'exit', el: 'lb-used8', dur: 400 },
+					...['lb-used6', 'lb-shift', 'lb-link', 'g-new', 'tn-new', 'ln-0', 'ln-2', 'ln-a', 'ln-b'].map((el): MotionCue => ({ at: 0, do: 'exit', el, dur: 400 })),
 					// The camera pulls back to reveal both rows and the old program's modules.
 					{ at: 300, do: 'camera', to: 'all', dur: 3000 },
 					{ at: 1600, do: 'enter', el: 'map-array' },

@@ -62,18 +62,18 @@ const link = timed(
 	say('El resultado es el ejecutable: `programa`.', 'The result is the executable: `program`.'),
 );
 const run = timed(
-	say('`./programa` lo ejecuta: imprime `Hola, C` y termina.', '`./program` runs it: it prints `Hello, C` and ends.'),
+	say('`./programa` imprime `Hola, C`. Luego `echo $?` muestra `0`: terminó bien.', '`./program` prints `Hello, C`. Then `echo $?` shows `0`: it ended well.'),
 	say('Fuente, objeto y ejecutable son tres archivos distintos. Solo el último se ejecuta.', 'Source, object and executable are three different files. Only the last one runs.'),
 );
 const error = timed(
 	say('Ahora `prinft` está mal escrito. Con C23, el compilador detiene el viaje.', 'Now `prinft` is misspelled. With C23, the compiler stops the journey.'),
 	say('El mensaje indica archivo, línea y columna: `4:5`. No se genera `programa.o`.', 'The message gives file, line and column: `4:5`. No `program.o` is produced.'),
-	say('En C89 era solo una advertencia y el error aparecía al enlazar: `undefined reference`.', 'In C89 it was only a warning and the error showed up when linking: `undefined reference`.'),
+	say('En C antiguo (C89) solo era una advertencia; el error salía al enlazar: `undefined reference`.', 'In old C (C89) it was only a warning; the error showed up when linking: `undefined reference`.'),
 );
 const warnings = timed(
-	say('El curso compila con `-Wall -Wextra -Wpedantic`: las advertencias se encienden.', 'The course compiles with `-Wall -Wextra -Wpedantic`: warnings turn on.'),
-	say('Una advertencia no detiene la compilación: el programa compila y falla después.', 'A warning does not stop compilation: the program builds and fails later.'),
-	say('Por eso se corrigen todas: una advertencia es un error que todavía no te mordió.', 'So you fix them all: a warning is a bug that has not bitten you yet.'),
+	say('Otro programa, con `-Wall -Wextra -Wpedantic`: dos avisos, en las líneas 5 y 4.', 'Another program, with `-Wall -Wextra -Wpedantic`: two warnings, on lines 5 and 4.'),
+	say('Una advertencia: `%d` recibe un `double`. El programa compila y falla después.', 'One warning: `%d` receives a `double`. The program builds and fails later.'),
+	say('La otra, una variable sin usar. Corrige ambas: usa `%f` y borra la variable.', 'The other one, an unused variable. Fix both: use `%f` and delete the variable.'),
 );
 
 export const script: AnimationScript = {
@@ -265,6 +265,9 @@ export const script: AnimationScript = {
 					{ at: 2400, do: 'type', el: 'tc-7', dur: 500 },
 					{ at: 2400, do: 'enter', el: 'say' },
 					{ at: 3300, do: 'move', el: 'hl', to: 'la-7', dur: 500 },
+					// The value of that `return` is the exit status.
+					{ at: 3900, do: 'type', el: 'tc-8', dur: 500 },
+					{ at: 4600, do: 'type', el: 'tc-9', dur: 200 },
 					// Pull back: the same file, three states, one line of stations.
 					{ at: run.start(1), do: 'camera', to: 'all', dur: 2600 },
 					{ at: run.start(1) + 600, do: 'flow', el: 'fl-1' },
@@ -291,7 +294,7 @@ export const script: AnimationScript = {
 				cues: seq(
 					// The previous build is cleared; the misspelled program starts over.
 					...exitAll(0, ['doc', 'say', 'run-on', 'k-src', 'k-obj', 'k-exe', 'fl-1', 'fl-2', 'fl-3', 'fl-4', 'fl-5', 'fl-lib', 'hl']),
-					...exitAll(0, ['tc-0', 'tc-1', 'tc-2', 'tc-3', 'tc-4', 'tc-5', 'tc-6', 'tc-7']),
+					...exitAll(0, ['tc-0', 'tc-1', 'tc-2', 'tc-3', 'tc-4', 'tc-5', 'tc-6', 'tc-7', 'tc-8', 'tc-9']),
 					{ at: 300, do: 'exit', el: 'ea', dur: 400 },
 					{ at: 500, do: 'move', el: 'doc', to: 'a-start', dur: 1 },
 					{ at: 500, do: 'exit', el: 'd-exe', dur: 1 },
@@ -342,25 +345,39 @@ export const script: AnimationScript = {
 			subtitles: warnings.list,
 			motion: {
 				cues: seq(
-					...exitAll(0, ['c89', 'c89-note', 'no-o', 'err']),
+					// The broken build is cleared and a second program takes the editor.
+					...exitAll(0, ['c89', 'c89-note', 'no-o', 'err', 'veil', 'cut', 'cc-x', 'd-bad', 'hx-b4', 'eb']),
+					...exitAll(0, ['td-0', 'td-1', 'td-2', 'td-3', 'td-4', 'td-5', 'td-6']),
 					shot(200, 'shot-lamp', 2000),
+					{ at: 500, do: 'enter', el: 'ec' },
+					{ at: 500, do: 'enter', el: 'd-pre' },
 					{ at: 600, do: 'enter', el: 'lamp' },
+					{ at: 800, do: 'type', el: 'te-0', dur: 900 },
 					{ at: 1400, do: 'enter', el: 'w-1' },
 					{ at: 1800, do: 'enter', el: 'w-2' },
 					{ at: 2200, do: 'enter', el: 'w-3' },
 					{ at: 2600, do: 'enter', el: 'w-4' },
 					{ at: 3100, do: 'enter', el: 'lamp-on', dur: 800 },
-					{ at: 3300, do: 'type', el: 'td-7', dur: 800 },
 					{ at: 3900, do: 'pulse', el: 'lamp-on' },
+					// Each message lands on the line that causes it, in the order gcc prints them.
+					{ at: warnings.start(1), do: 'enter', el: 'hx-c5' },
+					{ at: warnings.start(1) + 200, do: 'type', el: 'te-1', dur: 700 },
+					{ at: warnings.start(1) + 900, do: 'type', el: 'te-2', dur: 600 },
 					// A warning does not stop the line: the file still comes out.
-					{ at: warnings.start(1) + 200, do: 'enter', el: 'w-note' },
-					{ at: warnings.start(1) + 1200, do: 'pulse', el: 'w-note' },
+					{ at: warnings.start(1) + 1600, do: 'exit', el: 'd-pre', dur: 200 },
+					{ at: warnings.start(1) + 1700, do: 'enter', el: 'd-exe' },
+					{ at: warnings.start(1) + 1800, do: 'move', el: 'doc', to: 'a-run', dur: 1400 },
+					{ at: warnings.start(1) + 2400, do: 'enter', el: 'w-note' },
+					{ at: warnings.start(2), do: 'enter', el: 'hx-c4' },
+					{ at: warnings.start(2) + 200, do: 'type', el: 'te-3', dur: 700 },
+					{ at: warnings.start(2) + 900, do: 'type', el: 'te-4', dur: 400 },
 					// The camera pulls back to reveal the whole build line.
-					{ at: warnings.start(2), do: 'camera', to: 'all', dur: 3000 },
-					{ at: warnings.start(2) + 300, do: 'exit', el: 'w-note', dur: 400 },
-					{ at: warnings.start(2) + 600, do: 'flow', el: 'fl-1' },
-					{ at: warnings.start(2) + 600, do: 'flow', el: 'fl-2' },
-					{ at: warnings.start(2) + 2600, do: 'pulse', el: 'lamp-on' },
+					{ at: warnings.start(2) + 1500, do: 'camera', to: 'all', dur: 2600 },
+					{ at: warnings.start(2) + 1700, do: 'exit', el: 'w-note', dur: 400 },
+					{ at: warnings.start(2) + 2000, do: 'type', el: 'te-5', dur: 900 },
+					{ at: warnings.start(2) + 2100, do: 'flow', el: 'fl-1' },
+					{ at: warnings.start(2) + 2100, do: 'flow', el: 'fl-2' },
+					{ at: warnings.start(2) + 3500, do: 'pulse', el: 'lamp-on' },
 				),
 			},
 		},

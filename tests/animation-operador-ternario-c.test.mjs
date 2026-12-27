@@ -35,7 +35,7 @@ test('script is valid: six scenes played as motion steps on one canvas', () => {
 	);
 	assert.deepEqual(
 		script.steps.map((step) => step.id),
-		['parts', 'argument', 'lazy', 'ifelse', 'type', 'print', 'nested', 'recap'],
+		['parts', 'argument', 'lazy', 'ifelse', 'type', 'nested', 'precedence', 'recap'],
 	);
 	for (const step of script.steps) {
 		assert.equal(step.scene, 'ternary', `${step.id} plays on the single canvas`);
@@ -162,7 +162,7 @@ test('the English narration answers the same questions', () => {
 
 test('every fork shows its verdict first and then lights only the chosen branch', () => {
 	const all = script.steps.flatMap((step) => step.motion.cues);
-	for (const line of [5, 7, 9, 11, 13, 15, 16]) {
+	for (const line of [5, 7, 9, 11, 13, 15, 16, 18, 19]) {
 		assert.ok(idsOf(all, 'enter').includes(`cv-${line}`), `the condition of line ${line} gets a verdict`);
 		assert.ok(idsOf(all, 'draw').includes(`k-${line}`), `the chosen branch of line ${line} lights up`);
 		assert.ok(firstAt(all, 'enter', `cv-${line}`) !== undefined);
@@ -207,8 +207,7 @@ test('int and double give a double, and a nested chain groups right to left', ()
 	assert.deepEqual(stopsOf(type, 't-90d'), ['a-precio']);
 	assert.ok(firstAt(type, 'enter', 't-90d') >= firstAt(type, 'exit', 't-90'), '90 turns into 90.0');
 	assert.ok(idsOf(type, 'enter').includes('lb-type'));
-	const print = cuesOf('print');
-	assert.deepEqual(stopsOf(print, 't-c14c'), ['a-in14']);
+	assert.deepEqual(stopsOf(type, 't-c14c'), ['a-in14']);
 
 	const nested = cuesOf('nested');
 	assert.ok(firstAt(nested, 'draw', 'k-15') < firstAt(nested, 'draw', 'k-16'), 'the outer condition decides first');
@@ -220,16 +219,27 @@ test('int and double give a double, and a nested chain groups right to left', ()
 	assert.deepEqual(lastShot.to, ['shot-all']);
 });
 
+test('the precedence trap is shown next to its parenthesized form, with real values', async () => {
+	const component = await readFile(COMPONENT, 'utf8');
+	const cues = cuesOf('precedence');
+	for (const id of ['warn-18', 'gr-18', 'gr-19', 'v-mal', 'v-total']) assert.ok(idsOf(cues, 'enter').includes(id), `precedence shows ${id}`);
+	assert.ok(firstAt(cues, 'draw', 'k-18') < firstAt(cues, 'draw', 'k-19'));
+	assert.deepEqual(stopsOf(cues, 't-1500'), ['a-total']);
+	assert.ok(component.includes("{ id: 'v-mal', text: '500'"));
+	assert.ok(component.includes("{ id: 'v-total', text: '1500'"));
+	assert.match(narration('es'), /`\(base \+ conenvio\) \? 500 : 0` y da 500/);
+});
+
 test('every executed line runs on its editor line and lights its own module', () => {
 	const all = script.steps.flatMap((step) => step.motion.cues);
-	for (const line of [4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17]) {
+	for (const line of [4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21]) {
 		assert.ok(stopsOf(all, 'hl').includes(`ln-${line}`), `the bar reaches line ${line}`);
 		assert.ok(stopsOf(all, 'p').includes(`a-m${line}`), `the flow visits the module of line ${line}`);
 		assert.ok(idsOf(all, 'enter').includes(`m-${line}`), `module ${line} is built`);
 		assert.ok(idsOf(all, 'enter').includes(`on-${line}`), `module ${line} lights up`);
 	}
 	// Every print types its real output.
-	assert.deepEqual(idsOf(all, 'type'), ['o-6', 'o-7', 'o-14', 'o-15']);
+	assert.deepEqual(idsOf(all, 'type'), ['o-6', 'o-7', 'o-14', 'o-15', 'o-18']);
 });
 
 test('every scene and cue target exists in the component', async () => {
@@ -258,7 +268,7 @@ test('every scene and cue target exists in the component', async () => {
 test('the editor holds the program and the output the lesson teaches', async () => {
 	const component = await readFile(COMPONENT, 'utf8');
 	const program = component.split('const program = [')[1].split('].join')[0].trim().split('\n');
-	assert.equal(program.length, 18, 'the editor holds the 18 lines of the program');
+	assert.equal(program.length, 22, 'the editor holds the 22 lines of the program');
 	assert.match(component, /highlightCode\(program, 'c'\)/, 'the program uses C highlighting');
 	for (const fragment of [
 		"t('menor', 'smaller')",
@@ -277,6 +287,8 @@ test('the editor holds the program and the output the lesson teaches', async () 
 		'`    double ${names.price} = ${names.disc} ? 90 : 99.5;`,',
 		'`    printf("%s\\\\n", ${names.num} > 0 ? "${names.pos}"`,',
 		'`           : ${names.num} < 0 ? "${names.neg}" : "${names.zero}");`,',
+		'`    int mal = base + ${names.ship} ? 500 : 0;`,',
+		'`    int total = base + (${names.ship} ? 500 : 0);`,',
 	]) {
 		assert.ok(component.includes(fragment), `missing program fragment: ${fragment}`);
 	}
@@ -286,6 +298,7 @@ test('the editor holds the program and the output the lesson teaches', async () 
 		"{ id: 'o-7', row: 1, text: `${names.maxText}: 12` }",
 		"{ id: 'o-14', row: 2, text: '0 -1 90.0' }",
 		"{ id: 'o-15', row: 3, text: names.neg }",
+		"{ id: 'o-18', row: 4, text: '500 1500' }",
 	]) {
 		assert.ok(component.includes(out), `missing output ${out}`);
 	}
@@ -301,6 +314,7 @@ test('the editor holds the program and the output the lesson teaches', async () 
 		'${names.pos}': 'positivo',
 		'${names.neg}': 'negativo',
 		'${names.zero}': 'zero',
+		'${names.ship}': 'withShipping',
 	};
 	for (const line of program) {
 		let filled = line.trim().slice(1, -2).replaceAll('\\\\', '\\');

@@ -42,9 +42,34 @@ const names = {
 	age: t('edad', 'age'),
 	quantity: t('cantidad', 'quantity'),
 	height: t('altura', 'height'),
+	wheels: t('ruedas', 'wheels'),
+	initial: t('inicial', 'initial'),
 };
 
-type PageId = 'a' | 'c' | 'e' | 'f';
+/** The lesson's two-question program; page `h` is the same with the space before `%c`. */
+const charProgram = (spec: string, note: string) => [
+	'#include <stdio.h>',
+	'',
+	'int main(void) {',
+	`    int ${names.wheels} = 0;`,
+	`    char ${names.initial} = ' ';`,
+	'',
+	`    printf("${t('Cantidad de ruedas: ', 'Number of wheels: ')}");`,
+	`    if (scanf("%d", &${names.wheels}) != 1) {`,
+	'        return 1;',
+	'    }',
+	'',
+	`    printf("${t('Inicial de la marca: ', 'Brand initial: ')}");`,
+	`    if (scanf("${spec}", &${names.initial}) != 1) {   // ${note}`,
+	'        return 1;',
+	'    }',
+	'',
+	`    printf("${t('Ruedas: %d, inicial: %c', 'Wheels: %d, initial: %c')}\\n", ${names.wheels}, ${names.initial});`,
+	'    return 0;',
+	'}',
+];
+
+type PageId = 'a' | 'c' | 'e' | 'f' | 'g' | 'h';
 const programs: Record<PageId, { file: string; lines: string[] }> = {
 	a: {
 		file: t('edad.c', 'age.c'),
@@ -124,6 +149,8 @@ const programs: Record<PageId, { file: string; lines: string[] }> = {
 			'}',
 		],
 	},
+	g: { file: `${names.wheels}.c`, lines: charProgram('%c', t("lee el '\\n'", "reads the '\\n'")) },
+	h: { file: `${names.wheels}.c`, lines: charProgram(' %c', t("salta el '\\n'", "skips the '\\n'")) },
 };
 
 /** The tokenizer renders HTML spans; inside an SVG <text> they must be tspans. */
@@ -160,6 +187,15 @@ const consoleRows: { id: string; row: number; text: string }[] = [
 	},
 	{ id: 'out-d1', row: 0, text: t('Ingrese su edad: ', 'Enter your age: ') },
 	{ id: 'out-d2', row: 0, text: t('Ingrese su edad: Usted tiene 12 años', 'Enter your age: You are 12 years old') },
+	{ id: 'out-g1', row: 0, text: t('Cantidad de ruedas: ', 'Number of wheels: ') },
+	{ id: 'out-g2', row: 0, text: t('Cantidad de ruedas: Inicial de la marca: ', 'Number of wheels: Brand initial: ') },
+	{
+		// The "character" printed by `%c` is the newline itself, so nothing shows.
+		id: 'out-g3',
+		row: 0,
+		text: t('Cantidad de ruedas: Inicial de la marca: Ruedas: 4, inicial: ', 'Number of wheels: Brand initial: Wheels: 4, initial: '),
+	},
+	{ id: 'out-h1', row: 2, text: t('Cantidad de ruedas: Inicial de la marca: Ruedas: 4, inicial: M', 'Number of wheels: Brand initial: Wheels: 4, initial: M') },
 	{ id: 'out-e1', row: 0, text: '[   42]' },
 	{ id: 'out-e2', row: 1, text: '[42   ]' },
 	{ id: 'out-e3', row: 2, text: '[00042]' },
@@ -363,6 +399,36 @@ const districts: DistrictSpec[] = [
 		zone: [3, 6],
 	},
 	{
+		// `%c` takes the pending newline; `" %c"` skips it and reads the letter.
+		id: 'g',
+		page: 'g',
+		origin: { x: 550, y: 1330 },
+		tag: '" %c"',
+		points: {},
+		stations: [
+			{ key: '4', line: 4, at: [0, 0], kind: 'step' },
+			{ key: '8', line: 8, at: [1.2, 0], kind: 'fork' },
+			{ key: '13', line: 13, at: [2.4, 0], kind: 'fork' },
+			{ key: '17', line: 17, at: [3.6, 0], kind: 'step' },
+		],
+		rails: [['4', '8', '13', '17']],
+		runs: [
+			{ id: 'run-g-1', via: ['4', '8'] },
+			{ id: 'run-g-2', via: ['8', '13'] },
+			{ id: 'run-g-3', via: ['13', '17'] },
+		],
+		cells: [
+			{ id: 'c-g', name: names.wheels, at: [0, 1.15], values: [{ id: 'v-g0', text: '0', tone: 'flow' }, { id: 'v-g4', text: '4', tone: 'flow' }] },
+			{
+				id: 'c-gi',
+				name: names.initial,
+				at: [1.45, 1.15],
+				values: [{ id: 'v-gi0', text: "' '", tone: 'flow' }, { id: 'v-gin', text: "'\\n'", tone: 'magenta' }, { id: 'v-gim', text: "'M'", tone: 'flow' }],
+			},
+		],
+		lane: { slots: 4, tiles: tiles('g', ['4', '\\n', 'M', '\\n']) },
+	},
+	{
 		// printf: six lines, six specifiers, six strips of text.
 		id: 'e',
 		page: 'e',
@@ -520,10 +586,11 @@ const focus = (id: string, point: Point, s: number) => shotRect(id, point.x, poi
 const shots = [
 	...districts.map((d) => fitShot(`shot-${d.id}`, [plateBox(d.id)])),
 	// The cell, the front of the buffer and the `scanf` module in one frame.
-	...['a', 'b', 'c', 'd', 'f'].map((id) => focus(`shot-${id}-buf`, iso(district(id).origin, 1.85, 0.95, FLOOR), 1.7)),
+	...['a', 'b', 'c', 'd', 'f', 'g'].map((id) => focus(`shot-${id}-buf`, iso(district(id).origin, 1.85, 0.95, FLOOR), 1.7)),
 	fitShot(
 		'shot-all',
-		districts.map((d) => plateBox(d.id)),
+		// The `%c` run leaves before the map: with it the pull-back would not fit the camera.
+		districts.filter((d) => d.id !== 'g').map((d) => plateBox(d.id)),
 		1,
 	),
 ];
@@ -566,6 +633,9 @@ const chips: Chip[] = [
 	{ id: 'q-d7', text: `1 != 1 → ${falseText}`, x: top('d7').x, y: top('d7').y - 30, align: 'middle', tone: 'violet', mono: true },
 	{ id: 'left-d', text: t('abc quedó pendiente', 'abc is still pending'), x: slotTop('d', 4).x, y: slotTop('d', 4).y + 32, align: 'middle', tone: 'magenta' },
 	{ id: 'skip-d8', text: t('se salta', 'skipped'), x: top('d8').x + 18, y: top('d8').y - 30, align: 'start', tone: 'plain', icon: 'x' },
+	// %c after %d
+	{ id: 'took-g', text: t("%c tomó el '\\n'", "%c took the '\\n'"), x: slotTop('g', 2).x, y: slotTop('g', 2).y + 44, align: 'middle', tone: 'magenta', mono: true, icon: 'x' },
+	{ id: 'skip-g', text: t("\" %c\" descarta el '\\n'", "\" %c\" discards the '\\n'"), x: slotTop('g', 2).x, y: slotTop('g', 2).y + 44, align: 'middle', tone: 'violet', mono: true },
 	// double
 	{ id: 'lf-scan', text: t('scanf: double → %lf', 'scanf: double → %lf'), x: top('f7').x, y: top('f7').y - 56, align: 'middle', tone: 'violet', mono: true },
 	{ id: 'lf-wrong', text: t('%f escribe un float', '%f writes a float'), x: cellTop('f').x - 8, y: cellTop('f').y - 46, align: 'middle', tone: 'magenta', mono: true, icon: 'x' },

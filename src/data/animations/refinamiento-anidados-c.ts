@@ -444,6 +444,8 @@ export const script: AnimationScript = {
 					{ at: found.start(1) + 2400, do: 'enter', el: 'on-f15' },
 					{ at: found.start(1) + 2600, do: 'enter', el: 'lb-break' },
 					// The outer condition reads the flag and ends the outer loop too.
+					// After break, the outer i++ runs before the condition is checked.
+					...swap(found.start(2), 'iv-6', 'iv-7'),
 					...runTo(found.start(2), 'f9', 9, 800),
 					{ at: found.start(2) + 800, do: 'enter', el: 'on-f9' },
 					{ at: found.start(2) + 900, do: 'enter', el: 'lb-gate' },
