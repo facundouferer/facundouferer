@@ -30,7 +30,7 @@ const OUTPUT_LABEL = /^\**(Salida|Output|Resultado|Result):?\**:?$/;
 const firstCommand = (names, args = ['--version']) =>
 	names.find((name) => spawnSync(name, args, { stdio: 'ignore' }).status === 0) ?? null;
 
-function run(command, args, { input = '', ...options } = {}) {
+export function run(command, args, { input = '', ...options } = {}) {
 	return new Promise((done) => {
 		const child = spawn(command, args, { timeout: 120_000, ...options });
 		let stdout = '';
