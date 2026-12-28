@@ -1,9 +1,12 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
+import { triviaBanks } from '../src/data/trivia/index.ts';
 
 const read = (path) => readFile(new URL(`../${path}`, import.meta.url), 'utf8');
 const MIGRATION = 'supabase/migrations/20261219000000_trivia_stats.sql';
+// Extends the allowed courses; the rest of the schema stays as in MIGRATION.
+const COURSES_MIGRATION = 'supabase/migrations/20261227000000_trivia_new_courses.sql';
 
 test('trivia_stats is keyed by user and course with sane checks', async () => {
 	const sql = await read(MIGRATION);
@@ -13,6 +16,25 @@ test('trivia_stats is keyed by user and course with sane checks', async () => {
 	assert.match(sql, /course in \('c', 'git', 'java', 'javascript'\)/);
 	assert.match(sql, /check \(correct <= answered\)/i);
 	assert.match(sql, /check \(best_streak <= answered\)/i);
+});
+
+test('the latest migration allows exactly the courses that have a trivia bank', async () => {
+	const sql = await read(COURSES_MIGRATION);
+	const lists = [...sql.matchAll(/course (?:not )?in \(([^)]*)\)/g)].map((match) => [...match[1].matchAll(/'([^']+)'/g)].map((item) => item[1]));
+	assert.equal(lists.length, 2, 'table check and record_trivia_game()');
+	for (const list of lists) assert.deepEqual(list.sort(), Object.keys(triviaBanks).sort());
+	assert.match(sql, /drop constraint if exists trivia_stats_course_check/i);
+});
+
+test('the courses migration changes nothing but the course list of record_trivia_game', async () => {
+	const definition = (sql) =>
+		sql
+			.match(/create or replace function public\.record_trivia_game[\s\S]*?to authenticated;/i)[0]
+			.replace(/p_course not in \([^)]*\)/, 'p_course not in (...)');
+	const [original, extended] = [await read(MIGRATION), await read(COURSES_MIGRATION)];
+	assert.equal(definition(extended), definition(original));
+	const code = extended.replace(/^--.*$/gm, '');
+	assert.doesNotMatch(code, /create policy|drop policy|row level security|on public\.trivia_stats to|get_trivia_ranking/i);
 });
 
 test('RLS limits reads to the owner and no direct writes are granted', async () => {
