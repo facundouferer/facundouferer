@@ -28,7 +28,7 @@ type TriviaQuestionBase = {
 	prompt: TriviaLocale;
 	/** Optional code snippet shown under the prompt; language-neutral (identifiers stay as in the lesson). */
 	code?: string;
-	/** Syntax hint for the snippet: 'c' | 'java' | 'javascript' | 'bash' | 'text'. */
+	/** Syntax hint for the snippet: the course fence language, 'bash' or 'text'. */
 	codeLanguage?: string;
 	/** Short explanation shown after answering. */
 	explanation: TriviaLocale;
@@ -49,7 +49,7 @@ export type TriviaTrueFalse = TriviaQuestionBase & {
 export type TriviaQuestion = TriviaSingleChoice | TriviaTrueFalse;
 
 export type TriviaBank = {
-	/** Course slug, equal to the `course` field of lessons (c, git, java, javascript). */
+	/** Course slug, equal to the `course` field of lessons (c, python, sql, ...). */
 	course: string;
 	categories: TriviaCategory[];
 	questions: TriviaQuestion[];
