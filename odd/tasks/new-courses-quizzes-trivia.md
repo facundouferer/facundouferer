@@ -33,7 +33,7 @@ Branch: `feat/new-courses-quizzes-trivia` (from `feat/new-language-courses`) · 
 - **T2** Python quizzes and trivia (S1, S2, S5-S7) · delegated: parallel units · done (149 questions per locale, 112 trivia questions; 241 snippets run, 0 failed; 14 projects)
 - **T3** SQL quizzes and trivia (S1, S2, S5-S7) · delegated: parallel units · done (157 questions per locale, 113 trivia questions; 194 snippets run, 0 failed; 14 projects)
 - **T4** TypeScript quizzes and trivia (S1, S2, S5-S7) · delegated: parallel units · done (237 snippets run, 0 failed; 110 trivia questions; 12 projects)
-- **T5** C# quizzes and trivia (S1, S2, S5-S7) · delegated: parallel units · in progress
+- **T5** C# quizzes and trivia (S1, S2, S5-S7) · delegated: parallel units · done (156 questions per locale, 112 trivia questions; 262 snippets run, 0 failed; 14 projects)
 - **T6** C++ quizzes and trivia (S1, S2, S5-S7) · delegated: parallel units · in progress
 - **T9** Projects of the five courses (S10, S6, S7) · delegated: same writer per course, after its quizzes and trivia · in progress
 - **T7** Trivia stats migration (S3, S4) · inline · done (run twice on an in-memory PostgreSQL, PGlite: the five courses are accepted, unknown ones, replays, direct inserts and anonymous calls are still rejected)
