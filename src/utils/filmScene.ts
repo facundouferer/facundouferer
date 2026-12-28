@@ -61,6 +61,9 @@ export const pillWidth = (text: string) => Math.max(44, Math.round(text.length *
 export const chipWidth = (item: ChipItem, lang: 'es' | 'en') =>
 	Math.round(Math.max(...item.lines.map((text) => textIn(text, lang).length)) * (item.mono ? 7.7 : 7) + 30);
 
+/** Front texts are line numbers (or one symbol); words do not fit on that edge and go below, as a label. */
+export const isLineNumber = (text: string) => /^([\d\s·,–-]+|.)$/.test(text);
+
 export const tableRowH = (item: TableItem) => item.rowH ?? 26;
 export const tableWidth = (item: TableItem) => item.cols.reduce((sum, width) => sum + width, 0);
 
@@ -84,14 +87,19 @@ export const shotRect = (shot: Shot) => ({
 	h: round(720 / shot.zoom),
 });
 
-/** Where things stop when they move to `a-<id>`: behind the text of a box, left of a table row, or on the item. */
+/** Where things stop when they move to `a-<id>`: behind the text of a box (beside it when the box has a name), left of a table row, or on the item. */
 function itemAnchors(item: SceneItem): (Point & { id: string })[] {
 	if (item.kind === 'track') return [];
 	if (item.kind === 'table') {
 		const h = tableRowH(item);
 		return item.rows.map((_, row) => ({ id: `a-${item.id}-r${row}`, x: item.x - 16, y: item.y + h * (row + 1.5) }));
 	}
-	return [{ id: `a-${item.id}`, x: item.x, y: item.kind === 'box' ? item.y - boxSize(item).d - 5 : item.y }];
+	if (item.kind === 'box') {
+		const { w, d } = boxSize(item);
+		// A named box has its name above: things stop at its left corner instead.
+		return [{ id: `a-${item.id}`, ...(item.name ? { x: item.x - w - 6, y: item.y } : { x: item.x, y: item.y - d - 5 }) }];
+	}
+	return [{ id: `a-${item.id}`, x: item.x, y: item.y }];
 }
 
 export function filmAnchors(film: Film) {

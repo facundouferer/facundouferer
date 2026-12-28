@@ -33,6 +33,12 @@ async function lessonText(course, slug) {
 
 const allItems = (items) => items.flatMap((item) => (item.kind === 'group' ? [item, ...allItems(item.items)] : [item]));
 
+/** SQL ignores line breaks, so its long lines may be wrapped to fit the editor. */
+const isExcerpt = (lesson = '', source, course) => {
+	const text = (value) => (course === 'sql' ? value.replace(/\s+/g, '') : value);
+	return text(lesson).includes(text(source));
+};
+
 /** Everything wrong with a film, as readable sentences. An empty list means it can ship. */
 export async function filmProblems(film) {
 	const problems = [];
@@ -80,7 +86,7 @@ export async function filmProblems(film) {
 	const lesson = await lessonText(film.course, film.lesson);
 	film.programs.forEach((program, index) => {
 		for (const lang of LANGS) {
-			if (!lesson[lang]?.includes(program.source[lang])) say(`program ${index + 1} (${lang}) is not a contiguous excerpt of the lesson`);
+			if (!isExcerpt(lesson[lang], program.source[lang], film.course)) say(`program ${index + 1} (${lang}) is not a contiguous excerpt of the lesson`);
 			const lines = program.source[lang].split('\n');
 			if (lines.length > EDITOR.maxLines) say(`program ${index + 1} (${lang}) has ${lines.length} lines, more than ${EDITOR.maxLines}`);
 			lines.forEach((text, i) => {

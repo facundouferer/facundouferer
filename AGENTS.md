@@ -649,7 +649,8 @@ file. Reference film: `src/data/films/python/bucles.ts`.
   and y 20 to 700; a shot at zoom `z` shows 644/z by 680/z around its point. Give the camera
   a reason to move: put each part of the system in its own zone, frame it at zoom 1.2 to 1.6
   and pull back with `wide` at the end. Items are drawn in order, so tracks go first.
-- **Items.** `box` (module, variable or value holder; `front` shows its editor line and
+- **Items.** `box` (module, variable or value holder; `front` shows its editor line, words go
+  in `label`, and
   `values` are contents that replace each other with `swap`), `track`, `table` (rows and
   marks are separate elements), `chip` (floating note), `text`, `gate`, `orb`, `icon`
   (Lucide path data), `shape` (free path) and `group` (several items that act as one). Set
@@ -661,14 +662,18 @@ file. Reference film: `src/data/films/python/bucles.ts`.
   takes the flow particle to the module that owns the line. Elements start hidden, except
   the first program (`ed`, `file`); the bar is `hl` and the particle `fx`.
 - **Code.** `programs` are contiguous excerpts of the lesson, verbatim in each language, up to 22
-  lines of 65 columns, with the same line numbers in both languages.
+  lines of 65 columns, with the same line numbers in both languages. SQL may wrap a long line, so
+  show whole statements instead of fragments that start halfway.
 - **Check it.** `FILM=<course>/<lesson> node --test tests/films.test.mjs` lists everything wrong:
   length (90 to 120 s), captions, code that is not in the lesson, texts that do not fit, items
   off screen, ids that do not exist, elements that leave while hidden, thumbnail colors.
 - **Look at it.** `node scripts/review-film.mjs <lesson>-<course> --out <dir>` needs a dev server
   (`--base http://localhost:4322`). It freezes every step twice, writes contact sheets and lists
   texts that overlap, are covered or are cut. Read the sheets: the script cannot tell
-  whether the picture explains the lesson.
+  whether the picture explains the lesson. `--overview` writes one sheet per film, handy to
+  look at many.
+- **Light and names.** `a-<id>` stops the light above a box, or at its left corner when the box
+  has a `name`. If a chip rests above a box without a name, leave about 30 units between them.
 
 Where this renders:
 

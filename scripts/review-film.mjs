@@ -3,7 +3,9 @@
 // player in headless Chrome, freezes every step at two moments (while things move and at
 // the end), writes contact sheets, and lists texts that overlap, are covered or are cut.
 //
-//   node scripts/review-film.mjs bucles-python joins-sql --out <dir> [--lang es,en]
+//   node scripts/review-film.mjs bucles-python joins-sql --out <dir> [--lang es,en] [--overview]
+//
+// `--overview` writes one sheet per film with the last frame of every step.
 //
 // It needs a running dev server: --base http://localhost:4322 by default. `--path` sets
 // the page template, `/animaciones/{slug}` by default (English adds `/en`, unless the
@@ -19,6 +21,7 @@ const option = (name, fallback) => {
 	return index < 0 ? fallback : args.splice(index, 2)[1];
 };
 const out = resolve(option('out', join(tmpdir(), 'film-review')));
+const overview = args.includes('--overview') && !!args.splice(args.indexOf('--overview'), 1);
 const langs = option('lang', 'es,en').split(',');
 const base = option('base', 'http://localhost:4322');
 const path = option('path', '/animaciones/{slug}');
@@ -120,16 +123,27 @@ function inspect(part) {
 		if (box.left < frame.left - 1 || box.right > frame.right + 1 || box.top < frame.top - 1 || box.bottom > frame.bottom + 1) problems.add(`cut by the frame: "${item.text}" (${item.id})`);
 		// Painted over by something that is not part of the same element?
 		if (item.inCamera) {
-			const hits = [0.15, 0.5, 0.85].filter((at) => {
+			const hits = Array.from({ length: 13 }, (_, i) => 0.04 + i * 0.077).filter((at) => {
 				const top = document.elementsFromPoint(box.left + box.width * at, box.top + box.height / 2).find((el) => {
 					if (!svg.contains(el) || el.closest('[data-el="fx"]') || !visible(el)) return false;
 					const style = getComputedStyle(el);
-					return el === item.el || (el.tagName !== 'text' && style.fill !== 'none' && Number(style.fillOpacity) > 0.5);
+					if (el === item.el) return true;
+					const filled = style.fill !== 'none' && Number(style.fillOpacity) > 0.5;
+					const stroked = style.stroke !== 'none' && Number(style.strokeOpacity) > 0.2;
+					return el.tagName !== 'text' && (filled || stroked);
 				});
 				return top && top !== item.el && !item.el.contains(top) && item.el.compareDocumentPosition(top) & Node.DOCUMENT_POSITION_FOLLOWING;
 			});
 			if (hits.length) problems.add(`covered: "${item.text}" (${item.id})`);
 		}
+	}
+	// The light of the flow must rest beside a text, not on it.
+	const light = svg.querySelector('.lf-fx-core');
+	if (part > 0.9 && light && visible(light)) {
+		const spot = light.getBoundingClientRect();
+		const near = spot.width * 0.9;
+		for (const { box, id, text, inCamera } of texts)
+			if (inCamera && spot.right + near > box.left && spot.left - near < box.right && spot.bottom + near > box.top + 3 && spot.top - near < box.bottom - 3) problems.add(`light on the text: "${text}" (${id})`);
 	}
 	for (let i = 0; i < texts.length; i += 1) {
 		for (let j = i + 1; j < texts.length; j += 1) {
@@ -152,12 +166,13 @@ function inspect(part) {
 }
 
 const MOMENTS = [0.45, 0.999];
-const SHEET = 4;
+const COLUMNS = overview ? 3 : 2;
+const SHEET = overview ? 9 : 4;
 let found = 0;
 
 try {
 	const tab = await openTab(1400, 1000);
-	const board = await openTab(1600, 960);
+	const board = await openTab(overview ? 1950 : 1600, overview ? 1170 : 960);
 	for (const slug of slugs) {
 		for (const lang of langs) {
 			const url =
@@ -185,6 +200,10 @@ try {
 					info = await tab.evaluate(`(${inspect})(${moment})`);
 					// Two frames so the paused state is painted.
 					await tab.evaluate('new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(() => done(true))))');
+					if (overview && moment < 0.9) {
+						for (const problem of info.problems) seen.add(`mid: ${problem}`);
+						continue;
+					}
 					const { data } = await tab.call('Page.captureScreenshot', { format: 'jpeg', quality: 88, clip: { ...info.clip, scale: 1 } });
 					shots.push({ data, label: `${step + 1}. ${info.title} (${Math.round(moment * 100)} %)` });
 					for (const problem of info.problems) seen.add(`${moment < 0.9 ? 'mid' : 'end'}: ${problem}`);
@@ -195,7 +214,7 @@ try {
 			}
 			for (let sheet = 0; sheet * SHEET < shots.length; sheet += 1) {
 				const cells = shots.slice(sheet * SHEET, (sheet + 1) * SHEET);
-				const html = `<body style="margin:0;background:#000;display:grid;grid-template-columns:1fr 1fr;gap:6px;font:14px sans-serif;color:#fff">${cells
+				const html = `<body style="margin:0;background:#000;display:grid;grid-template-columns:repeat(${COLUMNS},1fr);gap:6px;font:14px sans-serif;color:#fff">${cells
 					.map((cell) => `<div><img style="width:100%;display:block" src="data:image/jpeg;base64,${cell.data}"><div style="padding:3px 8px">${cell.label}</div></div>`)
 					.join('')}</body>`;
 				await board.evaluate(`document.open(); document.write(${JSON.stringify(html)}); document.close(); Promise.all([...document.images].map((image) => image.decode())).then(() => true)`);
@@ -214,3 +233,6 @@ try {
 	await rm(profile, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 });
 }
 console.log(found ? `\n${found} possible problems` : '\nNo text problems found');
+
+// Chrome helpers can keep the error pipe open after the browser is gone.
+process.exit(0);
