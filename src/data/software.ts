@@ -123,6 +123,86 @@ export const SOFTWARE_CATALOG: readonly SoftwareProduct[] = [
 		articleSlug: 'markdownly-trabajar-con-ia-sin-ide',
 		published: true,
 	},
+	{
+		slug: 'ceriusblack',
+		name: 'Ceriusblack',
+		version: '0.1.0',
+		category: {
+			es: 'Escritorio · Educación',
+			en: 'Desktop · Education',
+		},
+		tagline: {
+			es: 'Aplicación de escritorio para aprender C y C++ viendo el código en acción.',
+			en: 'Desktop app for learning C and C++ by seeing the code in action.',
+		},
+		description: {
+			es: 'Escribe código, mira su diagrama de flujo al instante y ejecuta el programa en la misma ventana. Funciona sin internet, en español y en inglés.',
+			en: 'Write code, see its flowchart instantly, and run the program in the same window. It works offline, in Spanish and English.',
+		},
+		longDescription: {
+			es: 'Ceriusblack es una aplicación de escritorio para aprender C y C++, construida con Rust y Tauri v2. Reúne el editor, el diagrama de flujo del programa y la consola en una sola ventana, y suma un simulador que avanza y retrocede paso a paso, un constructor por bloques y un curso integrado. Para ejecutar programas necesita Clang; el diagrama, el simulador, los bloques y el curso funcionan sin él. Los instaladores de esta primera versión no están firmados, por lo que Windows o macOS pueden mostrar una advertencia al abrirlos.',
+			en: 'Ceriusblack is a desktop app for learning C and C++, built with Rust and Tauri v2. It brings the editor, the program flowchart, and the console together in one window, and adds a simulator that steps forwards and backwards, a block builder, and a built-in course. Running programs requires Clang; the flowchart, simulator, blocks, and course work without it. The installers of this first version are not signed, so Windows or macOS may show a warning when opening them.',
+		},
+		platforms: ['macOS', 'Windows', 'Linux'],
+		techStack: ['Rust', 'Tauri v2', 'JavaScript', 'Clang'],
+		highlights: {
+			es: [
+				'Diagrama de flujo que se genera a partir del código: al seleccionar un bloque se marcan sus líneas.',
+				'Ejecución real de programas en C17 y C++20 con Clang, con entrada de datos desde la misma ventana.',
+				'Simulador paso a paso que avanza y retrocede, con las variables y la memoria a la vista.',
+				'Constructor por bloques que genera el código en C o C++.',
+				'Vistas del programa en pseudocódigo, diagramas y llamadas, con exportación a SVG, PNG y PDF.',
+				'Curso integrado de 14 lecciones, con desafíos, algoritmos animados y glosario.',
+			],
+			en: [
+				'Flowchart generated from the code: selecting a block highlights its lines.',
+				'Real execution of C17 and C++20 programs with Clang, with data input in the same window.',
+				'Step-by-step simulator that moves forwards and backwards, with variables and memory in view.',
+				'Block builder that generates the C or C++ code.',
+				'Program views as pseudocode, diagrams, and calls, with export to SVG, PNG, and PDF.',
+				'Built-in course with 14 lessons, challenges, animated algorithms, and a glossary.',
+			],
+		},
+		repoUrl: 'https://github.com/facundouferer/Ceriusblack',
+		releasesUrl: 'https://github.com/facundouferer/Ceriusblack/releases',
+		icon: '/img/software/ceriusblack-icon.png',
+		screenshots: [
+			{
+				src: '/img/software/ceriusblack/01-principal.png',
+				alt: {
+					es: 'Ventana principal de Ceriusblack con código en C, su diagrama de flujo y la consola',
+					en: 'Ceriusblack main window with C code, its flowchart, and the console',
+				},
+				caption: {
+					es: 'Ventana principal: el código a la izquierda, su diagrama de flujo a la derecha y la consola abajo.',
+					en: 'Main window: the code on the left, its flowchart on the right, and the console below.',
+				},
+			},
+			{
+				src: '/img/software/ceriusblack/02-simulador.png',
+				alt: {
+					es: 'Simulador paso a paso con la línea actual, su bloque en el diagrama y los punteros en la memoria',
+					en: 'Step-by-step simulator with the current line, its flowchart block, and pointers in memory',
+				},
+				caption: {
+					es: 'Paso a paso: la línea actual, su bloque en el diagrama y los punteros en la memoria.',
+					en: 'Step by step: the current line, its flowchart block, and the pointers in memory.',
+				},
+			},
+			{
+				src: '/img/software/ceriusblack/03-bloques.png',
+				alt: {
+					es: 'Constructor por bloques con un bucle, una condición y el código C generado',
+					en: 'Block builder with a loop, a condition, and the generated C code',
+				},
+				caption: {
+					es: 'Constructor por bloques: un bucle con una condición y el código C generado.',
+					en: 'Block builder: a loop with a condition and the generated C code.',
+				},
+			},
+		],
+		published: true,
+	},
 ] as const;
 
 export function getPublishedSoftware(): readonly SoftwareProduct[] {
