@@ -157,6 +157,7 @@ test('activity detail page renders prompt/option/explanation text through the sa
 	assert.match(content, /renderInlineCode\(question\.prompt\)/);
 	assert.match(content, /renderInlineCode\(option\.text\)/);
 	assert.match(content, /renderInlineCode\(question\.explanation\)/);
+	for (const item of ['objective', 'requirement', 'challenge', 'tip']) assert.ok(content.includes(`renderInlineCode(${item})`), item);
 });
 
 // --- options layout: stacked, not cramped inline ----------------------------
