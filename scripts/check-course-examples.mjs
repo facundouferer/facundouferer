@@ -67,11 +67,29 @@ export const COURSES = {
 	typescript: {
 		fence: 'typescript',
 		tool: () => (spawnSync('node', [TSC, '--version'], { stdio: 'ignore' }).status === 0 ? 'node' : null),
-		run: async (block, dir) => {
-			writeFileSync(join(dir, 'package.json'), '{"type":"module"}');
-			writeFileSync(join(dir, 'main.ts'), `${block.code}\n`);
-			const types = await run('node', [TSC, '--noEmit', '--strict', '--noUncheckedIndexedAccess', '--erasableSyntaxOnly', '--moduleDetection', 'force', '--target', 'es2024', '--lib', 'es2024,dom,dom.iterable', '--module', 'nodenext', 'main.ts'], { cwd: dir });
-			if (types.status !== 0 || block.compile) return types;
+		// One compiler run for all the blocks: starting tsc per block takes minutes.
+		// Returns the type errors by block directory.
+		prepare: async (entries, root) => {
+			writeFileSync(join(root, 'package.json'), '{"type":"module"}');
+			for (const { block, dir } of entries) {
+				mkdirSync(dir, { recursive: true });
+				writeFileSync(join(dir, 'main.ts'), `${block.code}\n`);
+			}
+			const compilerOptions = { noEmit: true, strict: true, noUncheckedIndexedAccess: true, erasableSyntaxOnly: true, moduleDetection: 'force', target: 'es2024', lib: ['es2024', 'dom', 'dom.iterable'], module: 'nodenext', types: [] };
+			writeFileSync(join(root, 'tsconfig.json'), JSON.stringify({ compilerOptions, include: ['*/main.ts'] }));
+			const { status, stdout, stderr } = await run('node', [TSC, '--pretty', 'false'], { cwd: root });
+			const errors = new Map();
+			let current = null;
+			for (const line of stdout.split('\n')) {
+				current = line.match(/^([^/\s]+)\/main\.ts\(/)?.[1] ?? (/^\s/.test(line) ? current : null);
+				if (current) errors.set(join(root, current), `${errors.get(join(root, current)) ?? ''}${line}\n`);
+			}
+			if (status !== 0 && errors.size === 0) throw new Error(`tsc failed:\n${stdout}${stderr}`);
+			return errors;
+		},
+		run: (block, dir, _tool, errors) => {
+			if (errors.has(dir)) return { status: 1, stdout: errors.get(dir), stderr: '' };
+			if (block.compile) return { status: 0, stdout: '', stderr: '' };
 			return run('node', ['--no-warnings', 'main.ts'], { cwd: dir, input: block.stdin });
 		},
 	},
@@ -157,7 +175,7 @@ export async function checkFiles(course, files) {
 	const checkBlock = async (file, block, dir) => {
 		mkdirSync(dir, { recursive: true });
 		checked++;
-		const result = await config.run(block, dir, tool);
+		const result = await config.run(block, dir, tool, prepared);
 		if (result.status !== 0) {
 			failures.push({ file, line: block.line, output: `${result.stdout}\n${result.stderr}`.trim() });
 		} else if (!block.compile && block.expected !== null && comparable(result.stdout) !== comparable(block.expected)) {
@@ -165,6 +183,8 @@ export async function checkFiles(course, files) {
 		}
 	};
 	const jobs = [];
+	const entries = [];
+	let prepared;
 	files.forEach((file, index) => {
 		const blocks = extractBlocks(readFileSync(file, 'utf8'), config).filter((block) => !block.skip);
 		if (config.sequential) {
@@ -172,10 +192,15 @@ export async function checkFiles(course, files) {
 				for (const block of blocks) await checkBlock(file, block, join(root, `f${index}`));
 			});
 		} else {
-			blocks.forEach((block) => jobs.push(() => checkBlock(file, block, join(root, `f${index}-${block.line}`))));
+			for (const block of blocks) {
+				const dir = join(root, `f${index}-${block.line}`);
+				entries.push({ block, dir });
+				jobs.push(() => checkBlock(file, block, dir));
+			}
 		}
 	});
 	try {
+		prepared = await config.prepare?.(entries, root);
 		const worker = async () => {
 			for (let job = jobs.shift(); job; job = jobs.shift()) await job();
 		};
