@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { access, readFile } from 'node:fs/promises';
+import { getPublishedSoftware, getSoftwareBySlug } from '../src/data/software.ts';
 
 test('NAVIGATION includes Software in both Spanish and English', async () => {
 	const content = await readFile('src/config/site.ts', 'utf8');
@@ -59,4 +60,23 @@ test('Markdownly is also listed in projects with its image assets', async () => 
 		access('public/img/projects/markdownly.png'),
 		access('public/img/articles/markdownly.png'),
 	]);
+});
+
+test('Ceriusblack is published with its links and complete texts in both languages', () => {
+	const product = getSoftwareBySlug('ceriusblack');
+	assert.ok(product, 'ceriusblack should be in the catalog');
+	assert.equal(product.repoUrl, 'https://github.com/facundouferer/Ceriusblack');
+	assert.equal(product.releasesUrl, 'https://github.com/facundouferer/Ceriusblack/releases');
+	assert.deepEqual(product.platforms, ['macOS', 'Windows', 'Linux']);
+	assert.equal(product.highlights.es.length, product.highlights.en.length);
+	for (const lang of ['es', 'en']) {
+		assert.match(product.longDescription[lang], /Clang/, `${lang} should say that running programs needs Clang`);
+	}
+});
+
+test('every image of the published software exists', async () => {
+	for (const product of getPublishedSoftware()) {
+		const images = [product.logo, product.icon, ...(product.screenshots ?? []).map((shot) => shot.src)];
+		await Promise.all(images.filter(Boolean).map((src) => access(`public${src}`)));
+	}
 });
