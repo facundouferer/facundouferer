@@ -25,8 +25,8 @@ test('LessonsList accepts roadmap prop and renders tree-folder structure in side
 	assert.match(content, /tree-item-link--active/);
 });
 
-test('all 4 courses declare a roadmap in their index.md', async () => {
-	for (const course of ['git', 'javascript', 'c', 'java']) {
+test('every course declares a roadmap in their index.md', async () => {
+	for (const course of ['git', 'javascript', 'c', 'java', 'cpp', 'csharp', 'python', 'sql', 'typescript']) {
 		const file = `src/content/courses/${course}/index.md`;
 		const content = await readFile(file, 'utf8');
 		assert.match(content, /\nroadmap:\s*\n/, `${file} must declare roadmap in frontmatter`);
