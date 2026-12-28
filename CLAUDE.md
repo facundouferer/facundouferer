@@ -110,6 +110,13 @@ Style and treatment (this is the approved exception to the Organic palette, see
   Spanish (no voseo) with precise vocabulary, plus English. Identifiers and string
   literals are localized like the lesson does. Clarity beats spectacle.
 
+**Films as data (use this for new films).** The films of the Python, SQL, TypeScript,
+C# and C++ courses share one component: a film is a single file,
+`src/data/films/<course>/<lesson>.ts`, with its code, scene items, camera shots and
+cues. Copy `src/data/films/python/bucles.ts`; `AGENTS.md` §Films as data has the
+recipe and the commands that check and photograph it. Everything above about the
+story, palette, metaphor, camera and narration still applies.
+
 Engine gotchas already paid for: the player resets `transform` on `data-el`
 elements, so place them with an inner group; camera and `move` targets must be
 anchors, not elements that travel; after an `exit`, show an element again only

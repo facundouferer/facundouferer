@@ -636,6 +636,40 @@ An animation is made of three parts:
   progress animations and turns motion cues into instant state changes at their
   scheduled time.
 
+##### Films as data (`src/data/films`)
+
+Every lesson of the Python, SQL, TypeScript, C# and C++ courses has a film written as
+data. One file per film, `src/data/films/<course>/<lesson>.ts`, exports `film: Film`
+(types in `src/data/films/types.ts`); `src/components/films/LessonFilm.astro` draws all of
+them, `src/data/films/index.ts` lists them, and the catalog and both detail pages read
+that list. Only the thumbnail `public/img/animations/<lesson>-<course>.svg` is a separate
+file. Reference film: `src/data/films/python/bucles.ts`.
+
+- **World.** Scene coordinates are canvas units. At zoom 1 the viewport shows x 318 to 962
+  and y 20 to 700; a shot at zoom `z` shows 644/z by 680/z around its point. Give the camera
+  a reason to move: put each part of the system in its own zone, frame it at zoom 1.2 to 1.6
+  and pull back with `wide` at the end. Items are drawn in order, so tracks go first.
+- **Items.** `box` (module, variable or value holder; `front` shows its editor line and
+  `values` are contents that replace each other with `swap`), `track`, `table` (rows and
+  marks are separate elements), `chip` (floating note), `text`, `gate`, `orb`, `icon`
+  (Lucide path data), `shape` (free path) and `group` (several items that act as one). Set
+  `travels: true` on whatever receives `move` cues. Tones carry meaning: `flow` the normal
+  course, `magenta` the problem, `violet` what resolves it, `steel` machinery, `ghost`
+  something absent.
+- **Cues.** Written with the helpers of `src/data/films/kit.ts` inside `step({ captions, cues })`,
+  relative to `at(i)`, the start of caption `i`. `run(at, line, item)` slides the editor bar and
+  takes the flow particle to the module that owns the line. Elements start hidden, except
+  the first program (`ed`, `file`); the bar is `hl` and the particle `fx`.
+- **Code.** `programs` are contiguous excerpts of the lesson, verbatim in each language, up to 22
+  lines of 65 columns, with the same line numbers in both languages.
+- **Check it.** `FILM=<course>/<lesson> node --test tests/films.test.mjs` lists everything wrong:
+  length (90 to 120 s), captions, code that is not in the lesson, texts that do not fit, items
+  off screen, ids that do not exist, elements that leave while hidden, thumbnail colors.
+- **Look at it.** `node scripts/review-film.mjs <lesson>-<course> --out <dir>` needs a dev server
+  (`--base http://localhost:4322`). It freezes every step twice, writes contact sheets and lists
+  texts that overlap, are covered or are cut. Read the sheets: the script cannot tell
+  whether the picture explains the lesson.
+
 Where this renders:
 
 - `src/pages/animaciones/[slug].astro` and `src/pages/[lang]/animaciones/[slug].astro`

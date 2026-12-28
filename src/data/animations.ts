@@ -1,10 +1,20 @@
+import { films } from './films/index.ts';
+
 /** Course lesson an animation is bound to. */
 export interface LessonReference {
 	course: string;
 	slug: string;
 }
 
-export type AnimationTag = 'Java' | 'Git' | 'C';
+export type AnimationTag = 'Java' | 'Git' | 'C' | 'C++' | 'C#' | 'Python' | 'SQL' | 'TypeScript';
+
+const FILM_TAGS: Record<string, AnimationTag> = {
+	python: 'Python',
+	sql: 'SQL',
+	typescript: 'TypeScript',
+	csharp: 'C#',
+	cpp: 'C++',
+};
 
 /**
  * A step-by-step explanatory animation. Every animation
@@ -1384,6 +1394,16 @@ export const animations: Animation[] = [
 		minutes: 2,
 		lesson: { course: 'c', slug: 'depuracion-y-sanitizers' },
 	},
+	// Films written as data carry their own card texts (src/data/films).
+	...films.map((film) => ({
+		slug: film.slug,
+		image: `/img/animations/${film.slug}.svg`,
+		tag: { es: FILM_TAGS[film.course], en: FILM_TAGS[film.course] },
+		title: film.title,
+		description: film.description,
+		minutes: 2,
+		lesson: { course: film.course, slug: film.lesson },
+	})),
 ];
 
 /**

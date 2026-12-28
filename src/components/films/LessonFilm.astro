@@ -1,0 +1,578 @@
+---
+/**
+ * Draws a lesson film (`src/data/films`) on one persistent motion canvas: the lesson's
+ * program in a fixed editor on the left, and an isometric system inside the camera on
+ * the right. A film only brings data (code, scene items, shots and cues); the drawing,
+ * the palette and the editor are the same for all of them.
+ *
+ * Palette: films are the approved exception to the Organic palette (DESIGN.md §8). The
+ * colors are the `--xj-*` tokens declared once in the style block; nothing else in the
+ * file uses a raw color.
+ */
+import AnimationPlayer from '../animations/AnimationPlayer.astro';
+import FilmItem from './FilmItem.astro';
+import type { Film } from '../../data/films/types';
+import { resolveScript } from '../../utils/animations';
+import { highlightCode } from '../../utils/highlightCode';
+import { EDITOR, VIEW, VIEW_SHIFT, filmAnchors, shotRect, suffix, textIn } from '../../utils/filmScene';
+
+type Props = { lang: 'es' | 'en'; film: Film };
+
+const { lang, film } = Astro.props;
+const resolved = resolveScript({ chapters: film.chapters, steps: film.steps }, lang);
+
+const lineMid = (n: number) => EDITOR.codeTop + (n - 1) * EDITOR.lineH + EDITOR.lineH / 2;
+const barCenter = EDITOR.barX + EDITOR.barW / 2;
+
+/** The tokenizer renders HTML spans; inside an SVG <text> they must be tspans. */
+const programs = film.programs.map((program, index) => ({
+	id: suffix(index),
+	file: textIn(program.file, lang),
+	base: index === 0 ? 'shown' : undefined,
+	lines: highlightCode(program.source[lang], film.language).map((html, i) => ({
+		n: i + 1,
+		html: html.replaceAll('<span', '<tspan').replaceAll('</span>', '</tspan>'),
+	})),
+}));
+const lineCount = Math.max(...programs.map((program) => program.lines.length));
+
+const anchors = filmAnchors(film);
+const start = anchors.find((anchor) => anchor.id === `a-${film.start}`) ?? { x: 640, y: 360 };
+const clip = `lf-clip-${film.slug}`;
+---
+
+<AnimationPlayer lang={lang} slug={film.slug} title={film.title[lang]} steps={resolved.steps}>
+	<div slot="scene" data-scene="journey" data-motion class="scene-canvas">
+		<svg class="mg-canvas xj-canvas lf-canvas" viewBox="0 0 1280 720" preserveAspectRatio="xMidYMid meet" aria-hidden="true" focusable="false">
+			<defs>
+				<clipPath id={clip}>
+					<rect x={VIEW.x} y={VIEW.y} width={VIEW.w} height={VIEW.h} rx="18"></rect>
+				</clipPath>
+				<linearGradient id="lf-steel" x1="0" y1="0" x2="1" y2="1">
+					<stop offset="0" class="lf-stop-steel-hi"></stop>
+					<stop offset="1" class="lf-stop-steel"></stop>
+				</linearGradient>
+				<radialGradient id="lf-pool-flow">
+					<stop offset="0" class="lf-stop-flow" stop-opacity="0.2"></stop>
+					<stop offset="1" class="lf-stop-flow" stop-opacity="0"></stop>
+				</radialGradient>
+				<radialGradient id="lf-pool-violet">
+					<stop offset="0" class="lf-stop-violet" stop-opacity="0.2"></stop>
+					<stop offset="1" class="lf-stop-violet" stop-opacity="0"></stop>
+				</radialGradient>
+				<radialGradient id="lf-particle">
+					<stop offset="0" class="lf-stop-white"></stop>
+					<stop offset="0.28" class="lf-stop-flow"></stop>
+					<stop offset="1" class="lf-stop-flow" stop-opacity="0"></stop>
+				</radialGradient>
+			</defs>
+
+			<g clip-path={`url(#${clip})`}>
+				<rect class="lf-view" x={VIEW.x} y={VIEW.y} width={VIEW.w} height={VIEW.h}></rect>
+				<ellipse cx={VIEW.x + VIEW.w - 120} cy={VIEW.y + 120} rx="420" ry="320" fill="url(#lf-pool-flow)"></ellipse>
+				<ellipse cx={VIEW.x + 80} cy={VIEW.y + VIEW.h - 40} rx="400" ry="300" fill="url(#lf-pool-violet)"></ellipse>
+				<g transform={`translate(${VIEW_SHIFT} 0)`}>
+					<g class="mg-camera" data-camera>
+						{film.scene.map((item) => <FilmItem item={item} lang={lang} />)}
+						<g data-el="fx" class="lf-fx" data-x={start.x} data-y={start.y}>
+							<circle r="20" fill="url(#lf-particle)"></circle>
+							<circle class="lf-fx-core" r="4.5"></circle>
+						</g>
+						{anchors.map((anchor) => <circle data-anchor={anchor.id} cx={anchor.x} cy={anchor.y} r="1" fill="none" />)}
+						{
+							film.shots.map((shot) => {
+								const rect = shotRect(shot);
+								return <rect data-anchor={shot.id} x={rect.x} y={rect.y} width={rect.w} height={rect.h} fill="none" />;
+							})
+						}
+					</g>
+				</g>
+			</g>
+			<rect class="lf-frame" x={VIEW.x} y={VIEW.y} width={VIEW.w} height={VIEW.h} rx="18"></rect>
+
+			<g class="lf-editor">
+				<rect class="lf-panel" x={EDITOR.x} y={EDITOR.y} width={EDITOR.w} height={EDITOR.h} rx="18"></rect>
+				<path class="lf-rule" d={`M${EDITOR.x} ${EDITOR.y + 40} H${EDITOR.x + EDITOR.w}`}></path>
+				{[22, 38, 54].map((dx) => <circle class="lf-dot" cx={EDITOR.x + dx} cy={EDITOR.y + 20} r="4.5" />)}
+				<path class="lf-rule" d={`M${EDITOR.x} ${EDITOR.consoleTop} H${EDITOR.x + EDITOR.w}`}></path>
+				<text class="lf-kicker" x={EDITOR.x + 20} y={EDITOR.consoleTop + 20}>{lang === 'es' ? 'SALIDA' : 'OUTPUT'}</text>
+
+				<g data-el="hl" class="lf-hl" data-x={barCenter} data-y={lineMid(1)}>
+					<g>
+						<rect x={-EDITOR.barW / 2} y={-EDITOR.lineH / 2} width={EDITOR.barW} height={EDITOR.lineH} rx="6"></rect>
+						<path d={`M${-EDITOR.barW / 2 + 5} -5 l7 5 l-7 5 z`}></path>
+					</g>
+				</g>
+
+				{
+					programs.map((program) => (
+						<>
+							<text data-el={`file${program.id}`} data-base={program.base} class="lf-file" x={EDITOR.x + 76} y={EDITOR.y + 25}>
+								{program.file}
+							</text>
+							<g data-el={`ed${program.id}`} data-base={program.base} class="lf-code">
+								{program.lines.map((item) => (
+									<g>
+										<text class="lf-gutter" x={EDITOR.gutterX} y={lineMid(item.n) + 5} text-anchor="end">
+											{item.n}
+										</text>
+										<text class="lf-code-line" x={EDITOR.codeX} y={lineMid(item.n) + 5} xml:space="preserve" set:html={item.html} />
+									</g>
+								))}
+							</g>
+						</>
+					))
+				}
+
+				{
+					film.console.map((row) => (
+						<text data-el={row.id} class:list={['lf-out', `lf-out--${row.look ?? 'out'}`]} x={EDITOR.x + 20} y={EDITOR.consoleTop + 44 + row.row * 22} xml:space="preserve">
+							{textIn(row.text, lang)}
+						</text>
+					))
+				}
+				{Array.from({ length: lineCount }, (_, i) => <circle data-anchor={`ln-${i + 1}`} cx={barCenter} cy={lineMid(i + 1)} r="1" fill="none" />)}
+			</g>
+		</svg>
+	</div>
+</AnimationPlayer>
+
+<style>
+	@import '../../styles/animation-scene.css';
+</style>
+
+<style is:global>
+	/* Palette of the films only (DESIGN.md §8): a deep blue ground, a light blue flow,
+	   magenta for the problem and violet for what resolves it. */
+	.anim-player:has(.lf-canvas) {
+		--xj-ink: #000d1a;
+		--xj-panel: #011627;
+		--xj-deep: #00203a;
+		--xj-deep-hi: #063356;
+		--xj-edge: #124568;
+		--xj-steel: #0e3c60;
+		--xj-steel-hi: #1c6394;
+		--xj-flow: #5fd4ff;
+		--xj-flow-soft: #bdeeff;
+		--xj-flow-deep: #0b5c86;
+		--xj-magenta: #f7038a;
+		--xj-magenta-soft: #ff8fcb;
+		--xj-magenta-deep: #7d0447;
+		--xj-violet: #8b5cf6;
+		--xj-violet-soft: #c9b8ff;
+		--xj-violet-deep: #35257a;
+		--xj-white: #ffffff;
+		--xj-mist: #b4c9db;
+		--xj-dim: #6787a1;
+		background: var(--xj-ink);
+	}
+
+	@media (width >= 900px) {
+		.anim-player:has(.lf-canvas) .anim-subtitle {
+			color: var(--xj-white);
+		}
+
+		.anim-player:has(.lf-canvas) .anim-subtitle code {
+			background: color-mix(in srgb, var(--xj-flow) 18%, transparent);
+			color: var(--xj-flow-soft);
+		}
+	}
+
+	.lf-stop-steel {
+		stop-color: var(--xj-steel);
+	}
+
+	.lf-stop-steel-hi {
+		stop-color: var(--xj-steel-hi);
+	}
+
+	.lf-stop-flow {
+		stop-color: var(--xj-flow);
+	}
+
+	.lf-stop-violet {
+		stop-color: var(--xj-violet);
+	}
+
+	.lf-stop-white {
+		stop-color: var(--xj-white);
+	}
+
+	/* What each tone means: line, soft text, dark face and top face. */
+	.lf-canvas .lf-tone--steel {
+		--lf-line: var(--xj-steel-hi);
+		--lf-ink: var(--xj-mist);
+		--lf-dark: var(--xj-steel);
+		--lf-top: url('#lf-steel');
+	}
+
+	.lf-canvas .lf-tone--flow {
+		--lf-line: var(--xj-flow);
+		--lf-ink: var(--xj-flow-soft);
+		--lf-dark: var(--xj-flow-deep);
+		--lf-top: var(--xj-flow-deep);
+	}
+
+	.lf-canvas .lf-tone--violet {
+		--lf-line: var(--xj-violet);
+		--lf-ink: var(--xj-violet-soft);
+		--lf-dark: var(--xj-violet-deep);
+		--lf-top: var(--xj-violet-deep);
+	}
+
+	.lf-canvas .lf-tone--magenta {
+		--lf-line: var(--xj-magenta);
+		--lf-ink: var(--xj-magenta-soft);
+		--lf-dark: var(--xj-magenta-deep);
+		--lf-top: var(--xj-magenta-deep);
+	}
+
+	.lf-canvas .lf-tone--ghost {
+		--lf-line: var(--xj-dim);
+		--lf-ink: var(--xj-mist);
+		--lf-dark: none;
+		--lf-top: none;
+	}
+
+	/* Viewport */
+	.lf-view {
+		fill: var(--xj-deep);
+	}
+
+	.lf-frame {
+		fill: none;
+		stroke: var(--xj-edge);
+		stroke-width: 1.5;
+	}
+
+	/* Boxes */
+	.lf-shadow {
+		fill: var(--xj-ink);
+		opacity: 0.5;
+	}
+
+	.lf-face {
+		stroke: var(--lf-line);
+		stroke-width: 1.5;
+		stroke-linejoin: round;
+	}
+
+	.lf-face--l {
+		fill: var(--lf-dark);
+	}
+
+	.lf-face--r {
+		fill: color-mix(in srgb, var(--lf-dark) 45%, var(--xj-ink));
+	}
+
+	.lf-face--t {
+		fill: var(--lf-top);
+	}
+
+	.lf-tone--ghost > .lf-face {
+		fill: none;
+		stroke-dasharray: 5 4;
+	}
+
+	.lf-value {
+		font-family: monospace;
+		font-size: 14px;
+		font-weight: 700;
+		fill: var(--xj-white);
+	}
+
+	.lf-front {
+		font-family: var(--font-body);
+		font-size: 12px;
+		font-weight: 700;
+		fill: var(--lf-ink);
+		paint-order: stroke;
+		stroke: var(--xj-deep);
+		stroke-width: 3;
+		stroke-linejoin: round;
+	}
+
+	.lf-label {
+		font-family: var(--font-body);
+		font-size: 13px;
+		font-weight: 700;
+		fill: var(--lf-ink);
+	}
+
+	.lf-pill {
+		fill: var(--xj-panel);
+		stroke: var(--lf-line, var(--xj-edge));
+		stroke-width: 1.5;
+	}
+
+	.lf-pill-text {
+		font-family: monospace;
+		font-size: 13px;
+		font-weight: 700;
+		fill: var(--xj-white);
+	}
+
+	/* Free text */
+	.lf-text {
+		fill: var(--lf-ink);
+	}
+
+	.lf-text--label {
+		font-family: var(--font-body);
+		font-size: 14px;
+		font-weight: 700;
+	}
+
+	.lf-text--small {
+		font-family: var(--font-body);
+		font-size: 12px;
+		font-weight: 700;
+	}
+
+	.lf-text--mono,
+	.lf-text--value,
+	.lf-text--char {
+		font-family: monospace;
+		font-size: 13px;
+		font-weight: 700;
+	}
+
+	.lf-text--value {
+		font-size: 15px;
+	}
+
+	.lf-text--char {
+		font-size: 20px;
+	}
+
+	/* Notes */
+	.lf-chip rect {
+		fill: var(--xj-panel);
+		fill-opacity: 0.95;
+		stroke: var(--lf-line);
+		stroke-width: 1.5;
+	}
+
+	.lf-chip text {
+		font-family: var(--font-body);
+		font-size: 12.5px;
+		font-weight: 600;
+		fill: var(--lf-ink);
+	}
+
+	.lf-chip .lf-chip-mono {
+		font-family: monospace;
+	}
+
+	/* Tracks */
+	.lf-track path {
+		fill: none;
+		stroke-linecap: round;
+		stroke-linejoin: round;
+	}
+
+	.lf-track-bed {
+		stroke: var(--xj-edge);
+		stroke-width: 16;
+	}
+
+	.lf-track-line,
+	.lf-track-head {
+		stroke: var(--lf-line);
+		stroke-width: 2.5;
+	}
+
+	.lf-track--rail .lf-track-line {
+		stroke-opacity: 0.6;
+	}
+
+	.lf-track--dashed .lf-track-line {
+		stroke-dasharray: 6 6;
+	}
+
+	/* Gates, orbs, icons and free shapes */
+	.lf-gate path {
+		fill: none;
+		stroke: var(--lf-line);
+		stroke-linecap: round;
+	}
+
+	.lf-gate-glow {
+		stroke-width: 13;
+		stroke-opacity: 0.24;
+	}
+
+	.lf-gate-core {
+		stroke-width: 4;
+	}
+
+	.lf-orb-halo {
+		fill: var(--lf-line);
+		fill-opacity: 0.25;
+	}
+
+	.lf-orb-core {
+		fill: var(--lf-dark);
+		stroke: var(--lf-line);
+		stroke-width: 2.5;
+	}
+
+	.lf-orb text {
+		font-family: monospace;
+		font-size: 13px;
+		font-weight: 700;
+		fill: var(--xj-white);
+	}
+
+	.lf-icon circle {
+		fill: var(--xj-panel);
+		stroke: var(--lf-line);
+		stroke-width: 2;
+	}
+
+	.lf-icon svg {
+		fill: none;
+		stroke: var(--lf-line);
+		stroke-linecap: round;
+		stroke-linejoin: round;
+		overflow: visible;
+	}
+
+	.lf-shape path {
+		fill: none;
+		stroke: var(--lf-line);
+		stroke-linecap: round;
+		stroke-linejoin: round;
+	}
+
+	.lf-shape--fill path {
+		fill: var(--lf-dark);
+	}
+
+	.lf-shape--dashed path {
+		stroke-dasharray: 6 6;
+	}
+
+	/* Tables */
+	.lf-table-frame {
+		fill: var(--xj-panel);
+		stroke: var(--xj-edge);
+		stroke-width: 1.5;
+	}
+
+	.lf-table-rule {
+		stroke: var(--xj-edge);
+		stroke-width: 1.5;
+	}
+
+	.lf-table-head,
+	.lf-table-row text {
+		font-family: monospace;
+		font-size: 12px;
+		font-weight: 700;
+		fill: var(--xj-dim);
+	}
+
+	.lf-table-row text {
+		fill: var(--xj-flow-soft);
+	}
+
+	.lf-mark {
+		fill: var(--lf-line);
+		fill-opacity: 0.28;
+		stroke: var(--lf-line);
+		stroke-width: 1.5;
+	}
+
+	.lf-fx-core {
+		fill: var(--xj-white);
+	}
+
+	/* Editor */
+	.lf-panel {
+		fill: var(--xj-panel);
+		stroke: var(--xj-edge);
+		stroke-width: 1.5;
+	}
+
+	.lf-rule {
+		fill: none;
+		stroke: var(--xj-edge);
+		stroke-width: 1.5;
+	}
+
+	.lf-dot {
+		fill: var(--xj-edge);
+	}
+
+	.lf-kicker {
+		font-family: var(--font-body);
+		font-size: 11.5px;
+		font-weight: 700;
+		letter-spacing: 0.08em;
+		fill: var(--xj-dim);
+	}
+
+	.lf-file,
+	.lf-code-line,
+	.lf-out,
+	.lf-gutter {
+		font-family: monospace;
+		font-size: 13px;
+		white-space: pre;
+		fill: var(--xj-mist);
+	}
+
+	.lf-gutter {
+		font-size: 12px;
+		fill: var(--xj-dim);
+	}
+
+	.lf-out {
+		fill: var(--xj-flow-soft);
+	}
+
+	.lf-out--cmd {
+		fill: var(--xj-dim);
+	}
+
+	.lf-out--err {
+		fill: var(--xj-magenta-soft);
+	}
+
+	.lf-code .tok-kw {
+		fill: var(--xj-violet-soft);
+	}
+
+	.lf-code .tok-type,
+	.lf-code .tok-fn {
+		fill: var(--xj-white);
+	}
+
+	.lf-code .tok-str,
+	.lf-code .tok-num {
+		fill: var(--xj-flow);
+	}
+
+	.lf-code .tok-ann {
+		fill: var(--xj-magenta-soft);
+	}
+
+	.lf-code .tok-punct,
+	.lf-code .tok-op,
+	.lf-code .tok-cmt {
+		fill: var(--xj-dim);
+	}
+
+	.lf-hl rect {
+		fill: var(--xj-flow);
+		fill-opacity: 0.18;
+		stroke: var(--xj-flow);
+		stroke-opacity: 0.6;
+		stroke-width: 1.2;
+	}
+
+	.lf-hl path {
+		fill: var(--xj-flow);
+	}
+</style>

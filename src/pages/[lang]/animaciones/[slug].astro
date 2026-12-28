@@ -2,6 +2,8 @@
 import BaseLayout from '../../../layouts/BaseLayout.astro';
 import { type Locale } from '../../../i18n/utils';
 import { animations } from '../../../data/animations';
+import { films } from '../../../data/films/index.ts';
+import LessonFilm from '../../../components/films/LessonFilm.astro';
 
 import ConceptosBasicosJava from '../../../components/animaciones/conceptos-basicos-java.astro';
 import VariablesTiposDatosJava from '../../../components/animaciones/variables-tipos-datos-java.astro';
@@ -205,6 +207,8 @@ const componentMap: Record<string, any> = {
 	'ordenamiento-comparado-c': OrdenamientoComparadoC,
 };
 
+// Films written as data share one component; every other animation has its own.
+const film = films.find((item) => item.slug === slug);
 const AnimationComponent = componentMap[slug];
 ---
 
@@ -218,7 +222,7 @@ const AnimationComponent = componentMap[slug];
 	glassHeader
 >
 	<div class="animation-page">
-		<AnimationComponent lang={lang} animation={animation} />
+		{film ? <LessonFilm lang={lang} film={film} /> : <AnimationComponent lang={lang} animation={animation} />}
 	</div>
 </BaseLayout>
 
