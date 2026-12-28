@@ -13,15 +13,20 @@ Branch: `feat/new-courses-films`. Delivery: ask-on-risk (publishing is the user'
 
 ## Tasks
 
-- [ ] T1 (S2, S4) shared kit, highlighter languages, pages, catalog, generic test, review script, pilot film. Route: inline.
-- [ ] T2 (S1, S3, S5) Python, 14 films. Route: delegated, parallel units.
-- [ ] T3 (S1, S3, S5) SQL, 14 films. Route: delegated, parallel units.
-- [ ] T4 (S1, S3, S5) TypeScript, 12 films. Route: delegated, parallel units.
-- [ ] T5 (S1, S3, S5) C#, 14 films. Route: delegated, parallel units.
-- [ ] T6 (S1, S3, S5) C++, 14 films. Route: delegated, parallel units.
-- [ ] T7 (S1, S2) full suite, `astro check`, build and browser review. Route: inline.
+- [x] T1 (S2, S4) shared kit, highlighter languages, pages, catalog, generic test, review script, pilot film. Route: inline. Commit: 27ef0f2, 6aa0e06.
+- [x] T2 (S1, S3, S5) Python, 14 films. Route: delegated, parallel units. Commit: 9e265d3.
+- [x] T3 (S1, S3, S5) SQL, 14 films. Route: delegated, parallel units. Commit: 10ad068.
+- [x] T4 (S1, S3, S5) TypeScript, 12 films. Route: delegated, parallel units. Commit: 685c329.
+- [x] T5 (S1, S3, S5) C#, 14 films. Route: delegated, parallel units. Commit: 3ebe9c5.
+- [x] T6 (S1, S3, S5) C++, 14 films. Route: delegated, parallel units. Commit: ab19b7c.
+- [x] T7 (S1, S2) full suite, `astro check`, build and browser review. Route: inline. Commit: 7f6e2b9.
 
 ## Log
 
 - L1 (2026-12-27, user): "Debes colocarle a los cursos las autoevaluaciones y las animaciones por cada una de las lecciones."
 - L2 (2026-12-27, user): "También debes agregarle el preguntado y todo lo que los otros cursos tienen."
+- L3 (2026-12-28, review): frames of the 68 films seen in Spanish; corrected films seen again. English passed the automatic check (68 of 68 loaded; what it lists is mostly mid-motion crossings) but its sheets were not read one by one. Mobile playback was tried on one film.
+- L4 (2026-12-28, decisions): the anchor of a box with a `name` is its left corner; SQL may wrap long lines so excerpts are whole statements.
+- L5 (2026-12-28, checks): full suite 2624 pass, 1 skipped, 1 failed because a second build ran at the same time; that file alone passes 9 of 9. `astro check` 0 errors. Build of 1158 pages. The 136 lesson pages and 136 film pages answer in both languages. Review switch is off; assessed tier medium.
+- Risk: none for stored data or contracts; content and drawing only.
+- Next: publishing is the user's decision, together with `feat/new-courses-quizzes-trivia`.
