@@ -3,9 +3,9 @@ import assert from 'node:assert/strict';
 import { readFile, readdir } from 'node:fs/promises';
 import { existsSync } from 'node:fs';
 
-const COURSES = ['c', 'git', 'java', 'javascript'];
+const COURSES = ['c', 'cpp', 'csharp', 'git', 'java', 'javascript', 'python', 'sql', 'typescript'];
 
-test('course logo exists at public/img/courses/<slug>/logo.svg for all 4 courses', () => {
+test('course logo exists at public/img/courses/<slug>/logo.svg for every course', () => {
 	for (const course of COURSES) {
 		const logoPath = `public/img/courses/${course}/logo.svg`;
 		assert.ok(

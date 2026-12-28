@@ -74,7 +74,7 @@ test('export collections includes courses and lessons', async () => {
 });
 
 test('every lesson across all courses defines a non-empty description in frontmatter', async () => {
-	for (const course of ['c', 'git', 'java', 'javascript']) {
+	for (const course of ['c', 'cpp', 'csharp', 'git', 'java', 'javascript', 'python', 'sql', 'typescript']) {
 		const dir = `src/content/courses/${course}`;
 		const files = (await readdir(dir)).filter((f) => /\.(es|en)\.md$/.test(f));
 		assert.ok(files.length > 0, `${dir} has lessons`);

@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readdir } from 'node:fs/promises';
 import { existsSync } from 'node:fs';
 
-const COURSES = ['c', 'git', 'java', 'javascript'];
+const COURSES = ['c', 'cpp', 'csharp', 'git', 'java', 'javascript', 'python', 'sql', 'typescript'];
 
 test('no filename under src/content/courses/ contains spaces', async () => {
 	for (const course of COURSES) {
@@ -106,7 +106,7 @@ test('unique numeric prefix per course', async () => {
 	}
 });
 
-test('index.md exists exactly once per course folder for all 4 courses', async () => {
+test('index.md exists exactly once per course folder for every course', async () => {
 	for (const course of COURSES) {
 		const files = await readdir(`src/content/courses/${course}`);
 		const indexFiles = files.filter((f) => f === 'index.md');
