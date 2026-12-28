@@ -4,6 +4,7 @@ import { getLangFromUrl, useTranslations } from '../../../../i18n/utils';
 import { buildCourseBreadcrumbSchema } from '../../../../seo/schema';
 import BaseLayout from '../../../../layouts/BaseLayout.astro';
 import LessonsList from '../../../../components/LessonsList.astro';
+import LessonActivitiesAccess from '../../../../components/LessonActivitiesAccess.astro';
 import LessonAnimations from '../../../../components/LessonAnimations.astro';
 import LessonAnimationsMenu from '../../../../components/LessonAnimationsMenu.astro';
 import { getAnimationCountsForCourse, getAnimationsForLesson } from '../../../../data/animations';
@@ -181,9 +182,17 @@ const schema = buildCourseBreadcrumbSchema({
 					<header>
 						<p class="tag tag-accent">{course.data.technology}</p>
 						<h1 class="section-title">{entry.data.title}</h1>
-						{lessonAnimations.length > 0 && (
+						{(lessonAnimations.length > 0 || activityCounts[lessonSlug]) && (
 							<div class="lesson-rail">
-								<LessonAnimationsMenu animations={lessonAnimations} locale="en" />
+								{lessonAnimations.length > 0 && <LessonAnimationsMenu animations={lessonAnimations} locale="en" />}
+								{activityCounts[lessonSlug] && (
+									<LessonActivitiesAccess
+										course={courseSlug}
+										lesson={lessonSlug}
+										count={activityCounts[lessonSlug]}
+										locale="en"
+									/>
+								)}
 							</div>
 						)}
 						<p class="meta">

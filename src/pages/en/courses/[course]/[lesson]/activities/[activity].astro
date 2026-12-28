@@ -1,0 +1,24 @@
+---
+import { getCollection } from 'astro:content';
+import ActivityDetailPage from '../../../../../../components/activities/ActivityDetailPage.astro';
+import { resolveActivityEntry } from '../../../../../../utils/activities';
+
+export async function getStaticPaths() {
+	const [lessons, activities] = await Promise.all([getCollection('lessons'), getCollection('activities')]);
+
+	return activities.flatMap((entry) => {
+		if (!entry.data.published || entry.data.lang !== 'en') return [];
+		const { course, lesson: lessonSlug, slug } = entry.data;
+		const lesson = lessons.find(
+			(l) => l.data.course === course && l.data.slug === lessonSlug && l.data.lang === 'en' && l.data.published,
+		);
+		if (!lesson) return [];
+		const translated = resolveActivityEntry(activities, course, lessonSlug, slug, 'es') !== undefined;
+		return { params: { course, lesson: lessonSlug, activity: slug }, props: { lesson, entry, translated } };
+	});
+}
+
+const { lesson, entry, translated } = Astro.props;
+---
+
+<ActivityDetailPage locale="en" lesson={lesson} entry={entry} translated={translated} />

@@ -33,7 +33,7 @@ test('on narrow screens wide tables scroll inside themselves', () => {
 test('quiz questions do not grow to fit their code snippets', async () => {
 	// A <fieldset> defaults to `min-width: min-content`, so a wide code block
 	// stretches it (and the page) even though the <pre> scrolls.
-	const page = await readFile('src/pages/cursos/[course]/[lesson]/actividades/[activity].astro', 'utf8');
+	const page = await readFile('src/components/activities/ActivityDetailPage.astro', 'utf8');
 	const start = page.indexOf('.quiz-question {');
 	assert.match(page.slice(start, page.indexOf('}', start)), /min-width:\s*0/);
 });

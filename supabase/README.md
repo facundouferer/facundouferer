@@ -75,7 +75,11 @@ lesson-quiz score / 10. `src/data/trivia/score.ts` holds the same formula for
 Mi progreso; `tests/trivia-score.test.mjs` checks the SQL uses the same
 constants.
 
-Applying it is the owner's step: review it with
+`migrations/20261227000000_trivia_new_courses.sql` extends the accepted courses to
+Python, SQL, TypeScript, C# and C++. Until it is applied, those games can be played
+but `record_trivia_game` rejects them, so they are not saved.
+
+Applying migrations is the owner's step: review it with
 `npx supabase db push --remote --dry-run`, then `npx supabase db push --yes --remote`.
-Until it is applied the game still works; saving, Mi progreso stats and the
+Until the first one is applied the game still works; saving, Mi progreso stats and the
 ranking show their error or empty states.

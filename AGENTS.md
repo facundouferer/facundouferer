@@ -529,14 +529,18 @@ Where this renders:
   `list-checks` icon as `LessonActivitiesAccess.astro` and the same
   `courses.activities.badge.one`/`.other` i18n keys for its accessible label. Fed
   by `getActivityCountsForCourse`; renders nothing when a lesson has no
-  activities. English pages compute counts too (for forward-compatibility) but always render no
-  badge today, since activities are Spanish-only.
-- `src/pages/cursos/[course]/[lesson]/actividades/index.astro` — the activity list
+  activities. English pages count only the English activities (today those of
+  the Python, SQL, TypeScript, C# and C++ courses; C, Git and Java are Spanish-only).
+- `src/pages/cursos/[course]/[lesson]/actividades/index.astro` and
+  `src/pages/en/courses/[course]/[lesson]/activities/index.astro` — thin routes over
+  `src/components/activities/ActivityListPage.astro`, the activity list
   for one lesson: lesson context, back link, and a card per activity (kind tag,
   title, description, estimated time). Only generated for lessons that have at
   least one published activity. Uses the same `.container.article-shell` width as
   article pages (`ArticleLayout.astro`) — see `src/styles/article-body.css`.
-- `src/pages/cursos/[course]/[lesson]/actividades/[activity].astro` — the activity
+- `src/pages/cursos/[course]/[lesson]/actividades/[activity].astro` and
+  `src/pages/en/courses/[course]/[lesson]/activities/[activity].astro` — thin routes over
+  `src/components/activities/ActivityDetailPage.astro`, the activity
   detail page, also at the same `.container.article-shell` article width (no
   page-specific max-width override). `project` kind renders the markdown statement plus objectives/
   requirements/example-output/extension-challenges/delivery-tips. `quiz` kind
@@ -555,12 +559,34 @@ Where this renders:
   `grading.ts`) marks each question correct/incorrect/unanswered via `data-result`
   attributes (all label text is pre-rendered server-side and toggled with CSS,
   never written by the script, per the i18n rule below) and shows the score via
-  `formatScore`. "Reintentar" resets all state. English (`/en/courses/...`) routes
-  are out of scope for the pilot; the schema's `lang` field keeps that path open.
+  `formatScore` (decimal point in English). "Reintentar" resets all state.
+- Paths come from `src/utils/activityRoutes.ts` (`activityHref`, `activityListHref`);
+  the language switch links the other locale only when the translation is published.
+
+Quizzes in two locales (Python, SQL, TypeScript, C# and C++): one
+`autoevaluacion-<lesson-slug>.{es,en}.md` per lesson, 10 or more questions. Saved
+progress has one key per quiz, shared by both locales, so both files must have the
+same question ids, order, option ids and answers.
+
+**Question code is executed.** In those five courses every quiz or trivia question
+with `code` has a check comment right after its `id` (`check: output "..."`,
+`error "..."`, `run`, `compile`, `skip "reason"`, plus `check-setup:`); the header of
+`scripts/check-question-code.mjs` defines them. Run
+`node scripts/check-question-code.mjs <course> [text in the file path]` after
+editing; the test suite runs it too when the toolchain is installed.
+
+**Project examples are real runs.** Those five courses also have one `project` per
+lesson in both locales, solvable with what the course has taught up to that lesson.
+Its `exampleOutput` is the transcript of a reference solution kept in
+`tests/fixtures/projects/<course>/<lesson-slug>.<lang>.<ext>` (or a folder with the
+same name for several files), never published. After editing a project or its
+solution run `node scripts/check-projects.mjs <course>`, which runs the solution and
+compares the output.
 
 Verification: `node --test tests/activities-grading.test.mjs
 tests/activities-content-model.test.mjs tests/activities-routes.test.mjs
-tests/activities-pilot-content.test.mjs`.
+tests/activities-pilot-content.test.mjs tests/activities-new-languages.test.mjs
+tests/activities-new-languages-projects.test.mjs`.
 
 #### Animations (`src/data/animations.ts`)
 
@@ -770,7 +796,8 @@ i18n verification commands:
 ### 6.11 Trivia ("Preguntados")
 
 - Content lives in the repo, never in the database: `src/data/trivia/<course>.ts` (categories + merged questions) with one fragment per category in `src/data/trivia/<course>/<category>.ts`. Types: `src/data/trivia/types.ts`; registry: `src/data/trivia/index.ts` (`getTriviaBank`). Question ids are stable (`<course>-<category>-NNN`) and never reused.
-- To add questions: append to the category fragment (single-choice with 3-4 options or true-false, both locales, an explanation, `difficulty` 1-3, `lesson` = frontmatter slug), then run `node --test tests/trivia-banks.test.mjs` (validation, at least 100 questions per course).
+- To add questions: append to the category fragment (single-choice with 3-4 options or true-false, both locales, an explanation, `difficulty` 1-3, `lesson` = frontmatter slug), then run `node --test tests/trivia-banks.test.mjs` (validation, at least 100 questions per course). Keep new banks at 120 questions or fewer: `record_trivia_game` rejects a game with more answers.
+- To add a course: bank and registry, `COURSES` in `tests/trivia-banks.test.mjs`, and a new migration that extends the course list in `trivia_stats` and `record_trivia_game` (model: `supabase/migrations/20261227000000_trivia_new_courses.sql`; `tests/trivia-stats-setup.test.mjs` compares it with the registry).
 - Engine: `src/data/trivia/game.ts` is pure (no DOM, injected RNG). Rules: 3 lives; timer 20/25/35 s by difficulty, timeout = wrong; points = (100 x difficulty multiplier 1/1.5/2 + up to 50 time bonus) x (1 + 0.1 x min(streak, 10)); 3 correct in a row fill the crown, the next turn lets the player pick a category without a medal (+250 and the medal on a correct answer); game ends at 0 lives or with no unseen questions, and is won with every category medalled. Tests: `node --test tests/trivia-game.test.mjs`.
 - Pages: `/cursos/<course>/preguntados` and `/en/courses/<course>/trivia` (only courses whose bank has questions); UI in `src/components/trivia/`. At game end the page dispatches `document` event `trivia:game-end` with `{ course, answered, correct, points, bestStreak, medals, won }`; persistence listens to it. Strings live under `trivia.*` in `src/i18n/*.json`.
 
