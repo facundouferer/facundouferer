@@ -3,6 +3,7 @@
 // build time, the rows come from Supabase in the browser.
 
 // Explicit extension so `node --test` can load this module directly.
+import { activityHref } from '../../utils/activityRoutes.ts';
 import { buildActivityKey } from './progress.ts';
 
 type Locale = 'es' | 'en';
@@ -58,7 +59,10 @@ export type LearnerProgress = {
 
 const isPublished = (entry: { data: { published?: boolean } }): boolean => entry.data.published !== false;
 
-/** Every published Spanish quiz, in course, lesson and activity order. Quiz pages exist only in Spanish. */
+/**
+ * Every published quiz, in course, lesson and activity order. Spanish is the
+ * reference; the English catalog uses a quiz's translation when it is published.
+ */
 export function buildQuizCatalog(input: {
 	courses: CourseEntry[];
 	lessons: LessonEntry[];
@@ -103,15 +107,29 @@ export function buildQuizCatalog(input: {
 						isPublished(activity),
 				)
 				.sort((a, b) => a.data.order - b.data.order)
-				.map((activity) => ({
-					key: buildActivityKey(courseSlug, lesson.data.slug, activity.data.slug),
-					courseSlug,
-					courseTitle,
-					lessonTitle,
-					title: activity.data.title,
-					questionCount: activity.data.questions?.length ?? 0,
-					href: withBase(`/cursos/${courseSlug}/${lesson.data.slug}/actividades/${activity.data.slug}`),
-				}));
+				.map((activity) => {
+					const { slug } = activity.data;
+					const translation =
+						localized &&
+						activities.find(
+							(candidate) =>
+								candidate.data.kind === 'quiz' &&
+								candidate.data.course === courseSlug &&
+								candidate.data.lesson === lesson.data.slug &&
+								candidate.data.slug === slug &&
+								candidate.data.lang === 'en' &&
+								isPublished(candidate),
+						);
+					return {
+						key: buildActivityKey(courseSlug, lesson.data.slug, slug),
+						courseSlug,
+						courseTitle,
+						lessonTitle,
+						title: (translation ?? activity).data.title,
+						questionCount: activity.data.questions?.length ?? 0,
+						href: withBase(activityHref(translation ? 'en' : 'es', courseSlug, lesson.data.slug, slug)),
+					};
+				});
 		});
 	});
 }

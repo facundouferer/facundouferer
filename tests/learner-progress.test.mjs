@@ -74,7 +74,22 @@ test('buildQuizCatalog uses English course and lesson titles when they exist', a
 	assert.equal(variables.lessonTitle, 'Variables EN');
 	const clases = catalog.find((entry) => entry.key === 'java/clases/quiz-clases');
 	assert.equal(clases.lessonTitle, 'Clases', 'falls back to the Spanish lesson title');
-	assert.equal(clases.href, '/base/cursos/java/clases/actividades/quiz-clases', 'quizzes only exist in Spanish');
+	assert.equal(clases.href, '/base/cursos/java/clases/actividades/quiz-clases', 'falls back to the Spanish quiz');
+	assert.equal(variables.href, '/base/cursos/java/variables/actividades/quiz-variables', 'no translation published');
+});
+
+test('buildQuizCatalog links the English translation of a quiz under the same key', async () => {
+	const { buildQuizCatalog } = await import(MODULE_PATH);
+	const translation = quiz('java', 'variables', 'quiz-variables', 'Variables quiz', 1, 5);
+	translation.data.lang = 'en';
+	const input = { ...collections, activities: [...collections.activities, translation], withBase };
+	const find = (catalog) => catalog.filter((entry) => entry.key === 'java/variables/quiz-variables');
+	const [english, ...others] = find(buildQuizCatalog({ ...input, locale: 'en' }));
+	assert.equal(others.length, 0, 'one entry per quiz');
+	assert.equal(english.title, 'Variables quiz');
+	assert.equal(english.href, '/base/en/courses/java/variables/activities/quiz-variables');
+	const [spanish] = find(buildQuizCatalog({ ...input, locale: 'es' }));
+	assert.equal(spanish.title, 'Quiz de variables');
 });
 
 test('buildLearnerProgress groups rows by course with graded and started counts', async () => {

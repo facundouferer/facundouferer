@@ -92,11 +92,13 @@ function roundToOneDecimal(value: number): number {
 }
 
 /**
- * Formats a score (already 0–10) with a Spanish decimal comma and the
- * "/ 10" suffix, e.g. `7,5 / 10`. Rounds to one decimal first.
+ * Formats a score (already 0–10) with the "/ 10" suffix and the locale's
+ * decimal separator: `7,5 / 10` in Spanish (default), `7.5 / 10` in English.
+ * Rounds to one decimal first.
  */
-export function formatScore(score: number): string {
-	return `${roundToOneDecimal(score).toFixed(1).replace('.', ',')} / 10`;
+export function formatScore(score: number, locale: 'es' | 'en' = 'es'): string {
+	const value = roundToOneDecimal(score).toFixed(1);
+	return `${locale === 'es' ? value.replace('.', ',') : value} / 10`;
 }
 
 /**
