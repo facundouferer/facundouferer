@@ -19,7 +19,7 @@ Branch: `feat/new-language-courses` (from `origin/main`) · Delivery: ask-on-ris
 - **T0** Shared base: curriculum, indexes, logos, checker, tests (S2, S6) · inline · done
 - **T1** Python lessons (S2-S7) · delegated: parallel units · done (276 examples run, 0 failed)
 - **T2** SQL lessons (S2-S7) · delegated: parallel units · done (260 examples run, 0 failed)
-- **T3** TypeScript lessons (S2-S7) · delegated: parallel units
+- **T3** TypeScript lessons (S2-S7) · delegated: parallel units · done (206 examples run, 0 failed)
 - **T4** C# lessons (S2-S7) · delegated: parallel units
 - **T5** C++ lessons (S2-S7) · delegated: parallel units
 - **T6** Seam: full suite, `astro check`, build, browser review, AGENTS.md · inline
