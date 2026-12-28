@@ -1,0 +1,11 @@
+# Cinema billboard
+print("==============================")
+print("CENTRAL CINEMA")
+print("==============================")
+print("Movie:", "The journey")
+print("Release:", end=" ")
+print("15", "03", "2027", sep="/")
+print("Showtimes:", end=" ")
+print("18:00", "20:30", "23:00", sep=" | ")
+print()
+print("See you there!")
