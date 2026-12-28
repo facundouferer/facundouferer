@@ -411,6 +411,14 @@ Optional course roadmap (`roadmap` field, mindmap-style learning path):
   compiled by `scripts/check-c-examples.mjs` (a ```` ```c ```` block with `main`;
   wrong-on-purpose programs go after `<!-- c-check: skip -->`) and the test
   `tests/c-examples-compile.test.mjs` runs it when a C compiler is installed.
+- The Python, SQL, TypeScript, C# and C++ courses share one curriculum file,
+  `tests/helpers/language-courses-curriculum.mjs` (modules, slugs and order; lesson
+  N is `NN-<slug>.<lang>.md`), pinned by `tests/courses-new-languages.test.mjs`.
+  `node scripts/check-course-examples.mjs <course> [file.md ...]` runs their code
+  examples and compares stdout with the ```` ```text ```` fence that follows a
+  `Salida:` / `Output:` line; its header documents the `<!-- check: ... -->` markers
+  (`skip`, `compile`, `stdin`). The SQL blocks of a lesson share one SQLite
+  database. The test skips C# examples because they are slow: run the script.
 - Each node is bilingual: `title` (Spanish) / `title_en` (English), plus
   optional one-sentence `description` / `description_en`.
 - Each node declares EITHER `lessons` (a flat list of lesson frontmatter

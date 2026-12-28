@@ -17,7 +17,7 @@ Branch: `feat/new-language-courses` (from `origin/main`) · Delivery: ask-on-ris
 ## Tasks
 
 - **T0** Shared base: curriculum, indexes, logos, checker, tests (S2, S6) · inline · done
-- **T1** Python lessons (S2-S7) · delegated: parallel units
+- **T1** Python lessons (S2-S7) · delegated: parallel units · done (276 examples run, 0 failed)
 - **T2** SQL lessons (S2-S7) · delegated: parallel units
 - **T3** TypeScript lessons (S2-S7) · delegated: parallel units
 - **T4** C# lessons (S2-S7) · delegated: parallel units
