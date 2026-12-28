@@ -1,5 +1,7 @@
 import type { CollectionEntry } from 'astro:content';
 
+export { activityHref, activityListHref, lessonPageHref, type ActivityLocale } from './activityRoutes.ts';
+
 type Locale = 'es' | 'en';
 type ActivityEntry = CollectionEntry<'activities'>;
 

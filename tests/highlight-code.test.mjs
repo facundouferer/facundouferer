@@ -86,3 +86,45 @@ test('c knows C23 keywords and pointer operators', () => {
 	}
 	assert.match(line, /<span class="tok-op">-&gt;<\/span>/);
 });
+
+const plain = (html) =>
+	html
+		.replace(/<[^>]+>/g, '')
+		.replaceAll('&lt;', '<')
+		.replaceAll('&gt;', '>')
+		.replaceAll('&quot;', '"')
+		.replaceAll('&#39;', "'")
+		.replaceAll('&amp;', '&');
+
+const SAMPLES = {
+	python: {
+		source: '@dataclass\nclass Año:\n    total: int = 3  # suma\n    print(f"hola {x}")\n    s = """a\nb"""',
+		expected: { ann: '@dataclass', kw: 'class', type: 'int', num: '3', cmt: '# suma', fn: 'print', str: 'f&quot;hola {x}&quot;' },
+	},
+	sql: {
+		source: "SELECT nombre, COUNT(*) -- cuenta\nfrom t WHERE x = 'O''Higgins' AND n >= 2.5;",
+		expected: { kw: 'SELECT', cmt: '-- cuenta', str: '&#39;O&#39;&#39;Higgins&#39;', num: '2.5', op: '&gt;=' },
+	},
+	typescript: {
+		source: "const f = <T>(x: string): Caja<T> => guardar(`v ${x}`, 'a'); // nota",
+		expected: { kw: 'const', type: 'string', fn: 'guardar', str: '`v ${x}`', cmt: '// nota', op: '=&gt;' },
+	},
+	csharp: {
+		source: 'foreach (var n in lista) Console.WriteLine($"n = {n}"); // fin\ndecimal p = 10.5m;',
+		expected: { kw: 'foreach', type: 'decimal', fn: 'WriteLine', str: '$&quot;n = {n}&quot;', num: '10.5m', cmt: '// fin' },
+	},
+	cpp: {
+		source: '#include <vector>\nauto p = std::make_unique<int>(5); // dueño\nstd::cout << "x" << \'\\n\';',
+		expected: { ann: '#include', str: '&lt;vector&gt;', kw: 'auto', type: 'int', num: '5', cmt: '// dueño', op: '&lt;&lt;' },
+	},
+};
+
+for (const [language, { source, expected }] of Object.entries(SAMPLES)) {
+	test(`${language} tokens get their classes and the text is kept verbatim`, () => {
+		const html = highlightCode(source, language);
+		assert.equal(html.map(plain).join('\n'), source);
+		for (const [cls, text] of Object.entries(expected)) {
+			assert.ok(html.join('\n').includes(`<span class="tok-${cls}">${text}</span>`), `${language}: ${cls} ${text}\n${html.join('\n')}`);
+		}
+	});
+}

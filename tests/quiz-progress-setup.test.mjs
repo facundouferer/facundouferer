@@ -6,7 +6,7 @@ const read = (path) => readFile(new URL(`../${path}`, import.meta.url), 'utf8');
 
 const MIGRATION = 'supabase/migrations/20261218000000_quiz_progress.sql';
 const KEEPALIVE = '.github/workflows/supabase-keepalive.yml';
-const ACTIVITY_PAGE = 'src/pages/cursos/[course]/[lesson]/actividades/[activity].astro';
+const ACTIVITY_PAGE = 'src/components/activities/ActivityDetailPage.astro';
 
 test('migration creates quiz_progress keyed by user and activity', async () => {
 	const sql = await read(MIGRATION);

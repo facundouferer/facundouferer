@@ -1,0 +1,206 @@
+---
+/** Draws one scene item of a lesson film. Styles live in `LessonFilm.astro`. */
+import type { SceneItem, Text } from '../../data/films/types';
+import {
+	arrowHead,
+	boxFaces,
+	boxSize, isLineNumber,
+	chipWidth,
+	pillWidth,
+	tableRowH,
+	tableWidth,
+	textIn,
+	trackPath,
+} from '../../utils/filmScene';
+import Self from './FilmItem.astro';
+
+type Props = { item: SceneItem; lang: 'es' | 'en'; nested?: boolean };
+
+const { item, lang, nested = false } = Astro.props;
+const say = (text: Text) => textIn(text, lang);
+const el = nested ? undefined : item.id;
+const tone = 'tone' in item && item.tone ? item.tone : 'steel';
+
+// Elements that travel are drawn around (0, 0) and placed by the player.
+const travels = 'travels' in item && !!item.travels && !nested;
+const x = travels ? 0 : 'x' in item ? item.x : 0;
+const y = travels ? 0 : 'y' in item ? item.y : 0;
+const place = travels && 'x' in item ? { 'data-x': item.x, 'data-y': item.y } : {};
+
+const size = item.kind === 'box' ? boxSize(item) : { w: 0, d: 0, h: 0 };
+const faces = boxFaces(x, y, size.w, size.d, size.h);
+const cols = item.kind === 'table' ? item.cols.map((width, i) => ({ width, x: item.x + item.cols.slice(0, i).reduce((a, b) => a + b, 0) })) : [];
+---
+
+{
+	item.kind === 'box' && (
+		<>
+			<g data-el={el} class:list={['lf-box', `lf-tone--${tone}`]} {...place}>
+				{tone !== 'ghost' && <polygon class="lf-shadow" points={faces.base} transform="translate(5 7)" />}
+				<polygon class="lf-face lf-face--l" points={faces.left} />
+				<polygon class="lf-face lf-face--r" points={faces.right} />
+				<polygon class="lf-face lf-face--t" points={faces.top} />
+				{item.top && (
+					<text class="lf-value" x={x} y={y + 5} text-anchor="middle">
+						{say(item.top)}
+					</text>
+				)}
+				{item.front && (
+					<text class={isLineNumber(say(item.front)) ? 'lf-front' : 'lf-label'} x={x} y={y + size.d + size.h + (isLineNumber(say(item.front)) ? -2 : 13)} text-anchor="middle">
+						{say(item.front)}
+					</text>
+				)}
+				{item.name && (
+					<>
+						<rect class="lf-pill" x={x - pillWidth(say(item.name)) / 2} y={y - size.d - 33} width={pillWidth(say(item.name))} height="24" rx="12" />
+						<text class="lf-pill-text" x={x} y={y - size.d - 16.5} text-anchor="middle">
+							{say(item.name)}
+						</text>
+					</>
+				)}
+				{item.label && (
+					<text class="lf-label" x={x} y={y + size.d + size.h + 17} text-anchor="middle">
+						{say(item.label)}
+					</text>
+				)}
+			</g>
+			{(item.values ?? []).map((value, i) => (
+				<text data-el={nested ? undefined : `${item.id}-v${i}`} class:list={['lf-value', `lf-tone--${tone}`]} x={x} y={y + 5} text-anchor="middle">
+					{say(value)}
+				</text>
+			))}
+		</>
+	)
+}
+{
+	item.kind === 'text' && (
+		<text data-el={el} class:list={['lf-text', `lf-text--${item.look ?? 'label'}`, `lf-tone--${tone}`]} x={x} y={y + 5} text-anchor={item.align ?? 'middle'} xml:space="preserve" {...place}>
+			{say(item.text)}
+		</text>
+	)
+}
+{
+	item.kind === 'chip' && (
+		<g data-el={el} class:list={['lf-chip', `lf-tone--${tone}`]} {...place}>
+			<rect
+				x={x - chipWidth(item, lang) / 2}
+				y={y - 14 - (item.lines.length - 1) * 9}
+				width={chipWidth(item, lang)}
+				height={28 + (item.lines.length - 1) * 18}
+				rx="14"
+			/>
+			{item.lines.map((text, i) => (
+				<text class:list={[item.mono && 'lf-chip-mono']} x={x} y={y + 4.5 - (item.lines.length - 1) * 9 + i * 18} text-anchor="middle">
+					{say(text)}
+				</text>
+			))}
+		</g>
+	)
+}
+{
+	item.kind === 'track' && (
+		<g data-el={el} class:list={['lf-track', `lf-track--${item.look ?? 'rail'}`, `lf-tone--${item.tone ?? 'flow'}`]}>
+			{(item.look ?? 'rail') === 'rail' && <path class="lf-track-bed" d={trackPath(item.points, item.closed)} />}
+			{item.look === 'dashed' ? (
+				<path class="lf-track-line" d={trackPath(item.points, item.closed)} />
+			) : (
+				<path class="mg-stroke lf-track-line" pathLength="1" d={trackPath(item.points, item.closed)} />
+			)}
+			{item.arrow && <path class="mg-head lf-track-head" d={arrowHead(item.points)} />}
+		</g>
+	)
+}
+{
+	item.kind === 'gate' && (
+		<g data-el={el} class:list={['lf-gate', `lf-tone--${item.tone ?? 'violet'}`]} {...place}>
+			<path class="lf-gate-glow" d={`M${x} ${y} v${-(item.height ?? 60)}`} />
+			<path class="lf-gate-core" d={`M${x} ${y} v${-(item.height ?? 60)}`} />
+		</g>
+	)
+}
+{
+	item.kind === 'orb' && (
+		<g data-el={el} class:list={['lf-orb', `lf-tone--${item.tone ?? 'flow'}`]} {...place}>
+			<circle class="lf-orb-halo" cx={x} cy={y} r={(item.r ?? 10) * 1.7} />
+			<circle class="lf-orb-core" cx={x} cy={y} r={item.r ?? 10} />
+			{item.text && (
+				<text x={x} y={y + 4.5} text-anchor="middle">
+					{say(item.text)}
+				</text>
+			)}
+		</g>
+	)
+}
+{
+	item.kind === 'icon' && (
+		<g data-el={el} class:list={['lf-icon', `lf-tone--${item.tone ?? 'flow'}`]} {...place}>
+			<circle cx={x} cy={y} r={item.r ?? 22} />
+			<svg x={x - (item.r ?? 22) * 0.6} y={y - (item.r ?? 22) * 0.6} width={(item.r ?? 22) * 1.2} height={(item.r ?? 22) * 1.2} viewBox="0 0 24 24" stroke-width="2.75">
+				{item.paths.map((d) => (
+					<path d={d} />
+				))}
+			</svg>
+		</g>
+	)
+}
+{
+	item.kind === 'shape' && (
+		<g data-el={el} class:list={['lf-shape', item.fill && 'lf-shape--fill', item.dashed && 'lf-shape--dashed', `lf-tone--${item.tone ?? 'flow'}`]} {...place}>
+			<path d={item.d} stroke-width={item.width ?? 2.5} transform={`translate(${x} ${y})`} />
+		</g>
+	)
+}
+{
+	item.kind === 'group' && (
+		<g data-el={el} {...place}>
+			<g transform={`translate(${x} ${y})`}>
+				{item.items.map((child) => (
+					<Self item={child} lang={lang} nested />
+				))}
+			</g>
+		</g>
+	)
+}
+{
+	item.kind === 'table' && (
+		<>
+			<g data-el={el} class="lf-table">
+				{item.name && (
+					<>
+						<rect class="lf-pill" x={item.x} y={item.y - 30} width={pillWidth(say(item.name))} height="24" rx="12" />
+						<text class="lf-pill-text" x={item.x + pillWidth(say(item.name)) / 2} y={item.y - 13.5} text-anchor="middle">
+							{say(item.name)}
+						</text>
+					</>
+				)}
+				<rect class="lf-table-frame" x={item.x} y={item.y} width={tableWidth(item)} height={tableRowH(item) * (item.rows.length + 1)} rx="8" />
+				<path class="lf-table-rule" d={`M${item.x} ${item.y + tableRowH(item)} h${tableWidth(item)}`} />
+				{cols.map((col, i) => (
+					<text class="lf-table-head" x={col.x + 10} y={item.y + tableRowH(item) / 2 + 4.5}>
+						{say(item.header[i])}
+					</text>
+				))}
+			</g>
+			{(item.marks ?? []).map((mark) => (
+				<rect
+					data-el={nested ? undefined : `${item.id}-${mark.id}`}
+					class:list={['lf-mark', `lf-tone--${mark.tone}`]}
+					x={mark.col === undefined ? item.x + 3 : cols[mark.col].x + 3}
+					y={item.y + tableRowH(item) * (mark.row + 1) + 2}
+					width={(mark.col === undefined ? tableWidth(item) : cols[mark.col].width) - 6}
+					height={tableRowH(item) - 4}
+					rx="6"
+				/>
+			))}
+			{item.rows.map((row, i) => (
+				<g data-el={nested ? undefined : `${item.id}-r${i}`} class="lf-table-row">
+					{row.map((cell, c) => (
+						<text x={cols[c].x + 10} y={item.y + tableRowH(item) * (i + 1.5) + 4.5} xml:space="preserve">
+							{say(cell)}
+						</text>
+					))}
+				</g>
+			))}
+		</>
+	)
+}

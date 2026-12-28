@@ -3,6 +3,8 @@ import assert from 'node:assert/strict';
 import { readFile, readdir } from 'node:fs/promises';
 import { existsSync } from 'node:fs';
 
+import { films } from '../src/data/films/index.ts';
+
 const DATA_MODULE_PATH = '../src/data/animations.ts';
 
 function parseLessonFrontmatter(content) {
@@ -103,7 +105,9 @@ test('both animation detail pages import and map every animation component', asy
 		assert.ok(existsSync(file), `${file} is missing`);
 		const content = await readFile(file, 'utf8');
 		assert.doesNotMatch(content, /AnimationLessonLink/, `${file} leaves the lesson link to the player controls`);
+		assert.match(content, /film \? <LessonFilm lang=\{lang\} film=\{film\} \/>/, `${file} draws films written as data`);
 		for (const animation of dataModule.animations) {
+			if (films.some((film) => film.slug === animation.slug)) continue;
 			const name = componentNameFor(animation.slug);
 			assert.ok(
 				existsSync(`src/components/animaciones/${animation.slug}.astro`),

@@ -1,9 +1,13 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
+import { CURRICULUM, lessonsOf } from './helpers/language-courses-curriculum.mjs';
 import { triviaBanks } from '../src/data/trivia/index.ts';
 
-const COURSES = ['c', 'git', 'java', 'javascript'];
+const COURSES = ['c', 'cpp', 'csharp', 'git', 'java', 'javascript', 'python', 'sql', 'typescript'];
+// Courses of odd/tasks/new-courses-quizzes-trivia.md: a finished game can answer
+// the whole bank and record_trivia_game() accepts at most 120 answers.
+const NEW_COURSES = Object.keys(CURRICULUM);
 const MIN_QUESTIONS = 100;
 const MIN_PER_CATEGORY = 12;
 
@@ -71,6 +75,20 @@ for (const course of COURSES) {
 		const byLetter = Object.groupBy(sc, (q) => q.correctOptionId);
 		for (const letter of ['a', 'b', 'c']) assert.ok((byLetter[letter]?.length ?? 0) >= sc.length * 0.12, `${course}: correct answers skew away from '${letter}'`);
 		assert.ok(questions.filter((q) => q.code).length >= 15, `${course}: at least 15 code questions`);
+	});
+}
+
+for (const course of NEW_COURSES) {
+	test(`${course}: the bank covers every lesson in order and fits in one recorded game`, () => {
+		const { questions, categories } = triviaBanks[course];
+		assert.ok(questions.length <= 120, `${course} has ${questions.length} questions`);
+		assert.deepEqual(categories.flatMap((category) => category.lessons), lessonsOf(course).map(({ slug }) => slug));
+		assert.ok(categories.length <= 6, 'record_trivia_game() accepts at most 6 medals');
+		for (const { slug } of lessonsOf(course)) {
+			assert.ok(questions.filter((question) => question.lesson === slug).length >= 4, `${course}/${slug} needs 4+ questions`);
+		}
+		const prompts = questions.map((question) => `${question.prompt.es}\n${question.code ?? ''}`);
+		assert.equal(new Set(prompts).size, prompts.length, 'repeated questions');
 	});
 }
 

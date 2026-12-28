@@ -1,0 +1,11 @@
+# Cartelera del cine
+print("==============================")
+print("CINE CENTRAL")
+print("==============================")
+print("Película:", "El viaje")
+print("Estreno:", end=" ")
+print("15", "03", "2027", sep="/")
+print("Funciones:", end=" ")
+print("18:00", "20:30", "23:00", sep=" | ")
+print()
+print("¡Te esperamos!")

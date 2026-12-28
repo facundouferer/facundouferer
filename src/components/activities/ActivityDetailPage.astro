@@ -1,0 +1,596 @@
+---
+// Body of the activity detail page, shared by the Spanish and English routes.
+import { render, type CollectionEntry } from 'astro:content';
+import { Code } from 'astro:components';
+import { useTranslations } from '../../i18n/utils';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { getCorrectAnswerLabel } from '../../data/activities/grading';
+import { buildActivityKey } from '../../data/activities/progress';
+import { activityHref, activityListHref, type ActivityLocale } from '../../utils/activities';
+import { renderInlineCode } from '../../utils/renderInlineCode';
+import { withBase } from '../../utils/withBase';
+
+type Props = {
+	locale: ActivityLocale;
+	lesson: CollectionEntry<'lessons'>;
+	entry: CollectionEntry<'activities'>;
+	/** Whether the same activity is published in the other locale. */
+	translated: boolean;
+};
+
+const { locale, lesson, entry, translated } = Astro.props;
+const t = useTranslations(locale);
+const { course: courseSlug, slug: lessonSlug } = lesson.data;
+
+const listHref = activityListHref(locale, courseSlug, lessonSlug);
+const canonicalPath = activityHref(locale, courseSlug, lessonSlug, entry.data.slug);
+const esPath = locale === 'es' || translated ? activityHref('es', courseSlug, lessonSlug, entry.data.slug) : undefined;
+const enPath = locale === 'en' || translated ? activityHref('en', courseSlug, lessonSlug, entry.data.slug) : undefined;
+
+const { Content } = await render(entry);
+
+const kindLabel = entry.data.kind === 'project' ? t('courses.activities.kind.project') : t('courses.activities.kind.quiz');
+
+const trueLabel = t('courses.activities.quiz.trueLabel');
+const falseLabel = t('courses.activities.quiz.falseLabel');
+
+// Minimal grading-relevant question data embedded client-side. The full
+// question (prompt, options, explanation) is already rendered server-side
+// below, so this adds no additional information disclosure.
+const quizGradingData =
+	entry.data.kind === 'quiz'
+		? entry.data.questions.map((question) =>
+				question.kind === 'single-choice'
+					? { id: question.id, kind: question.kind, correctOptionId: question.correctOptionId }
+					: { id: question.id, kind: question.kind, correctAnswer: question.correctAnswer },
+			)
+		: [];
+---
+
+<BaseLayout
+	title={`${entry.data.title} — ${lesson.data.title}`}
+	description={entry.data.description}
+	locale={locale}
+	esPath={esPath}
+	enPath={enPath}
+	canonicalPath={canonicalPath}
+>
+	<div class="container article-shell activity-page">
+		<a href={withBase(listHref)} class="back-link">← {t('courses.activities.backToList')}</a>
+
+		<header class="activity-header">
+			<span class="tag tag-accent">{kindLabel}</span>
+			<h1 class="section-title">{entry.data.title}</h1>
+			<p class="meta">
+				{lesson.data.title}
+				{entry.data.estimatedMinutes && (
+					<> · {t('courses.activities.estimatedMinutes').replace('{minutes}', String(entry.data.estimatedMinutes))}</>
+				)}
+			</p>
+		</header>
+
+		{
+			entry.data.kind === 'project' && (
+				<section class="activity-project">
+					<div class="article-body">
+						<Content />
+					</div>
+
+					<h2>{t('courses.activities.project.objectivesHeading')}</h2>
+					<ul class="detail-list">
+						{entry.data.objectives.map((objective) => (
+							<li set:html={renderInlineCode(objective)} />
+						))}
+					</ul>
+
+					<h2>{t('courses.activities.project.requirementsHeading')}</h2>
+					<ul class="requirements-list">
+						{entry.data.requirements.map((requirement) => (
+							<li set:html={renderInlineCode(requirement)} />
+						))}
+					</ul>
+
+					{entry.data.exampleOutput && (
+						<>
+							<h2>{t('courses.activities.project.expectedOutputHeading')}</h2>
+							<pre class="example-output"><code>{entry.data.exampleOutput}</code></pre>
+						</>
+					)}
+
+					{entry.data.extensionChallenges && entry.data.extensionChallenges.length > 0 && (
+						<>
+							<h2>{t('courses.activities.project.extensionChallengesHeading')}</h2>
+							<ul class="detail-list">
+								{entry.data.extensionChallenges.map((challenge) => (
+									<li set:html={renderInlineCode(challenge)} />
+								))}
+							</ul>
+						</>
+					)}
+
+					{entry.data.deliveryTips && entry.data.deliveryTips.length > 0 && (
+						<>
+							<h2>{t('courses.activities.project.deliveryTipsHeading')}</h2>
+							<ul class="detail-list">
+								{entry.data.deliveryTips.map((tip) => (
+									<li set:html={renderInlineCode(tip)} />
+								))}
+							</ul>
+						</>
+					)}
+				</section>
+			)
+		}
+
+		{
+			entry.data.kind === 'quiz' && (
+				<section
+					class="activity-quiz"
+					data-quiz
+					data-locale={locale}
+					data-activity-key={buildActivityKey(courseSlug, lessonSlug, entry.data.slug)}
+				>
+					<p class="quiz-instructions">{t('courses.activities.quiz.instructions')}</p>
+
+					<div class="quiz-progress" data-quiz-progress hidden>
+						<p class="quiz-progress-signed-out">
+							{t('courses.activities.quiz.progress.signInPrompt')}{' '}
+							<button type="button" class="btn btn-ghost" data-quiz-sign-in>
+								{t('courses.activities.quiz.progress.signInButton')}
+							</button>
+						</p>
+						<p
+							class="quiz-progress-status"
+							role="status"
+							data-quiz-progress-status
+							data-label-idle={t('courses.activities.quiz.progress.idle')}
+							data-label-saving={t('courses.activities.quiz.progress.saving')}
+							data-label-saved={t('courses.activities.quiz.progress.saved')}
+							data-label-error={t('courses.activities.quiz.progress.error')}
+							data-label-load-error={t('courses.activities.quiz.progress.loadError')}
+						/>
+					</div>
+
+					<script type="application/json" data-quiz-questions is:inline set:html={JSON.stringify(quizGradingData)} />
+
+					{entry.data.questions.map((question, index) => (
+						<fieldset class="quiz-question" data-question-id={question.id}>
+							<legend set:html={`${index + 1}. ${renderInlineCode(question.prompt)}`} />
+
+							{question.code && (
+								<div class="article-body quiz-code">
+									{
+										/* `codeLanguage` is a free-form string in the content
+										schema (any future language, not just Java), while
+										<Code>'s `lang` prop is a closed union of Shiki's
+										bundled language ids. Code.astro itself falls back to
+										'plaintext' for any string it doesn't recognize, so
+										this bridge is safe at runtime. */
+									}
+									<Code code={question.code} lang={question.codeLanguage as any} />
+								</div>
+							)}
+
+							{question.kind === 'single-choice' ? (
+								<div class="quiz-options" role="radiogroup" aria-label={question.prompt.replace(/`/g, '')}>
+									{question.options.map((option) => (
+										<label class="radio">
+											<input type="radio" name={`question-${question.id}`} value={option.id} />
+											<span class="dot" />
+											<span set:html={renderInlineCode(option.text)} />
+										</label>
+									))}
+								</div>
+							) : (
+								<div class="quiz-options" role="radiogroup" aria-label={question.prompt.replace(/`/g, '')}>
+									<label class="radio">
+										<input type="radio" name={`question-${question.id}`} value="true" />
+										<span class="dot" />
+										{trueLabel}
+									</label>
+									<label class="radio">
+										<input type="radio" name={`question-${question.id}`} value="false" />
+										<span class="dot" />
+										{falseLabel}
+									</label>
+								</div>
+							)}
+
+							<div class="quiz-result">
+								<span class="tag tag-accent-2 quiz-result-correct">{t('courses.activities.quiz.correct')}</span>
+								<span class="tag tag-outline quiz-result-incorrect">{t('courses.activities.quiz.incorrect')}</span>
+								<span class="tag tag-neutral quiz-result-unanswered">{t('courses.activities.quiz.unanswered')}</span>
+								<p class="quiz-correct-answer">
+									<strong>{t('courses.activities.quiz.correctAnswerLabel')}:</strong>{' '}
+									<span set:html={renderInlineCode(getCorrectAnswerLabel(question, { trueLabel, falseLabel }))} />
+								</p>
+								<p class="quiz-explanation">
+									<strong>{t('courses.activities.quiz.whyLabel')}</strong>{' '}
+									<span set:html={renderInlineCode(question.explanation)} />
+								</p>
+							</div>
+						</fieldset>
+					))}
+
+					<div class="quiz-actions">
+						<button type="button" class="btn btn-primary" data-quiz-grade>
+							{t('courses.activities.quiz.gradeButton')}
+						</button>
+						<button type="button" class="btn btn-secondary" data-quiz-retry hidden>
+							{t('courses.activities.quiz.retryButton')}
+						</button>
+					</div>
+
+					<p class="quiz-score" data-quiz-score hidden>
+						{t('courses.activities.quiz.scoreLabel')}: <span data-quiz-score-value />
+					</p>
+				</section>
+			)
+		}
+	</div>
+</BaseLayout>
+
+<script>
+	import { gradeQuiz, formatScore, type QuizAnswers, type QuizQuestion } from '../../data/activities/grading';
+	import { getCurrentUserId, getSupabase, signInWithGitHub } from '../../utils/supabase';
+	import {
+		createQuizProgressSync,
+		loadQuizProgress,
+		type QuizProgressSync,
+		type SyncStatus,
+	} from '../../utils/quizProgressSync';
+
+	function setupQuiz(): void {
+		const root = document.querySelector<HTMLElement>('[data-quiz]');
+		if (!root || root.dataset.bound === 'true') return;
+		root.dataset.bound = 'true';
+
+		const dataScript = root.querySelector<HTMLScriptElement>('[data-quiz-questions]');
+		if (!dataScript || !dataScript.textContent) return;
+		const questions = JSON.parse(dataScript.textContent) as QuizQuestion[];
+
+		const gradeBtn = root.querySelector<HTMLButtonElement>('[data-quiz-grade]');
+		const retryBtn = root.querySelector<HTMLButtonElement>('[data-quiz-retry]');
+		const scoreEl = root.querySelector<HTMLElement>('[data-quiz-score]');
+		const scoreValueEl = root.querySelector<HTMLElement>('[data-quiz-score-value]');
+
+		function questionFieldset(questionId: string): HTMLElement | null {
+			return root!.querySelector<HTMLElement>(`[data-question-id="${questionId}"]`);
+		}
+
+		function collectAnswers(): QuizAnswers {
+			const answers: QuizAnswers = {};
+			for (const question of questions) {
+				const checked = root!.querySelector<HTMLInputElement>(
+					`input[name="question-${question.id}"]:checked`,
+				);
+				if (!checked) continue;
+				answers[question.id] = question.kind === 'true-false' ? checked.value === 'true' : checked.value;
+			}
+			return answers;
+		}
+
+		// Set once the signed-in learner's saved progress has loaded; null when
+		// there is no login (no Supabase config, or signed out).
+		let sync: QuizProgressSync | null = null;
+
+		/** Replaces the current selections with `answers`. */
+		function applyAnswers(answers: QuizAnswers): void {
+			root!.querySelectorAll<HTMLInputElement>('input[type="radio"]').forEach((input) => {
+				input.checked = false;
+			});
+			for (const question of questions) {
+				const value = answers[question.id];
+				if (value === undefined) continue;
+				const input = root!.querySelector<HTMLInputElement>(
+					`input[name="question-${question.id}"][value="${CSS.escape(String(value))}"]`,
+				);
+				if (input) input.checked = true;
+			}
+		}
+
+		function grade(options: { restoring?: boolean } = {}): void {
+			const answers = collectAnswers();
+			const result = gradeQuiz(questions, answers);
+
+			for (const questionResult of result.results) {
+				const fieldset = questionFieldset(questionResult.questionId);
+				if (!fieldset) continue;
+				fieldset.dataset.graded = 'true';
+				fieldset.dataset.result = questionResult.correct
+					? 'correct'
+					: questionResult.answered
+						? 'incorrect'
+						: 'unanswered';
+			}
+
+			if (scoreValueEl) scoreValueEl.textContent = formatScore(result.scoreOutOfTen, root!.dataset.locale === 'en' ? 'en' : 'es');
+			scoreEl?.removeAttribute('hidden');
+			gradeBtn?.setAttribute('hidden', '');
+			retryBtn?.removeAttribute('hidden');
+			root!.dataset.graded = 'true';
+			if (options.restoring) return;
+
+			scoreEl?.setAttribute('tabindex', '-1');
+			scoreEl?.focus();
+			sync?.saveGraded(answers, result.scoreOutOfTen);
+		}
+
+		function retry(): void {
+			for (const question of questions) {
+				const fieldset = questionFieldset(question.id);
+				fieldset?.removeAttribute('data-graded');
+				fieldset?.removeAttribute('data-result');
+				fieldset
+					?.querySelectorAll<HTMLInputElement>('input[type="radio"]')
+					.forEach((input) => {
+						input.checked = false;
+					});
+			}
+			scoreEl?.setAttribute('hidden', '');
+			gradeBtn?.removeAttribute('hidden');
+			retryBtn?.setAttribute('hidden', '');
+			root!.removeAttribute('data-graded');
+			sync?.clear();
+		}
+
+		// Choices made while the saved progress is still loading must not be
+		// overwritten by the restore, and must reach the store once it is ready.
+		let answeredWhileLoading = false;
+		const markAnswered = (event: Event): void => {
+			const target = event.target;
+			if (target instanceof HTMLInputElement && target.type === 'radio') answeredWhileLoading = true;
+		};
+
+		async function setupProgress(): Promise<void> {
+			// Grading waits for the load: a grade made before `sync` exists would be lost.
+			if (gradeBtn) gradeBtn.disabled = true;
+			root!.addEventListener('change', markAnswered);
+			try {
+				await loadProgress();
+			} finally {
+				root!.removeEventListener('change', markAnswered);
+				if (gradeBtn) gradeBtn.disabled = false;
+			}
+		}
+
+		async function loadProgress(): Promise<void> {
+			const supabase = await getSupabase().catch(() => null);
+			const progressEl = root!.querySelector<HTMLElement>('[data-quiz-progress]');
+			const statusEl = root!.querySelector<HTMLElement>('[data-quiz-progress-status]');
+			const signInBtn = root!.querySelector<HTMLButtonElement>('[data-quiz-sign-in]');
+			const activityKey = root!.dataset.activityKey;
+			if (!supabase || !progressEl || !statusEl || !activityKey) return;
+
+			const showStatus = (status: SyncStatus | 'idle' | 'load-error'): void => {
+				const labels: Record<typeof status, string | undefined> = {
+					idle: statusEl.dataset.labelIdle,
+					saving: statusEl.dataset.labelSaving,
+					saved: statusEl.dataset.labelSaved,
+					error: statusEl.dataset.labelError,
+					'load-error': statusEl.dataset.labelLoadError,
+				};
+				statusEl.textContent = labels[status] ?? '';
+			};
+
+			const userId = await getCurrentUserId(supabase);
+			progressEl.hidden = false;
+
+			if (!userId) {
+				progressEl.dataset.state = 'signed-out';
+				signInBtn?.addEventListener('click', () => {
+					signInWithGitHub(supabase).catch(() => undefined);
+				});
+				return;
+			}
+
+			progressEl.dataset.state = 'signed-in';
+			showStatus('idle');
+
+			try {
+				const restored = await loadQuizProgress(supabase, questions, activityKey);
+				if (restored?.graded) {
+					// A stored graded attempt wins: it is what the learner last submitted.
+					applyAnswers(restored.answers);
+					grade({ restoring: true });
+					answeredWhileLoading = false;
+				} else if (restored && !answeredWhileLoading) {
+					applyAnswers(restored.answers);
+				}
+			} catch {
+				// Without the saved state we must not overwrite it with an empty quiz.
+				showStatus('load-error');
+				return;
+			}
+
+			sync = createQuizProgressSync({ supabase, userId, activityKey, onStatus: showStatus });
+			if (answeredWhileLoading) sync.saveAnswers(collectAnswers());
+			root!.addEventListener('change', (event) => {
+				const target = event.target;
+				if (!(target instanceof HTMLInputElement) || target.type !== 'radio') return;
+				// A graded attempt keeps its stored score until the learner retries.
+				if (root!.dataset.graded === 'true') return;
+				sync?.saveAnswers(collectAnswers());
+			});
+		}
+
+		gradeBtn?.addEventListener('click', () => grade());
+		retryBtn?.addEventListener('click', retry);
+		void setupProgress();
+	}
+
+	setupQuiz();
+	document.addEventListener('astro:page-load', setupQuiz);
+</script>
+
+<style>
+	@import '../../styles/article-body.css';
+
+	.activity-page {
+		padding-block: var(--space-4);
+	}
+
+	.back-link {
+		display: inline-block;
+		color: var(--color-accent-700);
+		text-decoration: none;
+		font-size: 0.85rem;
+		margin-bottom: var(--space-4);
+	}
+
+	.back-link:hover {
+		text-decoration: underline;
+	}
+
+	.activity-header {
+		margin-bottom: var(--space-4);
+	}
+
+	.meta {
+		margin: var(--space-1) 0 0;
+		color: color-mix(in srgb, var(--color-text) 55%, transparent);
+		font-size: 0.9rem;
+	}
+
+	.detail-list,
+	.requirements-list {
+		padding-left: 1.4rem;
+		margin: 0 0 var(--space-4);
+	}
+
+	.detail-list li,
+	.requirements-list li {
+		margin-bottom: var(--space-2);
+	}
+
+	.example-output {
+		background: var(--color-surface);
+		border: 1px solid var(--color-divider);
+		border-radius: var(--radius-md);
+		padding: var(--space-3);
+		overflow-x: auto;
+		font-size: 0.85rem;
+		margin: 0 0 var(--space-4);
+	}
+
+	/* — quiz — */
+	.quiz-instructions {
+		color: color-mix(in srgb, var(--color-text) 70%, transparent);
+	}
+
+	.quiz-progress {
+		margin-bottom: var(--space-4);
+		color: color-mix(in srgb, var(--color-text) 70%, transparent);
+		font-size: 0.9rem;
+	}
+
+	.quiz-progress p {
+		margin: 0;
+	}
+
+	.quiz-progress:not([data-state='signed-out']) .quiz-progress-signed-out,
+	.quiz-progress[data-state='signed-out'] .quiz-progress-status {
+		display: none;
+	}
+
+	.quiz-question {
+		/* A fieldset defaults to min-width: min-content; let code scroll instead. */
+		min-width: 0;
+		border: 1px solid var(--color-divider);
+		border-radius: var(--radius-md);
+		padding: var(--space-4);
+		margin: 0 0 var(--space-4);
+	}
+
+	.quiz-question legend {
+		font-family: var(--font-heading);
+		font-weight: var(--font-heading-weight);
+		font-size: 1.05rem;
+		padding: 0 var(--space-2);
+	}
+
+	.quiz-question legend :global(code),
+	.quiz-explanation :global(code),
+	.quiz-correct-answer :global(code),
+	.detail-list :global(code),
+	.requirements-list :global(code) {
+		background: var(--color-surface);
+		padding: 0.15em 0.4em;
+		border-radius: var(--radius-sm);
+		font-size: 0.92em;
+	}
+
+	.quiz-options :global(code) {
+		background: var(--color-surface);
+		padding: 0.1em 0.35em;
+		border-radius: var(--radius-sm);
+		font-size: 0.92em;
+	}
+
+	/* Reference: Organic/components/forms.html wraps a radiogroup's .radio
+	   options in a `.stack` (display: grid) so each choice gets its own row
+	   instead of the .radio labels (display: inline-flex) flowing inline. */
+	.quiz-code {
+		margin: var(--space-3) 0 var(--space-2);
+	}
+
+	.quiz-options {
+		display: grid;
+		gap: var(--space-2);
+		margin: var(--space-2) 0;
+	}
+
+	.quiz-result {
+		display: none;
+		margin-top: var(--space-3);
+		padding-top: var(--space-3);
+		border-top: 1px dashed var(--color-divider);
+	}
+
+	.quiz-question[data-graded='true'] .quiz-result {
+		display: block;
+	}
+
+	.quiz-result-correct,
+	.quiz-result-incorrect,
+	.quiz-result-unanswered {
+		display: none;
+	}
+
+	.quiz-question[data-result='correct'] .quiz-result-correct {
+		display: inline-flex;
+	}
+
+	.quiz-question[data-result='incorrect'] .quiz-result-incorrect {
+		display: inline-flex;
+	}
+
+	.quiz-question[data-result='unanswered'] .quiz-result-unanswered {
+		display: inline-flex;
+	}
+
+	.quiz-correct-answer,
+	.quiz-explanation {
+		margin: var(--space-2) 0 0;
+		font-size: 0.9rem;
+	}
+
+	.quiz-actions {
+		display: flex;
+		gap: var(--space-2);
+		margin-top: var(--space-4);
+	}
+
+	/* .btn sets display: inline-flex, which (as an author style) overrides the
+	   native [hidden] UA rule — same fix as the lesson-rail menu panels. */
+	.quiz-actions [hidden] {
+		display: none !important;
+	}
+
+	.quiz-score {
+		margin-top: var(--space-4);
+		font-family: var(--font-heading);
+		font-weight: var(--font-heading-weight);
+		font-size: 1.2rem;
+	}
+</style>

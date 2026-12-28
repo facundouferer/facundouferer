@@ -141,6 +141,10 @@ test('formatScore renders the score with a Spanish decimal comma and the "/ 10" 
 	assert.equal(grading.formatScore(0), '0,0 / 10');
 });
 
+test('formatScore uses a decimal point in English', () => {
+	assert.equal(grading.formatScore(7.5, 'en'), '7.5 / 10');
+});
+
 test('formatScore rounds an unrounded number to one decimal before formatting', () => {
 	assert.equal(grading.formatScore(6.666666), '6,7 / 10');
 });
