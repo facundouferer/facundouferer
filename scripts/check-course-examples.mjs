@@ -58,6 +58,8 @@ export const COURSES = {
 	sql: {
 		fence: 'sql',
 		sequential: true,
+		// Column alignment and rule width depend on the sqlite3 version.
+		normalize: (text) => text.replace(/[ \t]+/g, ' ').replace(/-{2,}/g, '--').replace(/^ /gm, ''),
 		tool: () => firstCommand(['sqlite3']),
 		run: (block, dir, tool) =>
 			run(tool, ['-batch', '-bail', '-header', '-column', '-nullvalue', 'NULL', join(dir, 'course.db')], { input: `PRAGMA foreign_keys = ON;\n${block.code}\n` }),
@@ -150,6 +152,7 @@ export async function checkFiles(course, files) {
 	const tool = config.tool();
 	const root = mkdtempSync(join(tmpdir(), `${course}-check-`));
 	const failures = [];
+	const comparable = (text) => normalize((config.normalize ?? String)(text));
 	let checked = 0;
 	const checkBlock = async (file, block, dir) => {
 		mkdirSync(dir, { recursive: true });
@@ -157,7 +160,7 @@ export async function checkFiles(course, files) {
 		const result = await config.run(block, dir, tool);
 		if (result.status !== 0) {
 			failures.push({ file, line: block.line, output: `${result.stdout}\n${result.stderr}`.trim() });
-		} else if (!block.compile && block.expected !== null && normalize(result.stdout) !== normalize(block.expected)) {
+		} else if (!block.compile && block.expected !== null && comparable(result.stdout) !== comparable(block.expected)) {
 			failures.push({ file, line: block.line, output: `Output differs. Actual:\n${result.stdout}` });
 		}
 	};

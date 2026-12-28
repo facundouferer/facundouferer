@@ -1,0 +1,273 @@
+---
+title: 'Transactions, views and security'
+course: 'sql'
+slug: 'transacciones-vistas-y-seguridad'
+description: 'Group changes with ACID transactions, undo them with ROLLBACK, simplify queries with views and protect your application against SQL injection.'
+order: 14
+lang: 'en'
+published: true
+---
+
+In [Indexes and performance](/en/courses/sql/indices-y-rendimiento) you made queries faster. Three real-life problems remain: a sale that needs several changes and fails halfway, long queries repeated everywhere and users who try to manipulate your database through a form.
+
+## Objectives
+
+- Use `BEGIN`, `COMMIT`, `ROLLBACK` and `SAVEPOINT`.
+- Explain the ACID properties.
+- Create and query views.
+- Prevent SQL injection and know about permissions.
+
+## Lesson data
+
+```sql
+CREATE TABLE books (
+    id    INTEGER PRIMARY KEY,
+    title TEXT    NOT NULL,
+    price INTEGER NOT NULL,
+    stock INTEGER NOT NULL CHECK (stock >= 0)
+);
+CREATE TABLE sales (
+    id       INTEGER PRIMARY KEY,
+    book_id  INTEGER NOT NULL REFERENCES books(id),
+    quantity INTEGER NOT NULL CHECK (quantity > 0)
+);
+INSERT INTO books (id, title, price, stock) VALUES
+    (1, 'Hopscotch', 15000, 5),
+    (2, 'Ficciones', 11000, 1);
+```
+
+## Transactions
+
+Selling a book means recording the sale **and** subtracting stock. If only one of the two happens, the data is wrong. A **transaction** groups statements so that all of them apply or none does:
+
+```sql
+BEGIN;
+INSERT INTO sales (book_id, quantity) VALUES (1, 2);
+UPDATE books SET stock = stock - 2 WHERE id = 1;
+COMMIT;
+SELECT title, stock FROM books WHERE id = 1;
+```
+
+Result:
+
+```text
+  title    stock
+---------  -----
+Hopscotch      3
+```
+
+`COMMIT` confirms the changes; `ROLLBACK` discards them, as if nothing had happened:
+
+```sql
+BEGIN;
+DELETE FROM sales;
+UPDATE books SET stock = 0;
+ROLLBACK;
+SELECT COUNT(*) AS sales FROM sales;
+SELECT title, stock FROM books ORDER BY id;
+```
+
+Result:
+
+```text
+sales
+-----
+    1
+  title    stock
+---------  -----
+Hopscotch      3
+Ficciones      1
+```
+
+Outside an explicit transaction, each statement commits on its own (*autocommit* mode).
+
+When a statement fails inside a transaction, SQLite undoes only that statement and the transaction stays open: your application must run `ROLLBACK`. PostgreSQL marks the whole transaction as aborted until you roll it back. For example, selling 3 copies of `Ficciones` would fail because of the constraint:
+
+<!-- check: skip -->
+```sql
+BEGIN;
+INSERT INTO sales (book_id, quantity) VALUES (2, 3);
+UPDATE books SET stock = stock - 3 WHERE id = 2;
+ROLLBACK;
+```
+
+`SAVEPOINT` marks an intermediate point you can return to without losing what came before:
+
+```sql
+BEGIN;
+UPDATE books SET price = 16000 WHERE id = 1;
+SAVEPOINT before_discount;
+UPDATE books SET price = 1 WHERE id = 1;
+ROLLBACK TO before_discount;
+COMMIT;
+SELECT price FROM books WHERE id = 1;
+```
+
+Result:
+
+```text
+price
+-----
+16000
+```
+
+## ACID
+
+- **Atomicity:** all or nothing.
+- **Consistency:** constraints hold before and after.
+- **Isolation:** concurrent transactions do not see uncommitted changes of others. SQLite allows a single writer at a time; PostgreSQL offers configurable isolation levels (`READ COMMITTED` by default).
+- **Durability:** committed data survives a restart.
+
+## Views
+
+A **view** is a saved query with a name. It copies no data: it is evaluated every time you use it.
+
+```sql
+CREATE VIEW sales_summary AS
+SELECT b.title, COALESCE(SUM(s.quantity), 0) AS sold, b.stock
+FROM books AS b
+LEFT JOIN sales AS s ON s.book_id = b.id
+GROUP BY b.id, b.title, b.stock;
+
+SELECT * FROM sales_summary ORDER BY title;
+```
+
+Result:
+
+```text
+  title    sold  stock
+---------  ----  -----
+Ficciones     0      1
+Hopscotch     2      3
+```
+
+They serve to hide complexity and sensitive columns. In SQLite they are read only (except with triggers). `DROP VIEW` removes them.
+
+## SQL injection
+
+It happens when a program builds the statement by **pasting** user text into it:
+
+```text
+name = read_form()
+query = "SELECT * FROM users WHERE name = '" + name + "'"
+execute(query)
+
+# If name is:  x' OR '1'='1
+# you get:  SELECT * FROM users WHERE name = 'x' OR '1'='1'
+```
+
+The condition is always true and returns every user. The solution is **parameterized queries**: the statement carries placeholders and the values travel separately, so they are never interpreted as SQL:
+
+```text
+execute("SELECT * FROM users WHERE name = ?", [name])
+```
+
+Placeholders depend on the library (`?`, `:name`, `$1`). Parameters work for **values**, not for table or column names: check those against an allow list. Escaping by hand is not a good alternative.
+
+## Permissions
+
+Apply **least privilege**: the application user should only be able to do what is needed. SQLite has no users or `GRANT`; control comes from file permissions. PostgreSQL does:
+
+<!-- check: skip -->
+```sql
+CREATE ROLE web_shop LOGIN;
+GRANT SELECT ON sales_summary TO web_shop;
+GRANT INSERT ON sales TO web_shop;
+```
+
+Store passwords only as hashes generated by the application, and keep backups you have actually tried restoring.
+
+## Common mistakes
+
+- **Forgetting `COMMIT`**: changes are lost or block others.
+- **Very long transactions**, which hold locks.
+- **Concatenating user input** into SQL.
+- **Believing a view stores data.**
+- **Using the administrator account** in the application.
+
+## Summary
+
+- Transactions apply all or nothing; `ROLLBACK` reverts.
+- ACID describes their guarantees.
+- Views reuse queries.
+- Parameters against injection and least privilege for protection.
+
+This closes the course: you can now create, query, relate and protect a database. The next step is to practice with your own data and try PostgreSQL.
+
+## Practice exercises
+
+### Exercise 1: atomic sale
+
+Record the sale of one copy of `Ficciones` in a transaction and show its state in the view.
+
+<details><summary>Show solution</summary>
+
+```sql
+BEGIN;
+INSERT INTO sales (book_id, quantity) VALUES (2, 1);
+UPDATE books SET stock = stock - 1 WHERE id = 2;
+COMMIT;
+SELECT * FROM sales_summary WHERE title = 'Ficciones';
+```
+
+Result:
+
+```text
+  title    sold  stock
+---------  ----  -----
+Ficciones     1      0
+```
+
+</details>
+
+### Exercise 2: undo a trial
+
+Raise all prices by 10 percent inside a transaction, look at the result and roll back.
+
+<details><summary>Show solution</summary>
+
+```sql
+BEGIN;
+UPDATE books SET price = price + price / 10;
+SELECT title, price FROM books ORDER BY id;
+ROLLBACK;
+SELECT title, price FROM books ORDER BY id;
+```
+
+Result:
+
+```text
+  title    price
+---------  -----
+Hopscotch  17600
+Ficciones  12100
+  title    price
+---------  -----
+Hopscotch  16000
+Ficciones  11000
+```
+
+</details>
+
+### Exercise 3: view of available books
+
+Create the view `available` with the books that are in stock and query it.
+
+<details><summary>Show solution</summary>
+
+```sql
+CREATE VIEW available AS
+SELECT title, price FROM books WHERE stock > 0;
+
+SELECT * FROM available ORDER BY title;
+```
+
+Result:
+
+```text
+  title    price
+---------  -----
+Hopscotch  16000
+```
+
+</details>
