@@ -22,9 +22,10 @@ Branch: `feat/new-language-courses` (from `origin/main`) · Delivery: ask-on-ris
 - **T3** TypeScript lessons (S2-S7) · delegated: parallel units · done (206 examples run, 0 failed)
 - **T4** C# lessons (S2-S7) · delegated: parallel units · done (234 examples run, 0 failed)
 - **T5** C++ lessons (S2-S7) · delegated: parallel units · done (182 examples run with GCC and Clang)
-- **T6** Seam: full suite, `astro check`, build, browser review, AGENTS.md · inline
+- **T6** Seam: full suite, `astro check`, build, browser review, AGENTS.md · inline · done
 
 ## Log
 
 - **L1** 2026-12-27, first message: "SQL / Python / TypeScript / C# / C++". Then, by voice: the text quoted in S1.
 - **L2** 2026-12-27: writers run in one tree with disjoint surfaces (one course directory each); the parent owns git, tests and shared files.
+- **L3** 2026-12-27: T1-T5 delivered: 68 lessons in two locales. Evidence: `npm test` 2551 tests, 0 failed, 1 skipped (C# examples, run apart: 234 checked, 0 failed); `npx astro check` 0 errors; build of 954 pages; 0 broken internal links in the 146 pages of the new courses; catalog, course and lesson pages reviewed in the browser (desktop, mobile, English). Risk: none. Not published.
