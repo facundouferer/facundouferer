@@ -39,6 +39,22 @@ const isExcerpt = (lesson = '', source, course) => {
 	return text(lesson).includes(text(source));
 };
 
+const wordsOf = (text) => new Set(text.match(/\p{L}{3,}/gu) ?? []);
+
+/** Scene texts that show the English viewer a name that only the Spanish code uses. */
+function untranslated(film) {
+	const code = (lang) => wordsOf(film.programs.map((program) => program.source[lang]).join('\n'));
+	const [es, en] = LANGS.map(code);
+	const texts = (value, key) => {
+		if (['id', 'kind', 'd', 'paths', 'points'].includes(key)) return [];
+		if (typeof value === 'string') return [value];
+		if (Array.isArray(value)) return value.flatMap((entry) => texts(entry));
+		if (!value || typeof value !== 'object') return [];
+		return 'es' in value && 'en' in value ? [value.en] : Object.entries(value).flatMap(([name, entry]) => texts(entry, name));
+	};
+	return [...new Set(texts(film.scene))].filter((text) => [...wordsOf(text)].some((word) => es.has(word) && !en.has(word)));
+}
+
 /** Everything wrong with a film, as readable sentences. An empty list means it can ship. */
 export async function filmProblems(film) {
 	const problems = [];
@@ -51,6 +67,8 @@ export async function filmProblems(film) {
 		if (film.title[lang].length > 80) say(`title.${lang} is longer than 80 characters`);
 		if (film.description[lang].length < 80 || film.description[lang].length > 330) say(`description.${lang} has ${film.description[lang].length} characters (80 to 330)`);
 	}
+
+	for (const text of untranslated(film)) say(`the English scene shows the Spanish name "${text}"`);
 
 	// Shape of the film
 	if (film.chapters.length !== 6) say(`it has ${film.chapters.length} chapters, not 6`);

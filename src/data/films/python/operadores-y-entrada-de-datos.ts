@@ -146,7 +146,7 @@ print(age >= 18 or has_ticket)`,
 		{ kind: 'chip', id: 'exact', x: 640, y: 510, lines: [l('/ siempre devuelve float: 3.4', '/ always returns a float: 3.4')], tone: 'violet', mono: true },
 
 		// Comparisons
-		value('adult', 500, 210, 'True', 'edad >= 18'),
+		value('adult', 500, 210, 'True', l('edad >= 18', 'age >= 18')),
 		value('ticket', 780, 210, 'False', l('tiene_entrada', 'has_ticket'), 'magenta'),
 		{ kind: 'track', id: 'w-adult', points: [[500, 288], [500, 390], [574, 390]] },
 		{ kind: 'track', id: 'w-ticket', points: [[780, 288], [780, 390], [706, 390]], tone: 'magenta' },

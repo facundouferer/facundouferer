@@ -161,7 +161,7 @@ WHERE order_date >= '2025-03-01' AND order_date < '2025-04-01';`,
 			'comp',
 			452,
 			170,
-			'(cliente_id, fecha)',
+			l('(cliente_id, fecha)', '(customer_id, order_date)'),
 			[96, 110],
 			[l('cliente_id', 'customer_id'), l('fecha', 'order_date')],
 			[

@@ -144,7 +144,7 @@ int main() {
 		{ kind: 'track', id: 'b-heap', points: [[480, 340], [480, 438]], look: 'wire', arrow: true },
 		{ kind: 'track', id: 'a-heap', points: [[640, 340], [640, 438]], look: 'wire', arrow: true },
 		{ kind: 'track', id: 'c-heap', points: [[782, 340], [678, 450]], look: 'wire', arrow: true },
-		{ kind: 'box', id: 'box-b', x: 480, y: 300, w: 54, d: 28, h: 22, tone: 'flow', name: 'b', values: ['valor_'] },
+		{ kind: 'box', id: 'box-b', x: 480, y: 300, w: 54, d: 28, h: 22, tone: 'flow', name: 'b', values: [l('valor_', 'value_')] },
 		{ kind: 'box', id: 'box-a', x: 640, y: 300, w: 54, d: 28, h: 22, tone: 'flow', name: 'a', values: [l('valor_', 'value_'), 'nullptr'] },
 		{ kind: 'box', id: 'box-c', x: 800, y: 300, w: 54, d: 28, h: 22, tone: 'violet', name: 'c', values: [l('valor_', 'value_')] },
 		{ kind: 'box', id: 'heap-b', x: 480, y: 466, w: 38, d: 22, h: 18, top: '5' },

@@ -222,7 +222,7 @@ except ValueError as error:
 		{ kind: 'box', id: 'owner-r', x: 760, y: 348, w: 62, d: 30, tone: 'flow', name: l('titular', 'owner'), values: [l('"Luis"', '"Luke"')] },
 		{ kind: 'box', id: 'bal-r', x: 760, y: 462, w: 62, d: 30, tone: 'flow', name: l('saldo', 'balance'), values: ['0'] },
 		{ kind: 'chip', id: 'call', x: 640, y: 236, travels: true, mono: true, lines: [l('depositar(50)', 'deposit(50)')], tone: 'violet' },
-		{ kind: 'chip', id: 'self', x: 640, y: 398, lines: ['self = ana'], mono: true, tone: 'magenta' },
+		{ kind: 'chip', id: 'self', x: 640, y: 398, lines: [l('self = ana', 'self = anna')], mono: true, tone: 'magenta' },
 
 		// Class attribute and instance attributes
 		{ kind: 'box', id: 'total', x: 802, y: 196, w: 46, d: 26, tone: 'magenta', name: 'total', values: ['0', '1', '2'] },

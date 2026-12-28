@@ -158,7 +158,7 @@ DROP TABLE IF EXISTS strict_test;`,
 		gate('int', 'INTEGER', l('afinidad', 'affinity')),
 		gate('strict', 'STRICT', l('exige el tipo', 'demands the type')),
 		gate('rules', 'PRIMARY KEY', 'NOT NULL · UNIQUE'),
-		gate('def', 'DEFAULT 10', 'CHECK 0 a 100'),
+		gate('def', 'DEFAULT 10', l('CHECK 0 a 100', 'CHECK 0 to 100')),
 		gate('check', l('precio > 0', 'price > 0'), 'CHECK'),
 		gate('drop', 'DROP TABLE', 'IF EXISTS'),
 
