@@ -37,7 +37,7 @@ Branch: `feat/new-courses-quizzes-trivia` (from `feat/new-language-courses`) · 
 - **T6** C++ quizzes and trivia (S1, S2, S5-S7) · delegated: parallel units · done (168 questions per locale, 116 trivia questions; 209 snippets run, 7 skipped for undefined behavior or leaks, 0 failed; 14 projects)
 - **T9** Projects of the five courses (S10, S6, S7) · delegated: same writer per course, after its quizzes and trivia · done (68 projects per locale, 136 files checked against a real run)
 - **T7** Trivia stats migration (S3, S4) · inline · done (run twice on an in-memory PostgreSQL, PGlite: the five courses are accepted, unknown ones, replays, direct inserts and anonymous calls are still rejected)
-- **T8** Seam: full suite, `astro check`, build, browser review, AGENTS.md (S4, S8, S11) · inline · pending
+- **T8** Seam: full suite, `astro check`, build, browser review, AGENTS.md (S4, S8, S11) · inline · done (2867 tests: 2866 pass, 1 skipped; `astro check` 0 errors; build ok; quiz graded and trivia game played in the browser; mobile width checked on quiz, activity and course pages)
 
 ## Log
 
