@@ -31,8 +31,8 @@ Branch: `feat/new-courses-quizzes-trivia` (from `feat/new-language-courses`) · 
 
 - **T1** English activity routes, question checker, structure tests (S5, S8, S9) · inline · done
 - **T2** Python quizzes and trivia (S1, S2, S5-S7) · delegated: parallel units · done (149 questions per locale, 112 trivia questions; 241 snippets run, 0 failed; 14 projects)
-- **T3** SQL quizzes and trivia (S1, S2, S5-S7) · delegated: parallel units · in progress
-- **T4** TypeScript quizzes and trivia (S1, S2, S5-S7) · delegated: parallel units · in progress
+- **T3** SQL quizzes and trivia (S1, S2, S5-S7) · delegated: parallel units · done (157 questions per locale, 113 trivia questions; 194 snippets run, 0 failed; 14 projects)
+- **T4** TypeScript quizzes and trivia (S1, S2, S5-S7) · delegated: parallel units · done (237 snippets run, 0 failed; 110 trivia questions; 12 projects)
 - **T5** C# quizzes and trivia (S1, S2, S5-S7) · delegated: parallel units · in progress
 - **T6** C++ quizzes and trivia (S1, S2, S5-S7) · delegated: parallel units · in progress
 - **T9** Projects of the five courses (S10, S6, S7) · delegated: same writer per course, after its quizzes and trivia · in progress
