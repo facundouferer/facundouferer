@@ -73,6 +73,7 @@ test('Ceriusblack is published with its links and complete texts in both languag
 	assert.ok((product.screenshots?.length ?? 0) >= 6, 'ceriusblack should have at least 6 screenshots');
 	assert.match(product.tagline.es, /lenguajes/i);
 	assert.match(product.tagline.en, /languages/i);
+	assert.equal(product.video?.youtubeId, 'zpNs0GGons4');
 	for (const lang of ['es', 'en']) {
 		assert.match(product.longDescription[lang], /Clang/, `${lang} should say that running programs needs Clang`);
 	}
@@ -104,4 +105,17 @@ test('SoftwareDetail renders clickable screenshots with an accessible gallery mo
 	assert.match(detail, /data-gallery-close/);
 	assert.match(detail, /ArrowLeft/);
 	assert.match(detail, /ArrowRight/);
+});
+
+test('SoftwareDetail renders an embedded YouTube video when provided', async () => {
+	const detail = await readFile('src/components/SoftwareDetail.astro', 'utf8');
+	assert.match(detail, /product\.video/);
+	assert.match(detail, /youtube-nocookie\.com\/embed\//);
+	assert.match(detail, /<iframe/);
+});
+
+test('SoftwareDetail shows the first screenshot in the hero preview', async () => {
+	const detail = await readFile('src/components/SoftwareDetail.astro', 'utf8');
+	assert.match(detail, /software-hero-preview/);
+	assert.match(detail, /data-gallery-open="0"/);
 });

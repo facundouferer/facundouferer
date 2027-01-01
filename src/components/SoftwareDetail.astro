@@ -16,10 +16,11 @@ const articlePath = product.articleSlug
 		? `/articulos/${product.articleSlug}`
 		: `/en/articles/${product.articleSlug}`
 	: undefined;
+const heroScreenshot = product.screenshots?.[0];
 ---
 
 <section class="section">
-	<div class="container software-detail">
+	<div class="container software-detail" data-software-gallery>
 		<a href={withBase(catalogPath)} class="btn btn-ghost software-back">
 			<svg
 				width="16"
@@ -37,81 +38,100 @@ const articlePath = product.articleSlug
 			{t('software.backToCatalog')}
 		</a>
 
-		<header class="software-hero">
-			<div class="software-hero-meta">
-				<span class="kicker">{product.category[locale]}</span>
-				<span class="badge">
-					<span class="badge-dot" aria-hidden="true"></span>
-					{t('software.versionLabel')} {product.version}
-				</span>
-			</div>
+		<header class:list={['software-hero', { 'has-preview': Boolean(heroScreenshot) }]}>
+			<div class="software-hero-copy">
+				<div class="software-hero-meta">
+					<span class="kicker">{product.category[locale]}</span>
+					<span class="badge">
+						<span class="badge-dot" aria-hidden="true"></span>
+						{t('software.versionLabel')} {product.version}
+					</span>
+				</div>
 
-			<div class="software-hero-heading">
+				<div class="software-hero-heading">
+					{
+						product.icon && (
+							<div class="software-hero-icon washed">
+								<img src={withBase(product.icon)} alt={`${product.name} icon`} />
+							</div>
+						)
+					}
+					<div>
+						<h1 class="section-title">{product.name}</h1>
+						<p class="section-subtitle">{product.tagline[locale]}</p>
+					</div>
+				</div>
 				{
-					product.icon && (
-						<div class="software-hero-icon washed">
-							<img src={withBase(product.icon)} alt={`${product.name} icon`} />
-						</div>
+					product.logo && (
+						<figure class="software-hero-banner washed">
+							<img src={withBase(product.logo)} alt={`${product.name} visual`} />
+						</figure>
 					)
 				}
-				<div>
-					<h1 class="section-title">{product.name}</h1>
-					<p class="section-subtitle">{product.tagline[locale]}</p>
+				<p class="software-lead">{product.longDescription[locale]}</p>
+
+				<div class="software-cta-row">
+					<a
+						href={product.releasesUrl}
+						class="btn btn-primary"
+						target="_blank"
+						rel="noopener noreferrer"
+					>
+						<svg
+							width="18"
+							height="18"
+							viewBox="0 0 24 24"
+							fill="none"
+							stroke="currentColor"
+							stroke-width="2.75"
+							stroke-linecap="round"
+							stroke-linejoin="round"
+							aria-hidden="true"
+						>
+							<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+							<polyline points="7 10 12 15 17 10"></polyline>
+							<line x1="12" x2="12" y1="15" y2="3"></line>
+						</svg>
+						{t('software.downloadReleases')}
+					</a>
+
+					<a
+						href={product.repoUrl}
+						class="btn btn-secondary"
+						target="_blank"
+						rel="noopener noreferrer"
+					>
+						{t('software.viewRepository')}
+					</a>
+
+					{
+						articlePath && (
+							<a href={withBase(articlePath)} class="btn btn-ghost">
+								{t('software.readArticle')}
+							</a>
+						)
+					}
 				</div>
+
+				<p class="text-muted software-releases-note">{t('software.releasesNote')}</p>
 			</div>
+
 			{
-				product.logo && (
-					<figure class="software-hero-banner washed">
-						<img src={withBase(product.logo)} alt={`${product.name} visual`} />
+				heroScreenshot && (
+					<figure class="card card-hover software-hero-preview">
+						<button
+							type="button"
+							class="software-shot-trigger"
+							data-gallery-open="0"
+							aria-label={`${t('software.openScreenshot')}: ${heroScreenshot.caption[locale]}`}
+						>
+							<div class="software-shot-media washed">
+								<img src={withBase(heroScreenshot.src)} alt={heroScreenshot.alt[locale]} />
+							</div>
+						</button>
 					</figure>
 				)
 			}
-			<p class="software-lead">{product.longDescription[locale]}</p>
-
-			<div class="software-cta-row">
-				<a
-					href={product.releasesUrl}
-					class="btn btn-primary"
-					target="_blank"
-					rel="noopener noreferrer"
-				>
-					<svg
-						width="18"
-						height="18"
-						viewBox="0 0 24 24"
-						fill="none"
-						stroke="currentColor"
-						stroke-width="2.75"
-						stroke-linecap="round"
-						stroke-linejoin="round"
-						aria-hidden="true"
-					>
-						<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
-						<polyline points="7 10 12 15 17 10"></polyline>
-						<line x1="12" x2="12" y1="15" y2="3"></line>
-					</svg>
-					{t('software.downloadReleases')}
-				</a>
-
-				<a
-					href={product.repoUrl}
-					class="btn btn-secondary"
-					target="_blank"
-					rel="noopener noreferrer"
-				>
-					{t('software.viewRepository')}
-				</a>
-
-				{
-					articlePath && (
-						<a href={withBase(articlePath)} class="btn btn-ghost">
-							{t('software.readArticle')}
-						</a>
-					)
-				}
-			</div>
-
-			<p class="text-muted software-releases-note">{t('software.releasesNote')}</p>
 		</header>
 
 		<div class="software-specs">
@@ -138,8 +158,33 @@ const articlePath = product.articleSlug
 		</div>
 
 		{
+			product.video && (
+				<div class="software-video">
+					<h2 class="section-title software-screenshots-title">{t('software.videoTitle')}</h2>
+					<figure class="card software-video-card">
+						<div class="software-video-frame">
+							<iframe
+								src={`https://www.youtube-nocookie.com/embed/${product.video.youtubeId}`}
+								title={product.video.title[locale]}
+								loading="lazy"
+								allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+								referrerpolicy="strict-origin-when-cross-origin"
+								allowfullscreen
+							/>
+						</div>
+						{product.video.caption && (
+							<figcaption class="text-muted software-shot-caption">
+								{product.video.caption[locale]}
+							</figcaption>
+						)}
+					</figure>
+				</div>
+			)
+		}
+
+		{
 			product.screenshots && product.screenshots.length > 0 && (
-				<div class="software-screenshots" data-software-gallery>
+				<div class="software-screenshots">
 					<h2 class="section-title software-screenshots-title">{t('software.screenshotsTitle')}</h2>
 					<div class="software-gallery">
 						{product.screenshots.map((shot, index) => (
@@ -291,6 +336,7 @@ const articlePath = product.articleSlug
 		const nextBtn = root.querySelector<HTMLButtonElement>('[data-gallery-next]');
 		const closeBtn = root.querySelector<HTMLButtonElement>('[data-gallery-close]');
 		const triggers = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-gallery-trigger]'));
+		const externalOpeners = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-gallery-open]'));
 		const thumbs = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-gallery-thumb]'));
 
 		if (!dialog || !imageEl || !captionEl || !counterEl || triggers.length === 0) {
@@ -334,6 +380,13 @@ const articlePath = product.articleSlug
 			trigger.addEventListener('click', () => openAt(index));
 		});
 
+		externalOpeners.forEach((opener) => {
+			opener.addEventListener('click', () => {
+				const targetIndex = Number(opener.dataset.galleryOpen ?? 0);
+				openAt(Number.isFinite(targetIndex) ? targetIndex : 0);
+			});
+		});
+
 		thumbs.forEach((thumb, index) => {
 			thumb.addEventListener('click', () => renderSlide(index));
 		});
@@ -373,9 +426,30 @@ const articlePath = product.articleSlug
 	}
 
 	.software-hero {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr);
+		gap: var(--space-6);
+		align-items: center;
+	}
+
+	.software-hero.has-preview {
+		grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+	}
+
+	.software-hero-copy {
 		display: flex;
 		flex-direction: column;
 		gap: var(--space-3);
+	}
+
+	.software-hero-preview {
+		margin: 0;
+	}
+
+	@media (max-width: 900px) {
+		.software-hero.has-preview {
+			grid-template-columns: minmax(0, 1fr);
+		}
 	}
 
 	.software-hero-meta {
@@ -466,6 +540,36 @@ const articlePath = product.articleSlug
 		display: flex;
 		flex-direction: column;
 		gap: var(--space-4);
+	}
+
+	.software-video {
+		display: flex;
+		flex-direction: column;
+		gap: var(--space-4);
+	}
+
+	.software-video-card {
+		margin: 0;
+		display: flex;
+		flex-direction: column;
+		gap: var(--space-3);
+	}
+
+	.software-video-frame {
+		position: relative;
+		width: 100%;
+		aspect-ratio: 16 / 9;
+		border-radius: var(--radius-md);
+		overflow: hidden;
+		background: var(--color-bg);
+	}
+
+	.software-video-frame iframe {
+		position: absolute;
+		inset: 0;
+		width: 100%;
+		height: 100%;
+		border: 0;
 	}
 
 	.software-screenshots-title {

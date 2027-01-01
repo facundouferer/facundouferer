@@ -9,6 +9,12 @@ export interface SoftwareScreenshot {
 	readonly caption: LocalizedText;
 }
 
+export interface SoftwareVideo {
+	readonly youtubeId: string;
+	readonly title: LocalizedText;
+	readonly caption?: LocalizedText;
+}
+
 export interface SoftwareProduct {
 	readonly slug: string;
 	readonly name: string;
@@ -24,6 +30,7 @@ export interface SoftwareProduct {
 	readonly releasesUrl: string;
 	readonly logo?: string;
 	readonly icon?: string;
+	readonly video?: SoftwareVideo;
 	readonly screenshots?: readonly SoftwareScreenshot[];
 	readonly articleSlug?: string;
 	readonly published: boolean;
@@ -166,6 +173,17 @@ export const SOFTWARE_CATALOG: readonly SoftwareProduct[] = [
 		repoUrl: 'https://github.com/facundouferer/Ceriusblack',
 		releasesUrl: 'https://github.com/facundouferer/Ceriusblack/releases',
 		icon: '/img/software/ceriusblack-icon.png',
+		video: {
+			youtubeId: 'zpNs0GGons4',
+			title: {
+				es: 'Demostración de Ceriusblack mostrando qué hace el código',
+				en: 'Ceriusblack demo showing what the code does',
+			},
+			caption: {
+				es: 'Recorrido en video mostrando qué hace el código en Ceriusblack.',
+				en: 'Video walkthrough showing what the code does in Ceriusblack.',
+			},
+		},
 		screenshots: [
 			{
 				src: '/img/software/ceriusblack/01-principal.png',
