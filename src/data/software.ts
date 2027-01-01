@@ -126,41 +126,41 @@ export const SOFTWARE_CATALOG: readonly SoftwareProduct[] = [
 	{
 		slug: 'ceriusblack',
 		name: 'Ceriusblack',
-		version: '0.1.0',
+		version: '0.3.0',
 		category: {
 			es: 'Escritorio · Educación',
 			en: 'Desktop · Education',
 		},
 		tagline: {
-			es: 'Aplicación de escritorio para aprender C y C++ viendo el código en acción.',
-			en: 'Desktop app for learning C and C++ by seeing the code in action.',
+			es: 'Aplicación de escritorio para aprender lenguajes de programación viendo el código en acción.',
+			en: 'Desktop app for learning programming languages by seeing the code in action.',
 		},
 		description: {
-			es: 'Escribe código, mira su diagrama de flujo al instante y ejecuta el programa en la misma ventana. Funciona sin internet, en español y en inglés.',
-			en: 'Write code, see its flowchart instantly, and run the program in the same window. It works offline, in Spanish and English.',
+			es: 'Escribe código, mira su diagrama de flujo al instante y ejecuta o depura el programa en la misma ventana. Funciona sin internet, en español y en inglés.',
+			en: 'Write code, see its flowchart instantly, and run or debug the program in the same window. It works offline, in Spanish and English.',
 		},
 		longDescription: {
-			es: 'Ceriusblack es una aplicación de escritorio para aprender C y C++, construida con Rust y Tauri v2. Reúne el editor, el diagrama de flujo del programa y la consola en una sola ventana, y suma un simulador que avanza y retrocede paso a paso, un constructor por bloques y un curso integrado. Para ejecutar programas necesita Clang; el diagrama, el simulador, los bloques y el curso funcionan sin él. Los instaladores de esta primera versión no están firmados, por lo que Windows o macOS pueden mostrar una advertencia al abrirlos.',
-			en: 'Ceriusblack is a desktop app for learning C and C++, built with Rust and Tauri v2. It brings the editor, the program flowchart, and the console together in one window, and adds a simulator that steps forwards and backwards, a block builder, and a built-in course. Running programs requires Clang; the flowchart, simulator, blocks, and course work without it. The installers of this first version are not signed, so Windows or macOS may show a warning when opening them.',
+			es: 'Ceriusblack es una aplicación de escritorio para aprender lenguajes de programación —hoy con soporte para C, C++, Java y Python—, construida con Rust y Tauri v2. Reúne en una sola ventana el explorador de archivos, el editor con sugerencias y errores en vivo, el diagrama de flujo, la consola y la terminal del sistema, además de un depurador real, un simulador paso a paso, un constructor por bloques y cursos integrados. Para ejecutar programas usa las herramientas instaladas de cada lenguaje (Clang, JDK o Python 3); el diagrama, el simulador, los bloques y los cursos funcionan sin ellas. Los instaladores aún no están firmados, por lo que Windows o macOS pueden mostrar una advertencia al abrirlos.',
+			en: 'Ceriusblack is a desktop app for learning programming languages—currently supporting C, C++, Java, and Python—built with Rust and Tauri v2. It brings together a file explorer, an editor with live diagnostics and code suggestions, an instant flowchart, a console, and a system terminal in one window, plus a real debugger, a step-by-step simulator, a block builder, and built-in courses. Running programs uses each language’s installed toolchain (Clang, a JDK, or Python 3); the flowchart, simulator, blocks, and courses work without them. The installers are not signed yet, so Windows or macOS may show a warning when opening them.',
 		},
 		platforms: ['macOS', 'Windows', 'Linux'],
-		techStack: ['Rust', 'Tauri v2', 'JavaScript', 'Clang'],
+		techStack: ['Rust', 'Tauri v2', 'JavaScript', 'Clang', 'JDK', 'Python 3'],
 		highlights: {
 			es: [
-				'Diagrama de flujo que se genera a partir del código: al seleccionar un bloque se marcan sus líneas.',
-				'Ejecución real de programas en C17 y C++20 con Clang, con entrada de datos desde la misma ventana.',
-				'Simulador paso a paso que avanza y retrocede, con las variables y la memoria a la vista.',
-				'Constructor por bloques que genera el código en C o C++.',
-				'Vistas del programa en pseudocódigo, diagramas y llamadas, con exportación a SVG, PNG y PDF.',
-				'Curso integrado de 14 lecciones, con desafíos, algoritmos animados y glosario.',
+				'Soporte multilenguaje (C17, C++20, Java y Python 3) con diagrama de flujo en vivo: al seleccionar un bloque se marcan sus líneas en el código.',
+				'Editor completo sin extensiones: búsqueda y reemplazo, plegado, múltiples cursores, sugerencias, errores mientras escribes, ir a definición (F12), buscar usos y renombrar (F2).',
+				'Proyectos de varios archivos con explorador integrado, argumentos y opciones de compilación, consola interactiva y terminal del sistema.',
+				'Depurador real con puntos de interrupción, avance paso a paso, variables y memoria (F5 en macOS y Linux), más simulador paso a paso que avanza y retrocede sin compilar.',
+				'Constructor por bloques que genera código en cualquiera de los lenguajes soportados, y vistas del programa (pseudocódigo, diagramas y llamadas) exportables a SVG, PNG y PDF.',
+				'Sección Aprender integrada con cursos, ejemplos para abrir en el editor, desafíos, visualizador de algoritmos animados y glosario.',
 			],
 			en: [
-				'Flowchart generated from the code: selecting a block highlights its lines.',
-				'Real execution of C17 and C++20 programs with Clang, with data input in the same window.',
-				'Step-by-step simulator that moves forwards and backwards, with variables and memory in view.',
-				'Block builder that generates the C or C++ code.',
-				'Program views as pseudocode, diagrams, and calls, with export to SVG, PNG, and PDF.',
-				'Built-in course with 14 lessons, challenges, animated algorithms, and a glossary.',
+				'Multi-language support (C17, C++20, Java, and Python 3) with a live flowchart: selecting a block highlights its lines in the code.',
+				'Full editor with no extensions needed: search and replace, folding, multiple cursors, code suggestions, live compiler diagnostics, go to definition (F12), find uses, and rename (F2).',
+				'Multi-file projects with a built-in explorer, arguments and compiler options, interactive console, and system terminal.',
+				'Real debugger with breakpoints, stepping, variables, and memory (F5 on macOS and Linux), plus a step-by-step simulator that moves forwards and backwards without compiling.',
+				'Block builder that generates code in any of the supported languages, and program views (pseudocode, diagrams, and call graphs) exportable to SVG, PNG, and PDF.',
+				'Built-in Learn section with courses, starter examples, challenges, an animated algorithms visualizer, and a glossary.',
 			],
 		},
 		repoUrl: 'https://github.com/facundouferer/Ceriusblack',
@@ -170,34 +170,67 @@ export const SOFTWARE_CATALOG: readonly SoftwareProduct[] = [
 			{
 				src: '/img/software/ceriusblack/01-principal.png',
 				alt: {
-					es: 'Ventana principal de Ceriusblack con código en C, su diagrama de flujo y la consola',
-					en: 'Ceriusblack main window with C code, its flowchart, and the console',
+					es: 'Ventana principal de Ceriusblack con explorador de archivos, código, diagrama de flujo y consola',
+					en: 'Ceriusblack main window with file explorer, code editor, flowchart, and console',
 				},
 				caption: {
-					es: 'Ventana principal: el código a la izquierda, su diagrama de flujo a la derecha y la consola abajo.',
-					en: 'Main window: the code on the left, its flowchart on the right, and the console below.',
+					es: 'Ventana principal: explorador de archivos, código al centro, diagrama de flujo a la derecha y consola abajo.',
+					en: 'Main window: file explorer, code in the center, flowchart on the right, and console below.',
 				},
 			},
 			{
 				src: '/img/software/ceriusblack/02-simulador.png',
 				alt: {
-					es: 'Simulador paso a paso con la línea actual, su bloque en el diagrama y los punteros en la memoria',
-					en: 'Step-by-step simulator with the current line, its flowchart block, and pointers in memory',
+					es: 'Simulador paso a paso con la línea actual, su bloque en el diagrama y la memoria a la vista',
+					en: 'Step-by-step simulator with the current line, its flowchart block, and memory in view',
 				},
 				caption: {
-					es: 'Paso a paso: la línea actual, su bloque en el diagrama y los punteros en la memoria.',
-					en: 'Step by step: the current line, its flowchart block, and the pointers in memory.',
+					es: 'Paso a paso: la línea actual, su bloque en el diagrama y los punteros y variables en memoria.',
+					en: 'Step by step: the current line, its flowchart block, and pointers and variables in memory.',
 				},
 			},
 			{
 				src: '/img/software/ceriusblack/03-bloques.png',
 				alt: {
-					es: 'Constructor por bloques con un bucle, una condición y el código C generado',
-					en: 'Block builder with a loop, a condition, and the generated C code',
+					es: 'Constructor por bloques con un bucle, una condición y el código generado',
+					en: 'Block builder with a loop, a condition, and the generated code',
 				},
 				caption: {
-					es: 'Constructor por bloques: un bucle con una condición y el código C generado.',
-					en: 'Block builder: a loop with a condition and the generated C code.',
+					es: 'Constructor por bloques: arma la lógica visualmente y genera el código en distintos lenguajes.',
+					en: 'Block builder: assemble logic visually and generate code across supported languages.',
+				},
+			},
+			{
+				src: '/img/software/ceriusblack/04-aprender.png',
+				alt: {
+					es: 'Sección Aprender de Ceriusblack con cursos, ejemplos, desafíos, algoritmos y glosario',
+					en: 'Ceriusblack Learn section with courses, examples, challenges, algorithms, and glossary',
+				},
+				caption: {
+					es: 'Aprender: cursos integrados con lecciones guiadas, ejemplos ejecutables, desafíos y progreso.',
+					en: 'Learn: built-in courses with guided lessons, runnable examples, challenges, and progress tracking.',
+				},
+			},
+			{
+				src: '/img/software/ceriusblack/05-algoritmos.png',
+				alt: {
+					es: 'Visualizador de algoritmos animados en Ceriusblack con complejidad temporal y código en vivo',
+					en: 'Animated algorithms visualizer in Ceriusblack with time complexity and live source code',
+				},
+				caption: {
+					es: 'Algoritmos animados: visualización paso a paso con datos propios, complejidad y código sincronizado.',
+					en: 'Animated algorithms: step-by-step visualization with custom inputs, complexity metrics, and synced code.',
+				},
+			},
+			{
+				src: '/img/software/ceriusblack/06-python.png',
+				alt: {
+					es: 'Editor de Ceriusblack trabajando en Python 3 junto al panel de diagrama de flujo y consola',
+					en: 'Ceriusblack editor working in Python 3 alongside the flowchart panel and console',
+				},
+				caption: {
+					es: 'Entorno multilenguaje: cambia entre C, C++, Java y Python 3 desde la misma ventana.',
+					en: 'Multi-language workspace: switch between C, C++, Java, and Python 3 in the same window.',
 				},
 			},
 		],

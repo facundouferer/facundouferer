@@ -65,10 +65,14 @@ test('Markdownly is also listed in projects with its image assets', async () => 
 test('Ceriusblack is published with its links and complete texts in both languages', () => {
 	const product = getSoftwareBySlug('ceriusblack');
 	assert.ok(product, 'ceriusblack should be in the catalog');
+	assert.equal(product.version, '0.3.0');
 	assert.equal(product.repoUrl, 'https://github.com/facundouferer/Ceriusblack');
 	assert.equal(product.releasesUrl, 'https://github.com/facundouferer/Ceriusblack/releases');
 	assert.deepEqual(product.platforms, ['macOS', 'Windows', 'Linux']);
 	assert.equal(product.highlights.es.length, product.highlights.en.length);
+	assert.ok((product.screenshots?.length ?? 0) >= 6, 'ceriusblack should have at least 6 screenshots');
+	assert.match(product.tagline.es, /lenguajes/i);
+	assert.match(product.tagline.en, /languages/i);
 	for (const lang of ['es', 'en']) {
 		assert.match(product.longDescription[lang], /Clang/, `${lang} should say that running programs needs Clang`);
 	}
@@ -79,4 +83,25 @@ test('every image of the published software exists', async () => {
 		const images = [product.logo, product.icon, ...(product.screenshots ?? []).map((shot) => shot.src)];
 		await Promise.all(images.filter(Boolean).map((src) => access(`public${src}`)));
 	}
+});
+
+test('SoftwareDetail uses full container width matching the software catalog', async () => {
+	const detail = await readFile('src/components/SoftwareDetail.astro', 'utf8');
+	assert.match(detail, /class="container software-detail"/);
+	assert.doesNotMatch(
+		detail,
+		/\.software-detail\s*\{[^}]*max-width:/s,
+		'SoftwareDetail should not narrow .container with a smaller max-width',
+	);
+});
+
+test('SoftwareDetail renders clickable screenshots with an accessible gallery modal', async () => {
+	const detail = await readFile('src/components/SoftwareDetail.astro', 'utf8');
+	assert.match(detail, /data-gallery-trigger/);
+	assert.match(detail, /<dialog[^>]*data-gallery-dialog/);
+	assert.match(detail, /data-gallery-prev/);
+	assert.match(detail, /data-gallery-next/);
+	assert.match(detail, /data-gallery-close/);
+	assert.match(detail, /ArrowLeft/);
+	assert.match(detail, /ArrowRight/);
 });
